@@ -1,60 +1,165 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-  <title>Sky Runner</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Powerpuff Girls</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            text-align: center;
+            font-family: 'Trebuchet MS', 'Segoe UI', Roboto, Arial, sans-serif;
+            background:
+                radial-gradient(circle at 20% 20%, rgba(255, 105, 180, 0.28), transparent 45%),
+                radial-gradient(circle at 80% 25%, rgba(56, 189, 248, 0.28), transparent 45%),
+                radial-gradient(circle at 50% 85%, rgba(74, 222, 128, 0.25), transparent 50%),
+                #161224;
+            color: #1e1b2e;
+            overflow: hidden;
+        }
+
+        .ppg-card {
+            position: relative;
+            width: 100%;
+            max-width: 520px;
+            background-color: #fff9fc;
+            border: 4px solid #18181b;
+            border-radius: 1.25rem;
+            overflow: hidden;
+            box-shadow: 0 14px 35px rgba(0, 0, 0, 0.55), 8px 8px 0 #18181b;
+        }
+
+        .trio-stripes {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            height: 14px;
+            border-bottom: 4px solid #18181b;
+        }
+
+        .stripe-blossom { background-color: #ff69b4; }
+        .stripe-bubbles { background-color: #38bdf8; }
+        .stripe-buttercup { background-color: #4ade80; }
+
+        .card-body {
+            padding: 1.75rem 1.5rem 1.85rem;
+        }
+
+        .trio-dots {
+            display: flex;
+            justify-content: center;
+            gap: 0.6rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .trio-dots span {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            border: 2.5px solid #18181b;
+            display: inline-block;
+        }
+
+        .game-title {
+            font-size: 0.9rem;
+            font-weight: 900;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: #db2777;
+            margin-bottom: 0.4rem;
+        }
+
+        .ppg-card h1 {
+            display: inline-block;
+            background-color: #fde047;
+            color: #18181b;
+            border: 3px solid #18181b;
+            border-radius: 999px;
+            padding: 0.25rem 1.1rem;
+            font-size: 1.15rem;
+            font-weight: 900;
+            letter-spacing: 0.06em;
+            margin-bottom: 1rem;
+            box-shadow: 3px 3px 0 #18181b;
+        }
+
+        .ppg-card p {
+            font-size: 0.96rem;
+            line-height: 1.55;
+            color: #334155;
+            font-weight: 600;
+            margin-bottom: 1.4rem;
+        }
+
+        .alt-link-btn {
+            display: inline-block;
+            padding: 0.8rem 1.5rem;
+            background: linear-gradient(90deg, #ff69b4 0%, #38bdf8 50%, #4ade80 100%);
+            color: #18181b;
+            font-weight: 900;
+            font-size: 0.95rem;
+            letter-spacing: 0.04em;
+            text-decoration: none;
+            border: 3px solid #18181b;
+            border-radius: 0.75rem;
+            box-shadow: 4px 4px 0 #18181b;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .alt-link-btn:hover {
+            transform: translate(-2px, -2px);
+            box-shadow: 6px 6px 0 #18181b;
+        }
+
+        .alt-link-btn:active {
+            transform: translate(2px, 2px);
+            box-shadow: 2px 2px 0 #18181b;
+        }
+
+        .url-caption {
+            display: block;
+            margin-top: 1rem;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #64748b;
+            word-break: break-all;
+        }
+    </style>
 </head>
 <body>
-  <canvas id="game"></canvas>
-  <div id="file-protocol-warning" hidden>
-   <div>
-  <strong>Game error gunakan link alternatif.</strong><br>
-  <a href="https://celebrated-gumdrop-28feb1.netlify.app/">https://celebrated-gumdrop-28feb1.netlify.app/</a>
-</div>
+    <div class="ppg-card">
+        <div class="trio-stripes">
+            <div class="stripe-blossom"></div>
+            <div class="stripe-bubbles"></div>
+            <div class="stripe-buttercup"></div>
+        </div>
 
-  <style>
-    #file-protocol-warning {
-      position: fixed;
-      inset: 0;
-      z-index: 9999;
-      place-items: center;
-      align-content: center;
-      box-sizing: border-box;
-      padding: 24px;
-      text-align: center;
-      color: #fff;
-      background: #222;
-      line-height: 1.8;
-    }
-  </style>
-  <script>
-    if (location.protocol === 'file:') {
-      document.getElementById('file-protocol-warning').hidden = false;
-      document.getElementById('file-protocol-warning').style.display = 'grid';
-function displayFailureNotice(err) {
-		console.error(err);
-		while (statusNotice.lastChild) {
-			statusNotice.removeChild(statusNotice.lastChild);
-		}
-		statusNotice.appendChild(document.createTextNode('Game error. Untuk membuka game, gunakan link alternatif: '));
-		const alternativeLink = document.createElement('a');
-		alternativeLink.href = 'https://celebrated-gumdrop-28feb1.netlify.app/';
-		alternativeLink.textContent = 'https://celebrated-gumdrop-28feb1.netlify.app/';
-		alternativeLink.target = '_blank';
-		alternativeLink.rel = 'noopener noreferrer';
-		statusNotice.appendChild(alternativeLink);
-		setStatusMode('notice');
-		initializing = false;
-	}
+        <div class="card-body">
+            <div class="trio-dots" aria-hidden="true">
+                <span class="stripe-blossom"></span>
+                <span class="stripe-bubbles"></span>
+                <span class="stripe-buttercup"></span>
+            </div>
 
-
-    }
-  </script>
-  <script type="module" src="src/main.js"></script>
+            <div class="game-title">POWERPUFF GIRLS</div>
+            <h1>PERINGATAN</h1>
+            <p>
+                Game tidak dapat dimuat langsung di halaman portal ini. Silakan buka dan mainkan game melalui link alternatif resmi berikut:
+            </p>
+            <a class="alt-link-btn" href="https://celebrated-gumdrop-28feb1.netlify.app/" target="_blank" rel="noopener noreferrer">
+                Buka Game di Netlify
+            </a>
+            <span class="url-caption">https://celebrated-gumdrop-28feb1.netlify.app/</span>
+        </div>
+    </div>
 </body>
 </html>
