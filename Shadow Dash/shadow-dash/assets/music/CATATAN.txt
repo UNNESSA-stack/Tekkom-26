@@ -1,0 +1,6 @@
+bgm.mp3 = potongan dari lagu "8-bit Ninja Game Music (NES Style Action RPG BGM)" yang Anda lampirkan:
+lagu 1 + 2 + 3 disambung dengan crossfade, dinormalisasi, dikompres (96 kbps, 7 menit 49 detik, 5,6 MB).
+Game memutarnya berulang tanpa jeda (crossfade 3 detik di ujung lagu) dan menghentikannya saat game over.
+
+Mau ganti lagu? Timpa file ini dengan mp3 lain bernama persis bgm.mp3.
+Kalau file ini dihapus, game memakai YouTube (jika lewat http/https) lalu musik buatan bawaan.

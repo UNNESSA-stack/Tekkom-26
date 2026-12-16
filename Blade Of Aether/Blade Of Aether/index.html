@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Blade of Aether — powered by Murikunz</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="viewport-wrapper">
+    <main id="game-screen" class="game-screen">
+      <!-- Dynamic Fantasy Stage Background -->
+      <img id="stage-bg" class="stage-bg" src="assets/backgrounds/arena_bg.png" alt="Battle Arena" />
+      <div id="dark-vignette" class="dark-vignette"></div>
+      <div id="screen-flash" class="screen-flash"></div>
+
+      <!-- CLASSIC EBF FLASH-STYLE MAIN MENU -->
+      <div id="main-menu-overlay" class="main-menu-overlay">
+        <img class="menu-bg-art bg-art-left" src="assets/sprites/gustave_idle.png" alt="" />
+        <img class="menu-bg-art bg-art-right" src="assets/sprites/enemy_idle.png" alt="" />
+
+        <div class="menu-top-audio">
+          <button id="menu-btn-bgm" class="ebf-audio-link">BGM: ON</button>
+          <span class="ebf-audio-sep">|</span>
+          <button id="menu-btn-sfx" class="ebf-audio-link">SFX: ON</button>
+        </div>
+
+        <div class="ebf-title-wrapper">
+          <svg class="ebf-emblem-svg" viewBox="0 0 680 235" aria-hidden="true">
+            <defs>
+              <linearGradient id="ebfEmblemGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#ffffff" />
+                <stop offset="55%" stop-color="#fff0f3" />
+                <stop offset="85%" stop-color="#ff9aa2" />
+                <stop offset="100%" stop-color="#ff6b7a" />
+              </linearGradient>
+              <filter id="emblemGlow" x="-15%" y="-15%" width="130%" height="130%">
+                <feDropShadow dx="0" dy="0" stdDeviation="6" flood-color="#ff4d6d" flood-opacity="0.55" />
+              </filter>
+            </defs>
+
+            <g filter="url(#emblemGlow)" fill="url(#ebfEmblemGrad)" stroke="#1a080c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+              <polygon points="225,185 115,102 106,108 92,96 99,88 124,104 242,168" />
+              <polygon points="248,175 162,48 153,53 148,43 164,34 170,44 266,162" />
+              <polygon points="274,165 232,42 212,48 205,22 246,10 253,36 242,40 288,158" />
+              <polygon points="405,162 492,22 505,15 516,24 506,36 432,175" />
+              <polygon points="384,158 438,24 446,27 396,164" />
+              <circle cx="430" cy="48" r="14" />
+              <polygon points="436,182 562,115 574,112 568,124 446,195" />
+              <path d="M 225,195
+                       L 235,148 L 218,132 L 244,122 L 238,94 L 265,98
+                       L 256,64 L 288,74 L 284,42 L 315,58 L 328,28
+                       L 348,54 L 372,34 L 374,66 L 402,56 L 395,88
+                       L 424,84 L 414,114 L 444,118 L 430,145 L 456,195 Z" />
+              <polyline points="266,132 274,146 280,130" fill="none" />
+              <polyline points="312,112 318,128 325,114" fill="none" />
+              <polyline points="368,104 374,124 382,108" fill="none" />
+            </g>
+          </svg>
+
+          <h1 class="ebf-main-title">BLADE OF AETHER</h1>
+          <div class="ebf-title-underline"></div>
+
+          <nav class="ebf-menu-list" aria-label="Main Menu">
+            <button id="btn-new-game" class="ebf-menu-item ebf-menu-primary">New Game</button>
+            <button id="btn-continue-game" class="ebf-menu-item ebf-menu-primary">Continue</button>
+
+            <div class="ebf-menu-divider"></div>
+
+            <button id="btn-open-codex" class="ebf-menu-item ebf-menu-secondary">Skill &amp; Boss Codex</button>
+            <button id="btn-open-controls" class="ebf-menu-item ebf-menu-secondary">Controls</button>
+            <button id="btn-open-credits" class="ebf-menu-item ebf-menu-secondary">Credits</button>
+
+            <div class="ebf-menu-footer">
+              <div class="footer-game-line">Blade of Aether — 3-Boss Gauntlet RPG</div>
+              <div class="footer-sub-line">powered by</div>
+              <div class="footer-studio-line">Murikunz</div>
+              <div class="footer-author-line">Created by Muhammad Rizqi Kurniawan</div>
+            </div>
+          </nav>
+        </div>
+
+        <div id="menu-submodal" class="menu-submodal hidden">
+          <div class="submodal-box">
+            <h2 id="submodal-title" class="submodal-title">Skill Codex</h2>
+            <div id="submodal-body" class="submodal-body"></div>
+            <button id="btn-close-submodal" class="ebf-menu-item ebf-menu-secondary submodal-back">Back</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- EXPEDITION RUN (ENDLESS RUNNER) -->
+      <div id="runner-overlay" class="runner-overlay hidden">
+        <canvas id="runner-canvas"></canvas>
+        <div class="runner-buttons">
+          <button id="runner-btn-pause" class="ebf-window ebf-mini-box">Pause (P)</button>
+          <button id="runner-btn-menu" class="ebf-window ebf-mini-box">Menu</button>
+        </div>
+        <button id="runner-btn-duck" class="ebf-window ebf-mini-box runner-duck">▼ Nunduk</button>
+      </div>
+
+      <!-- TOP HUD LAYER (EBF2 SPEECH BUBBLE & BOSS BAR) -->
+      <header class="top-hud">
+        <section class="boss-hud-box">
+          <div class="boss-top-line">
+            <div class="boss-name-group">
+              <span id="boss-stage-badge" class="boss-stage-badge">BOSS 1/3</span>
+              <span id="enemy-name" class="boss-name">ÉVEQUE</span>
+            </div>
+            <span id="turn-badge" class="turn-badge player-turn">PLAYER TURN</span>
+          </div>
+          <div class="boss-hp-track">
+            <div id="enemy-hp-trail" class="bar-trail"></div>
+            <div id="enemy-hp-fill" class="boss-hp-fill"></div>
+            <span class="boss-hp-text">
+              HP: <span id="enemy-hp-current">8200</span>/<span id="enemy-hp-max">8200</span>
+            </span>
+          </div>
+        </section>
+
+        <div class="ebf-speech-bubble" id="speech-bubble">
+          <p id="battle-hint-text" class="speech-text">
+            Matt: Ready for battle! Pilih command di bawah!
+          </p>
+          <div class="speech-tail"></div>
+        </div>
+      </header>
+
+      <!-- CENTER BATTLE STAGE -->
+      <section id="battle-stage" class="battle-stage">
+        <!-- Alas Pijakan Player & Boss -->
+        <img id="player-platform" class="battle-platform player-platform" src="assets/sprites/platform_player.png" alt="Player Platform" />
+        <img id="enemy-platform" class="battle-platform enemy-platform" src="assets/sprites/platform_boss.png" alt="Boss Platform" />
+
+        <!-- Fighter Kiri (Player) -->
+        <div id="player-entity" class="fighter-entity player-entity">
+          <div id="player-turn-pointer" class="ebf-turn-pointer">▼</div>
+          <div id="player-status-list" class="floating-status-row"></div>
+
+          <div id="player-aura" class="fighter-aura aura-normal"></div>
+          <div id="player-shield-dome" class="shield-dome hidden"></div>
+          <img id="player-sprite" class="fighter-sprite" src="assets/sprites/gustave_idle.png" alt="Player" />
+          <div class="fighter-shadow"></div>
+        </div>
+
+        <!-- Fighter Kanan (Boss) -->
+        <div id="enemy-entity" class="fighter-entity enemy-entity" title="Klik untuk menyerang target">
+          <div id="enemy-status-list" class="floating-status-row"></div>
+
+          <div id="enemy-target-reticle" class="target-reticle hidden">
+            <div class="reticle-ring"></div>
+            <div class="reticle-cross-h"></div>
+            <div class="reticle-cross-v"></div>
+          </div>
+
+          <div id="enemy-aura" class="fighter-aura aura-boss"></div>
+          <!-- Dynamic Multi-Shape Boss Rig (Éveque / Goblu / The Paintress) -->
+          <div id="enemy-rig" class="enemy-rig state-idle"></div>
+          <div class="fighter-shadow"></div>
+        </div>
+
+        <div id="fx-layer" class="fx-layer"></div>
+      </section>
+
+      <!-- BOTTOM HUD LAYER (CLASSIC EBF2 ROYAL BLUE JRPG WINDOWS) -->
+      <footer class="bottom-hud">
+        <section class="ebf-window ebf-party-window">
+          <div class="party-header-line">
+            <span id="hero-name-tag" class="party-hero-name">MATT</span>
+            <span class="party-stance-tag">Stance: <strong id="active-stance-label">Balanced</strong></span>
+          </div>
+
+          <div class="ebf-stat-line">
+            <span class="stat-prefix">P1 HP:</span>
+            <span class="stat-numbers">
+              <span id="player-hp-current">1850</span>/<span id="player-hp-max">1850</span>
+            </span>
+          </div>
+          <div class="ebf-classic-bar">
+            <div id="player-hp-fill" class="classic-fill-hp"></div>
+          </div>
+
+          <div class="ebf-stat-line">
+            <span class="stat-prefix">AP:</span>
+            <span class="stat-numbers">
+              <span id="player-mp-current">4</span>/<span id="player-mp-max">9</span>
+            </span>
+          </div>
+          <div class="ebf-classic-bar">
+            <div id="player-mp-fill" class="classic-fill-mp"></div>
+          </div>
+
+          <div class="ebf-limit-row">
+            <span class="limit-prefix">GRADIENT</span>
+            <div class="ebf-classic-bar limit-bar-slim">
+              <div id="player-sl-fill" class="classic-fill-limit"></div>
+            </div>
+            <span class="limit-pct"><span id="player-sl-current">0</span>%</span>
+          </div>
+        </section>
+
+        <section id="ebf-command-deck" class="ebf-command-deck">
+          <div id="command-columns-wrap" class="command-columns-wrap">
+            <div class="ebf-window ebf-col-categories">
+              <div class="ebf-col-header">— <span id="cmd-actor-label">MATT</span> —</div>
+              <button class="ebf-cmd-row" data-cat="attack">Attack</button>
+              <button class="ebf-cmd-row" data-cat="tactics">Tactics</button>
+              <button class="ebf-cmd-row active" data-cat="sword">Sword (5)</button>
+              <button class="ebf-cmd-row" data-cat="special">Special (5)</button>
+            </div>
+
+            <div class="ebf-window ebf-col-skills">
+              <div class="ebf-col-header">
+                <span id="sublist-title-left">Sword Skills</span>
+                <span id="sublist-title-right">Cost</span>
+              </div>
+              <div id="ebf-skill-list" class="ebf-skill-list"></div>
+            </div>
+
+            <div class="ebf-window ebf-col-help">
+              <div class="ebf-col-header">— Help —</div>
+              <p id="info-skill-desc" class="ebf-help-desc">
+                Pilih kategori atau skill untuk melihat detail serangan dan elemen.
+              </p>
+              <div class="ebf-help-stats">
+                <div>Power: <span id="info-power-val">120</span></div>
+                <div>Accuracy: <span id="info-acc-val">100</span></div>
+                <div>Element: <span id="info-elem-val">Fire</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div id="target-cancel-box" class="ebf-window ebf-cancel-window hidden">
+            <button id="btn-cancel-target" class="ebf-cancel-btn">Cancel</button>
+          </div>
+        </section>
+
+        <section class="ebf-utility-stack">
+          <div class="ebf-util-top-pair">
+            <button id="btn-bgm" class="ebf-window ebf-mini-box">BGM: ON</button>
+            <button id="btn-sfx" class="ebf-window ebf-mini-box">SFX: ON</button>
+          </div>
+          <div class="ebf-util-top-pair">
+            <button id="btn-restart" class="ebf-window ebf-mini-box" title="Restart (R)">Restart</button>
+            <button id="btn-main-menu" class="ebf-window ebf-mini-box">Menu</button>
+          </div>
+          <div class="ebf-window ebf-brand-plate">
+            <span>Blade of Aether</span>
+            <small>powered by Murikunz</small>
+          </div>
+        </section>
+      </footer>
+
+      <!-- STAGE CLEAR / VICTORY / DEFEAT MODAL -->
+      <div id="result-overlay" class="result-overlay hidden">
+        <div class="ebf-window result-card">
+          <h2 id="result-title" class="result-title">STAGE CLEAR!</h2>
+          <p id="result-subtitle" class="result-subtitle">Boss dikalahkan!</p>
+          <p class="result-credit-tag">Created by Muhammad Rizqi Kurniawan • powered by Murikunz</p>
+          <div class="result-actions">
+            <button id="btn-next-boss" class="ebf-dialog-btn btn-next-stage hidden">Next Boss (2/3) →</button>
+            <button id="btn-play-again" class="ebf-dialog-btn">Restart Run (R)</button>
+            <button id="btn-result-menu" class="ebf-dialog-btn">Main Menu</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/runner.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>

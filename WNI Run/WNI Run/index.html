@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101a18">
+  <title>WNI Run — Lari Menyelamatkan Hutan</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="page">
+    <header class="brand-row">
+      <a class="brand" href="#game" aria-label="WNI Run">WNI<span>RUN</span></a>
+      <p class="tagline">LARI MENYELAMATKAN HUTAN</p>
+      <div class="header-actions"><button class="audio-toggle" id="audio-toggle" type="button" aria-pressed="false" aria-label="Aktifkan audio"><span class="audio-toggle-dot" aria-hidden="true"></span><span id="audio-toggle-label">AKTIFKAN AUDIO</span></button><button class="fullscreen-button" id="fullscreen-button" type="button" aria-label="Aktifkan layar penuh" title="Layar penuh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M21 16v5h-5M3 16v5h5"/></svg></button></div>
+    </header>
+
+    <section class="game-card" aria-label="Game WNI Run">
+      <div class="game-topline">
+        <div><span class="eyebrow">MISI HARI INI</span><strong id="mission-title">Cari duit buat beli ipong kupih</strong></div>
+        <div class="phase-pill"><span class="phase-dot"></span><span id="phase-label">FASE 1 · HUTAN</span></div>
+      </div>
+      <div class="stage-shell">
+        <canvas id="game" width="800" height="300" aria-label="Area permainan WNI Run"></canvas>
+        <div class="hud" aria-live="polite">
+          <div class="hud-stat"><span class="hud-icon score-icon">↗</span><span><small>SKOR</small><b id="score">0000</b></span></div>
+          <div class="hud-stat"><span class="hud-icon coin-icon">✦</span><span><small>DUIT</small><b id="money">0000</b></span></div>
+        </div>
+        <div class="overlay" id="overlay">
+          <div class="title-mark"><span>WNI</span> RUN</div>
+          <p class="intro-copy">BERLARI DAN KUMPULKAN UANG SEBANYAK-BANYAKNYA</p>
+          <button class="start-button" id="start-button" type="button"><span>▶</span> MULAI BERLARI</button>
+          <p class="hint">TEKAN TOMBOL UNTUK MULAI</p>
+        </div>
+        <div class="announcement" id="announcement" aria-live="assertive"></div>
+        <div class="hit-flash" id="hit-flash"></div>
+        <div class="dialogue-box" id="dialogue-box" aria-hidden="true"><span class="dialogue-star" aria-hidden="true">▸</span><div class="dialogue-content"><p class="dialogue-speaker" id="dialogue-speaker" hidden></p><p class="dialogue-text" id="dialogue-text"></p><div class="dialogue-choices" id="dialogue-choices" hidden><button type="button" data-choice="call">1. Berhenti dan Panggil Damkar</button><button type="button" data-choice="continue">2. Lanjut Mencari Berlari</button></div></div></div>
+        <div class="ending-layer" id="ending-layer" aria-hidden="true"><p class="ending-title" id="ending-title"></p></div>
+      </div>
+      <div class="game-footer">
+        <span><kbd>SPACE</kbd> LOMPAT</span><span class="footer-separator">·</span><span>KUMPULKAN KOIN</span>
+        <span class="footer-right"><span class="goal-dot"></span> <span id="target-label">TARGET <b>750</b></span></span>
+      </div>
+    </section>
+
+    <section class="info-row" aria-label="Petunjuk permainan">
+      <div class="info-card"><span class="info-icon jump-icon">↑</span><div><b>Atur lompatanmu</b><small>Lompati pohon sawit untuk tetap berlari.</small></div></div>
+      <div class="info-card"><span class="info-icon coin-info-icon">✦</span><div><b>Ambil koin</b><small>Waktu lompatan yang tepat menambah duit.</small></div></div>
+      <div class="info-card forest-note"><span class="forest-bars"><i></i><i></i><i></i></span><div><b>Jaga hutan tetap hijau</b><small>Seiring waktu, tantangannya makin besar.</small></div></div>
+    </section>
+    <footer class="page-footer"><span>WNI RUN</span><span>LANGKAH KECIL, DAMPAK BESAR.</span></footer>
+  </main>
+  <script src="forest-bg.js"></script>
+  <script src="pixel-chars.js"></script>
+  <script src="palace-scene.js"></script>
+  <script src="mining-bg.js"></script>
+  <script src="protest-scene.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

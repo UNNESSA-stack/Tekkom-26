@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Knight Runner</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="game-stage" id="gameStage">
+    <canvas id="gameCanvas"></canvas>
+
+    <div class="hud">
+      <div class="hud-group">
+        <div class="badge">Skor: <span id="scoreText">0</span></div>
+        <div class="badge">Pasukan: <span id="hordeText">1</span></div>
+        <div class="badge">Koin: <span id="coinText">0</span></div>
+        <div class="badge buff hidden" id="buffText"></div>
+      </div>
+      <button class="pause-btn hidden" id="pauseBtn" type="button">Pause</button>
+    </div>
+
+    <!-- Halaman Awal -->
+    <div class="start-screen hidden" id="startScreen">
+      <!-- List Rekor di Sisi Kiri Karakter -->
+      <div class="record-board">
+        <div class="record-item">
+          <div class="record-label">Skor Tertinggi</div>
+          <div class="record-value" id="bestScoreText">0</div>
+        </div>
+        <div class="record-item">
+          <div class="record-label">Pasukan Terbanyak</div>
+          <div class="record-value" id="bestHordeText">0</div>
+        </div>
+        <div class="record-item">
+          <div class="record-label">Koin Tertinggi</div>
+          <div class="record-value" id="bestCoinText">0</div>
+        </div>
+      </div>
+
+      <!-- Judul & Tombol Start di Sisi Kanan -->
+      <div class="start-hero">
+        <h1 class="game-title">Knight<br />Runner</h1>
+        <button class="btn-start-pill" id="playBtn">START</button>
+      </div>
+
+      <!-- Format Credit Pembuat (ubah teks di dalam <span> sesuai nama kamu) -->
+      <div class="credit-footer">
+        Dibuat oleh <span id="creatorName"> Dani Junianto | 2605110033 | Teknik Komputer 2026</span>
+      </div>
+    </div>
+
+    <div class="overlay hidden" id="pauseOverlay">
+      <h1>Game Dijeda</h1>
+      <p>Tekan Lanjut atau tombol Pause untuk melanjutkan permainan</p>
+      <div class="overlay-actions">
+        <button class="btn" id="resumeBtn">Lanjutkan</button>
+        <button class="btn" id="pauseMenuBtn">Menu Awal</button>
+      </div>
+    </div>
+
+    <div class="overlay loading-mode" id="overlay">
+      <div class="loading-anim" id="loadingAnim">
+        <div class="loader-rings">
+          <div class="loader-ring"></div>
+          <div class="loader-ring-inner"></div>
+          <div class="loader-core"></div>
+        </div>
+        <div class="loading-bar-wrap">
+          <div class="loading-bar-fill" id="loadingBarFill"></div>
+        </div>
+        <div class="loading-percent" id="loadingPercent">0%</div>
+      </div>
+      <h1 id="overlayTitle">Memuat Aset...</h1>
+      <p id="overlayDesc">Menyiapkan ksatria dan arena</p>
+      <button class="btn hidden" id="startBtn">Main Sekarang</button>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>

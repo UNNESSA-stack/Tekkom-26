@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lost Woods</title>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <main class="viewport">
+      <section
+        id="game-shell"
+        class="game-shell"
+        aria-label="2D Fantasy Endless Runner"
+      >
+        <div id="phaser-container" class="phaser-container"></div>
+
+        <!-- Compact Fantasy Top HUD -->
+        <header id="hud" class="hud" aria-live="polite">
+          <div id="hud-left" class="hud-left hidden">
+            <div class="pill-stat">
+              Score: <strong id="hud-score">0</strong>
+            </div>
+            <div class="pill-stat">Best: <strong id="hud-best">0</strong></div>
+            <div class="pill-stat coin-pill">
+              Coins: <strong id="hud-coins">0</strong>
+            </div>
+            <div class="pill-stat gem-pill">
+              Gems: <strong id="hud-gems">0</strong>
+            </div>
+            <div class="pill-stat realm-pill" id="hud-biome">
+              Enchanted Forest
+            </div>
+            <div class="pill-stat">
+              Speed: <strong id="hud-speed">1.0x</strong>
+            </div>
+            <div class="pill-stat power-pill" id="hud-powerups">
+              ✨ No bonus
+            </div>
+          </div>
+
+          <div class="hud-right">
+            <button
+              id="btn-mute"
+              class="pill-btn"
+              type="button"
+              aria-label="Toggle Sound"
+            >
+              SOUND: ON
+            </button>
+            <button
+              id="btn-pause"
+              class="pill-btn hidden"
+              type="button"
+              aria-label="Pause Game"
+            >
+              PAUSE
+            </button>
+          </div>
+        </header>
+
+        <!-- Main Menu Overlay -->
+        <div id="menu-screen" class="menu-overlay">
+          <aside class="clipboard-card" aria-label="High Scores">
+            <div class="clipboard-clip" aria-hidden="true"></div>
+            <div class="clipboard-header">YOUR RECORDS</div>
+            <div class="clipboard-row">
+              <span class="clipboard-label">High Score</span>
+              <strong id="menu-highscore" class="clipboard-value">0</strong>
+            </div>
+            <div class="clipboard-row">
+              <span class="clipboard-label">Best Coins</span>
+              <strong id="menu-best-coins" class="clipboard-value">0</strong>
+            </div>
+            <div class="clipboard-row">
+              <span class="clipboard-label">Best Gems &amp; Crystals</span>
+              <strong id="menu-best-gems" class="clipboard-value">0</strong>
+            </div>
+          </aside>
+
+          <div class="menu-cta">
+            <div class="menu-badge">ENDLESS ADVENTURE</div>
+            <h1 class="game-title">LOST<br /><span>WOODS</span></h1>
+            <p class="menu-subtitle">
+              Lari sejauh mungkin, kumpulkan harta, dan temukan kekuatan magis.
+            </p>
+            <button id="btn-start" class="start-btn" type="button">PLAY</button>
+          </div>
+
+          <div class="menu-bottom">
+            <div class="menu-credit">
+              Dibuat oleh <strong>Pujonggo&nbsp;Mulyo</strong>
+              <span class="credit-dot" aria-hidden="true">•</span>
+              2605110029
+              <span class="credit-dot" aria-hidden="true">•</span>
+              Teknik&nbsp;Komputer
+              <span class="credit-dot" aria-hidden="true">•</span>
+              2026
+            </div>
+
+            <div class="menu-footer-pill">
+              W / ↑ Lompat &nbsp; • &nbsp; S / ↓ Slide &nbsp; • &nbsp; A-D / ← →
+              Bergerak &nbsp; • &nbsp; P Jeda
+            </div>
+          </div>
+        </div>
+
+        <!-- Pause Overlay -->
+        <div
+          id="pause-screen"
+          class="modal-overlay hidden"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="pause-title"
+        >
+          <div class="modal-card">
+            <div class="modal-kicker">TAKE A BREATHER</div>
+            <h2 id="pause-title">JEDA</h2>
+            <p class="modal-copy">Petualanganmu menunggu. Siap lanjut?</p>
+            <div class="modal-actions">
+              <button id="btn-resume" class="start-btn" type="button">
+                RESUME
+              </button>
+              <button id="btn-pause-mute" class="secondary-btn" type="button">
+                SOUND: ON
+              </button>
+              <button
+                id="btn-pause-restart"
+                class="secondary-btn"
+                type="button"
+              >
+                RESTART
+              </button>
+              <button id="btn-pause-menu" class="secondary-btn" type="button">
+                MAIN MENU
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Game Over Overlay -->
+        <div
+          id="gameover-screen"
+          class="modal-overlay hidden"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="gameover-title"
+        >
+          <div class="modal-card">
+            <div class="modal-kicker">END OF RUN</div>
+            <h2 id="gameover-title">PETUALANGAN SELESAI</h2>
+            <p class="modal-copy">
+              Perjalanan hebat! Coba lagi dan pecahkan rekor.
+            </p>
+            <div id="new-best-badge" class="new-best hidden">
+              NEW HIGH SCORE!
+            </div>
+
+            <div class="gameover-stats">
+              <div class="stat-grid">
+                <div class="clipboard-row">
+                  <span class="clipboard-label">Final Score</span>
+                  <strong id="final-score" class="clipboard-value">0</strong>
+                </div>
+                <div class="clipboard-row">
+                  <span class="clipboard-label">High Score</span>
+                  <strong id="final-highscore" class="clipboard-value"
+                    >0</strong
+                  >
+                </div>
+                <div class="clipboard-row">
+                  <span class="clipboard-label">Coins</span>
+                  <strong id="final-coins" class="clipboard-value">0</strong>
+                </div>
+                <div class="clipboard-row">
+                  <span class="clipboard-label">Permata</span>
+                  <strong id="final-gems" class="clipboard-value">0</strong>
+                </div>
+              </div>
+              <div class="realm-reached">
+                Dunia terakhir:
+                <strong id="final-biome">Enchanted Forest</strong>
+              </div>
+            </div>
+
+            <div class="modal-actions">
+              <button id="btn-restart" class="start-btn" type="button">
+                PLAY AGAIN
+              </button>
+              <button
+                id="btn-gameover-menu"
+                class="secondary-btn"
+                type="button"
+              >
+                MAIN MENU
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script src="js/lib/phaser.min.js" defer></script>
+    <script src="js/config.js" defer></script>
+    <script src="js/audio.js" defer></script>
+    <script src="js/scenes/BootScene.js" defer></script>
+    <script src="js/scenes/MenuScene.js" defer></script>
+    <script src="js/scenes/GameScene.js" defer></script>
+    <script src="js/game.js" defer></script>
+  </body>
+</html>

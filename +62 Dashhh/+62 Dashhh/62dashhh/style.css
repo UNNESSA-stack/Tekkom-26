@@ -1,0 +1,893 @@
+/* FONT DAN PENGATURAN DASAR */
+@font-face {
+  font-family: Silkscreen;
+  src: url('assets/fonts/silkscreen.ttf') format('truetype');
+  font-display: swap;
+}
+@font-face {
+  font-family: Body;
+  src: url('assets/fonts/body.ttf') format('truetype');
+  font-weight: 100 1000;
+  font-display: swap;
+}
+:root {
+  --ink: #223b3d;
+  --muted: #647566;
+  --paper: #f6f5ef;
+  --line: #ced5c5;
+  --lime: #d8ed85;
+  --orange: #dd7753;
+  --pixel: Silkscreen, monospace;
+  --body: Body, Arial, sans-serif;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #102d37;
+}
+body {
+  min-height: 100dvh;
+  margin: 0;
+  color: var(--ink);
+  font: 16px/1.4 var(--body);
+  -webkit-font-smoothing: antialiased;
+}
+.page-shell {
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+.arena-section {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  background: #102d37;
+}
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  border: 0;
+  background: none;
+}
+button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+button:focus-visible {
+  outline: 3px solid var(--orange);
+  outline-offset: 3px;
+}
+svg {
+  width: 22px;
+  height: 22px;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+  flex-shrink: 0;
+}
+.svg-library {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+[hidden] {
+  display: none !important;
+}
+
+/* ARENA DAN KANVAS PERMAINAN */
+.arena {
+  position: relative;
+  width: min(100vw, calc(100dvh * 16 / 9));
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  isolation: isolate;
+  container-type: inline-size;
+  background: #c0e3df;
+}
+#game {
+  width: 100%;
+  height: 100%;
+  display: block;
+  image-rendering: pixelated;
+  outline: none;
+  touch-action: none;
+}
+.arena:has(.main-menu:not([hidden])):before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(90deg, #dce8cee8 0%, #dce8ceaa 32%, #dce8ce00 62%);
+}
+/* TOMBOL PENGATURAN DI ARENA */
+.game-toolbar {
+  position: absolute;
+  top: 4%;
+  right: 3%;
+  display: flex;
+  gap: 6px;
+  z-index: 5;
+}
+.arena-icon {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #64877480;
+  border-radius: 4px;
+  background: #f8f7e6dc;
+}
+.arena-icon svg {
+  width: 18px;
+  height: 18px;
+}
+.arena-icon:hover {
+  background: var(--lime);
+}
+
+/* MENU UTAMA DAN TOMBOL MULAI */
+.main-menu {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  left: 6%;
+  width: 52%;
+  transform: translateY(-50%);
+}
+.menu-record {
+  position: absolute;
+  z-index: 5;
+  top: 4%;
+  left: 6%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  border: 1px solid #64877480;
+  border-radius: 4px;
+  background: #f8f7e6dc;
+  color: #254e47;
+}
+.menu-record > span {
+  font-size: 12px;
+  letter-spacing: 0.5px;
+}
+.menu-record strong {
+  font: 16px var(--pixel);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+.game-logo {
+  font: clamp(26px, 7.4cqw, 76px) / 1.15 var(--pixel);
+  letter-spacing: -0.04em;
+  margin: 4px 0 8px;
+  color: #234f4c;
+  text-shadow: 3px 3px 0 #e8ecc9;
+  white-space: nowrap;
+}
+.game-logo span {
+  color: #df7850;
+  text-shadow: 3px 3px 0 #fff2cb;
+}
+.menu-kicker {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  line-height: 1.2;
+  letter-spacing: 0.6px;
+  color: #4e7b69;
+}
+.pixel-spark {
+  font-size: 18px;
+  color: var(--orange);
+}
+.menu-motto {
+  margin: 0 0 9px;
+  font: 12px/1.3 var(--pixel);
+  letter-spacing: 0.5px;
+  color: #3e7464;
+}
+.menu-story {
+  margin: 0 0 14px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: #4a7162;
+}
+.pixel-button {
+  min-height: 46px;
+  padding: 10px 20px;
+  border: 1.5px solid #395b43;
+  background: var(--lime);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font: 14px var(--pixel);
+  box-shadow: 3px 4px 0 #416344;
+  transition:
+    transform 0.12s,
+    box-shadow 0.12s;
+  white-space: nowrap;
+}
+.pixel-button:hover {
+  background: #e4f6a1;
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 5px 0 #416344;
+}
+.pixel-button:active {
+  transform: translate(3px, 4px);
+  box-shadow: none;
+}
+.pixel-button svg {
+  width: 18px;
+  height: 18px;
+}
+.start-button {
+  width: min(100%, 330px);
+  font-size: 12px;
+  padding-left: 16px;
+  padding-right: 16px;
+}
+.start-label-compact {
+  display: none;
+}
+.space-hint {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin: 12px 0 0;
+  color: #3b6051;
+  font-size: 12px;
+}
+.space-hint kbd {
+  padding: 3px 5px;
+  min-width: 0;
+  min-height: 0;
+  font: 12px var(--body);
+  box-shadow: none;
+  background: #e4f0d499;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #b8c5aa;
+  border-radius: 3px;
+  color: #40563e;
+  white-space: nowrap;
+}
+
+/* PILIHAN KARAKTER */
+.character-picker {
+  position: absolute;
+  z-index: 6;
+  bottom: max(8px, env(safe-area-inset-bottom));
+  left: 50%;
+  display: grid;
+  grid-template-rows: 18px 44px;
+  gap: 4px;
+  width: min(920px, calc(100% - 32px));
+  height: 76px;
+  padding: 4px 10px;
+  transform: translateX(-50%);
+  border: 1px solid #a8b99b;
+  border-radius: 6px;
+  background: #f8f7ecee;
+}
+.character-picker-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.character-picker-title strong {
+  font-size: 14px;
+  font-weight: 650;
+}
+.character-picker-title small {
+  font-size: 12px;
+  color: var(--muted);
+}
+.character-options {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  min-width: 0;
+}
+.character-option {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding: 4px 6px;
+  border: 1px solid #c7cfbb;
+  border-radius: 4px;
+  text-align: left;
+  background: #efefe2;
+  min-width: 0;
+  transition: background 0.15s;
+}
+.character-option:hover {
+  background: #e5edcf;
+}
+.character-option.selected {
+  background: #e1ebc7;
+  border-color: #64834c;
+  box-shadow: inset 0 0 0 1px #64834c;
+}
+.character-option strong {
+  font: 700 14px var(--body);
+  color: #315641;
+}
+.character-portrait {
+  position: relative;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  overflow: hidden;
+  background: #dce5c4;
+  border-radius: 3px;
+}
+.character-portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  image-rendering: pixelated;
+}
+.atlas-portrait img {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 800%;
+  height: auto;
+  max-width: none;
+  object-fit: unset;
+}
+
+/* KONTROL LAYAR SENTUH */
+.touch-controls {
+  position: absolute;
+  z-index: 8;
+  right: max(12px, env(safe-area-inset-right));
+  bottom: max(12px, env(safe-area-inset-bottom));
+  left: max(12px, env(safe-area-inset-left));
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  pointer-events: none;
+  touch-action: none;
+  user-select: none;
+}
+.touch-dpad,
+.touch-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.touch-dpad > div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.touch-controls button {
+  background: #f8f8e9;
+  border: 1px solid #abbf9b;
+  box-shadow: 0 3px 0 #a3b394;
+  min-width: 42px;
+  height: 37px;
+  font: 14px var(--body);
+  pointer-events: auto;
+  touch-action: none;
+}
+.touch-controls button.pressed {
+  transform: translateY(3px);
+  box-shadow: none;
+  background: #dcebad;
+}
+.touch-controls button:disabled {
+  cursor: default;
+}
+.touch-controls .touch-boost {
+  width: 48px;
+  height: 48px;
+  background: #e5ecc3;
+}
+.touch-controls .touch-jump {
+  height: 48px;
+  padding: 0 14px;
+  font-size: 14px;
+  font-weight: 700;
+  background: var(--lime);
+}
+
+/* INFORMASI PERMAINAN: SKOR, ENERGI, DAN NYAWA */
+.hud {
+  position: absolute;
+  top: 4%;
+  right: calc(3% + 116px);
+  left: 3%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  background: #fcfae9ed;
+  border: 1px solid #88a58a;
+  border-radius: 4px;
+  box-shadow: 2px 3px 0 #2b565526;
+}
+.hud-cell {
+  padding-right: 12px;
+  border-right: 1px solid #c9d4b7;
+}
+.hud-cell > span {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+}
+.hud-cell strong {
+  display: block;
+  font: 16px var(--pixel);
+  font-weight: 400;
+  white-space: nowrap;
+}
+.hud-cell small {
+  font: 12px var(--body);
+}
+.hud-boost {
+  width: 160px;
+  min-width: 75px;
+}
+.hud-boost > div:first-child {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 4px;
+  font-size: 12px;
+}
+.hud-boost > div > span {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.hud-boost svg {
+  width: 12px;
+  height: 12px;
+}
+.energy-track {
+  height: 8px;
+  padding: 1px;
+  border: 1px solid #a8b894;
+  background: #d9dfc5;
+}
+.energy-track > div {
+  width: 0;
+  height: 100%;
+  background: #8eb163;
+  transition: width 0.1s linear;
+}
+.hud-boost small {
+  display: block;
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 10px;
+}
+.health {
+  margin-left: auto;
+  color: #c96646;
+  white-space: nowrap;
+  font-size: 18px;
+}
+/* LOKASI, MISI, DAN HITUNG MUNDUR */
+.location-indicator {
+  position: absolute;
+  z-index: 3;
+  top: 4%;
+  right: calc(3% + 78px);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 8px;
+  border: 1px solid #52736570;
+  border-radius: 4px;
+  background: #fffcebde;
+  color: #254e47;
+  font-size: 14px;
+  line-height: 1.2;
+  font-weight: 650;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.location-indicator svg {
+  width: 16px;
+  height: 16px;
+}
+.arena.playing .location-indicator {
+  top: auto;
+  right: auto;
+  bottom: 3%;
+  left: 3%;
+}
+.arena.night .location-indicator,
+.arena.playing .location-indicator {
+  background: #183e3bea;
+  color: #f3f7dd;
+  border-color: #b5c5ab66;
+}
+.mission-toast {
+  position: absolute;
+  z-index: 4;
+  top: 23%;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 92%;
+  padding: 8px 14px;
+  border: 1px solid #63816b;
+  background: #faf8e8ed;
+  box-shadow: 3px 3px 0 #45694b55;
+  font-size: 14px;
+  font-weight: 650;
+  text-align: center;
+  pointer-events: none;
+}
+.countdown {
+  position: absolute;
+  inset: 27% 0 auto;
+  text-align: center;
+  font: clamp(32px, 7cqw, 70px) var(--pixel);
+  color: #f5f6cb;
+  text-shadow: 4px 4px 0 #2e5651;
+  pointer-events: none;
+}
+
+/* LAYAR JEDA DAN GAME OVER */
+.screen-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #183c43a6;
+  backdrop-filter: blur(3px);
+}
+.result-card {
+  width: 390px;
+  max-width: 90%;
+  max-height: 94%;
+  padding: 24px;
+  overflow: auto;
+  background: #f7f5e9;
+  border: 2px solid #38584a;
+  box-shadow: 5px 5px 0 #173d40aa;
+  text-align: center;
+}
+.eyebrow {
+  margin: 0 0 8px;
+  font-size: 12px;
+  letter-spacing: 1px;
+  color: var(--muted);
+}
+.result-card h2 {
+  margin: 6px 0 8px;
+  font: 26px var(--pixel);
+  letter-spacing: -1px;
+}
+.result-card h2 span {
+  color: var(--orange);
+}
+.result-card > p:not(.eyebrow) {
+  margin: 8px 0 18px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.result-card .pixel-button {
+  width: 100%;
+}
+.result-links {
+  margin-top: 20px;
+  font-size: 14px;
+}
+.result-links button:hover,
+.text-button:hover {
+  color: var(--orange);
+}
+.result-score > span {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+}
+.result-score > strong {
+  display: block;
+  margin: 6px 0;
+  font: 34px var(--pixel);
+  color: #48735b;
+}
+.result-score > small {
+  display: block;
+  font-size: 12px;
+  color: #bb623b;
+}
+.result-stats {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.result-stats span {
+  font-size: 12px;
+  color: var(--muted);
+}
+.result-stats b {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 14px;
+  color: var(--ink);
+}
+.text-button {
+  display: block;
+  width: 100%;
+  padding: 16px 0 0;
+  color: #53664f;
+  font-size: 14px;
+}
+/* NOTIFIKASI */
+.notification {
+  position: fixed;
+  z-index: 50;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 90%;
+  padding: 12px 18px;
+  background: var(--ink);
+  color: var(--paper);
+  border: 1px solid #6f8c74;
+  border-radius: 4px;
+  font-size: 14px;
+  text-align: center;
+}
+
+/* PENYESUAIAN UNTUK LAYAR TABLET DAN MOBILE */
+@media (max-width: 1050px) {
+  .hud {
+    gap: 8px;
+    padding: 6px 8px;
+  }
+  .hud-cell {
+    padding-right: 8px;
+  }
+  .hud-cell strong {
+    font-size: 14px;
+  }
+  .hud-boost {
+    width: 135px;
+  }
+  .hud-boost small {
+    display: none;
+  }
+}
+@media (max-width: 620px) {
+  .main-menu {
+    left: 5%;
+    width: 55%;
+  }
+  .menu-motto,
+  .menu-story {
+    display: none;
+  }
+  .menu-kicker {
+    font-size: 12px;
+    letter-spacing: 0;
+  }
+  .pixel-spark {
+    font-size: 14px;
+  }
+  .game-logo {
+    margin-bottom: 14px;
+    text-shadow: 2px 2px 0 #e8ecc9;
+  }
+  .start-button {
+    min-height: 36px;
+    padding: 7px 12px;
+    font-size: 12px;
+  }
+  .space-hint {
+    display: none;
+  }
+  .start-label {
+    display: none;
+  }
+  .start-label-compact {
+    display: inline;
+  }
+  .character-picker {
+    width: calc(100% - 16px);
+    height: 132px;
+    grid-template-rows: 18px 96px;
+    padding: 6px 8px;
+  }
+  .menu-record {
+    top: 4%;
+    left: 5%;
+    gap: 5px;
+    padding: 4px 6px;
+  }
+  .menu-record > span {
+    font-size: 10px;
+    letter-spacing: 0;
+  }
+  .menu-record strong {
+    font-size: 12px;
+  }
+  .character-options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .character-option {
+    gap: 6px;
+  }
+  .character-portrait {
+    width: 34px;
+    height: 34px;
+  }
+  .character-option strong {
+    font-size: 14px;
+  }
+  .touch-controls {
+    padding: 10px;
+    gap: 8px;
+  }
+  .touch-dpad,
+  .touch-actions {
+    gap: 5px;
+  }
+  .touch-controls button {
+    min-width: 36px;
+  }
+  .touch-controls .touch-jump {
+    padding: 0 10px;
+  }
+  .game-toolbar {
+    right: 2%;
+    gap: 3px;
+  }
+  .arena-icon {
+    width: 26px;
+    height: 26px;
+  }
+  .arena-icon svg {
+    width: 16px;
+    height: 16px;
+  }
+  .hud {
+    top: 3%;
+    right: calc(2% + 92px);
+    left: 2%;
+    gap: 5px;
+    padding: 4px 5px;
+  }
+  .hud-cell {
+    padding-right: 5px;
+  }
+  .hud-cell > span {
+    font-size: 10px;
+  }
+  .hud-cell strong {
+    font-size: 10px;
+  }
+  .hud-cell small {
+    font-size: 10px;
+  }
+  .distance-cell {
+    display: none;
+  }
+  .hud-boost {
+    width: 100px;
+    min-width: 48px;
+  }
+  .hud-boost > div:first-child {
+    font-size: 10px;
+  }
+  .hud-boost svg {
+    display: none;
+  }
+  .health {
+    font-size: 13px;
+  }
+  .location-indicator {
+    right: calc(2% + 63px);
+    padding: 4px 6px;
+    gap: 4px;
+    font-size: 12px;
+  }
+  .mission-toast {
+    top: 29%;
+    padding: 5px 8px;
+    font-size: 12px;
+  }
+  .result-card {
+    padding: 16px;
+  }
+  .location-indicator svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+/* PENGATURAN AKSESIBILITAS */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *:before,
+  *:after {
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* PENYESUAIAN UNTUK LAYAR YANG PENDEK */
+@media (min-width: 621px) and (max-height: 500px) {
+  .character-picker {
+    bottom: env(safe-area-inset-bottom);
+    height: 66px;
+    padding: 4px 8px;
+    grid-template-rows: 14px 40px;
+    gap: 2px;
+  }
+  .character-picker-title {
+    line-height: 14px;
+  }
+  .character-option {
+    padding-top: 2px;
+    padding-bottom: 2px;
+  }
+}
+
+@media (max-height: 440px) {
+  .menu-story {
+    display: none;
+  }
+}
+
+/* PENYESUAIAN UNTUK LAYAR SANGAT KECIL */
+@media (max-width: 390px) {
+  .character-portrait {
+    display: none;
+  }
+  .character-option {
+    justify-content: center;
+  }
+}
+
+/* PENYESUAIAN KONTROL PERANGKAT SENTUH */
+@media (pointer: coarse) {
+  .arena.playing .location-indicator {
+    bottom: 21%;
+  }
+}

@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Grand Sea Dash</title>
+
+  <!-- Font & stylesheet utama -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Pirata+One&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/menu.css">
+  <link rel="stylesheet" href="css/game.css">
+  <link rel="stylesheet" href="css/extra.css">
+  <link rel="stylesheet" href="css/theme-pirate.css"><!-- tema bajak laut: hapus baris ini untuk kembali ke tampilan lama -->
+</head>
+<body>
+  <canvas id="menu-bg"></canvas>
+  <div id="credit">Game by Lia Ananda</div>
+
+  <main id="app">
+    <!-- ===== MENU UTAMA ===== -->
+    <section id="screen-title" class="screen">
+      <h1 class="brand"><span class="b1">GRAND SEA</span><span class="b2">DASH</span></h1>
+
+      <div class="menu-buttons">
+        <button class="btn btn-play" data-go="play" data-i18n="menu.play"></button>
+        <button class="btn" data-go="characters" data-i18n="menu.characters"></button>
+        <button class="btn" data-go="settings" data-i18n="menu.settings"></button>
+        <button class="btn" data-go="howto" data-i18n="menu.howto"></button>
+      </div>
+
+      <p class="best">
+        <span data-i18n="menu.best"></span> <b id="best-title">0</b> m &nbsp;·&nbsp;
+        <span data-i18n="menu.berries"></span> <b id="total-title">0</b>
+      </p>
+    </section>
+
+    <!-- ===== PILIH KARAKTER ===== -->
+    <section id="screen-characters" class="screen wide" hidden>
+      <header class="top">
+        <button class="btn btn-small" data-go="title" data-i18n="common.back"></button>
+        <h2 data-i18n="chars.title"></h2>
+      </header>
+      <p class="note" data-i18n="chars.hint"></p>
+      <div id="char-grid" class="char-grid"></div>
+    </section>
+
+    <!-- ===== PENGATURAN ===== -->
+    <section id="screen-settings" class="screen" hidden>
+      <header class="top">
+        <button class="btn btn-small" data-go="title" data-i18n="common.back"></button>
+        <h2 data-i18n="settings.title"></h2>
+      </header>
+
+      <div class="panel">
+        <div class="row">
+          <span data-i18n="settings.sound"></span>
+          <button id="sound-btn" class="btn btn-small"></button>
+        </div>
+
+        <div class="row">
+          <span data-i18n="settings.fullscreen"></span>
+          <button id="fullscreen-btn" class="btn btn-small"></button>
+        </div>
+
+        <div class="row">
+          <span data-i18n="settings.language"></span>
+          <div class="seg">
+            <button class="btn btn-small" data-lang="id">Indonesia</button>
+            <button class="btn btn-small" data-lang="en">English</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== CARA MAIN ===== -->
+    <section id="screen-howto" class="screen" hidden>
+      <header class="top">
+        <button class="btn btn-small" data-go="title" data-i18n="common.back"></button>
+        <h2 data-i18n="howto.title"></h2>
+      </header>
+
+      <ul class="panel howto">
+        <li data-i18n="howto.1"></li>
+        <li data-i18n="howto.2"></li>
+        <li data-i18n="howto.3"></li>
+        <li data-i18n="howto.4"></li>
+        <li data-i18n="howto.5"></li>
+        <li data-i18n="howto.6"></li>
+        <li data-i18n="howto.7"></li>
+        <li data-i18n="howto.8"></li>
+      </ul>
+    </section>
+
+    <!-- ===== LAYAR BERMAIN ===== -->
+    <section id="screen-play" class="screen play" hidden>
+      <div id="hud">
+        <div class="pill">📏 <span id="score">0</span> m</div>
+        <div class="pill" id="lives">❤️❤️❤️</div>
+        <div class="pill">💰 <span id="berries">0</span></div>
+        <div class="pill" title="Poro">🐾 <span id="pets">0</span></div>
+        <button id="skill-btn" class="skill-btn">
+          <i id="skill-fill"></i>
+          <span id="skill-name"></span>
+          <small id="skill-key">Shift</small>
+        </button>
+        <button id="attack-btn" class="skill-btn" hidden>
+          <i></i>
+          <span data-i18n="play.attack"></span>
+          <small>F / Z</small>
+        </button>
+        <button id="full-btn" class="btn btn-small" title="Fullscreen">⛶</button>
+        <button id="back-btn" class="btn btn-small">⏸ Jeda</button>
+      </div>
+
+      <div class="canvas-wrap">
+        <canvas id="canvas" width="640" height="360"></canvas>
+
+        <div id="game-over" hidden>
+          <h2 data-i18n="over.title"></h2>
+          <p>
+            <span data-i18n="over.distance"></span>: <b id="final-score">0</b> m &nbsp;·&nbsp;
+            <span data-i18n="over.berries"></span>: <b id="final-berries">0</b>
+          </p>
+          <p id="new-best" class="new-best" hidden data-i18n="over.newbest"></p>
+          <div class="over-buttons">
+            <button id="retry-btn" class="btn btn-play btn-small" data-i18n="over.retry"></button>
+            <button id="menu-btn" class="btn btn-small" data-i18n="over.menu"></button>
+          </div>
+        </div>
+      </div>
+
+      <div id="touch-controls">
+        <button id="t-jump" class="btn btn-play" data-i18n="touch.jump"></button>
+        <button id="t-duck" class="btn" data-i18n="touch.duck"></button>
+        <button id="t-attack" class="btn" data-i18n="touch.attack"></button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Urutan penting: core → bahasa → gambar → game → ui → main -->
+  <script src="js/ui/pause.js"></script><!-- harus paling awal -->
+  <script src="js/core/storage.js"></script>
+  <script src="js/core/i18n.js"></script>
+  <script src="js/lang/id.js"></script>
+  <script src="js/lang/en.js"></script>
+  <script src="js/core/sound.js"></script>
+
+  <script src="js/art/characters.js"></script>
+  <script src="js/art/pixel.js"></script>
+  <script src="js/art/sprite-config.js"></script>
+  <script src="js/art/sprites.js"></script>
+  <script src="js/art/props.js"></script>
+  <script src="js/art/scenery.js"></script>
+  <script src="js/art/menu-scene.js"></script>
+
+  <script src="js/game/config.js"></script>
+  <script src="js/game/effects.js"></script>
+  <script src="js/game/skills.js"></script>
+  <script src="js/game/spawner.js"></script>
+  <script src="js/game/boss.js"></script>
+  <script src="js/game/game.js"></script>
+
+  <script src="js/ui/screens.js"></script>
+  <script src="js/ui/fullscreen.js"></script>
+  <script src="js/ui/settings.js"></script>
+  <script src="js/ui/characters-ui.js"></script>
+  <script src="js/ui/hud.js"></script>
+  <script src="js/ui/richtext.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

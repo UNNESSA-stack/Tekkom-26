@@ -1,0 +1,26 @@
+/* Font piksel (Pixelify Sans, lisensi SIL OFL). Jika gagal dimuat, kanvas memakai font cadangan. */
+@font-face {
+  font-family: 'Pixelify Sans';
+  src: url('assets/fonts/PixelifySans.ttf') format('truetype');
+  font-weight: 400 700;
+  font-display: block;
+}
+
+/* Canvas selalu menjaga rasio 16:9 dan diskalakan penuh ke jendela */
+html, body {
+  margin: 0;
+  height: 100%;
+  background: #0b0b10;
+  overflow: hidden;
+}
+body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#game {
+  width: min(100vw, 100vh * 16 / 9);
+  height: min(100vh, 100vw * 9 / 16);
+  image-rendering: pixelated;   /* pixel art tetap tajam saat diperbesar */
+  touch-action: none;
+}

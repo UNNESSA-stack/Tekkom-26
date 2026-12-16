@@ -1,0 +1,981 @@
+/* ============================================================================
+   NINJA MOON SLASH — NEO-EDO CYBER-SHINOBI STYLESHEET (style.css)
+   16-Bit Arcade Typography + Chamfered Blade Geometry + Responsive Fullscreen
+   ============================================================================ */
+
+:root {
+  --bg-obsidian: #07080d;
+  --bg-panel: rgba(10, 13, 22, 0.90);
+  --bg-card: rgba(15, 20, 34, 0.85);
+  --crimson: #e11d48;
+  --crimson-bright: #fb7185;
+  --crimson-deep: #881337;
+  --cyan: #38bdf8;
+  --cyan-dim: rgba(56, 189, 248, 0.25);
+  --gold: #fbbf24;
+  --gold-bright: #fde047;
+  --text-main: #f8fafc;
+  --text-muted: #94a3b8;
+  --border-slate: #1e293b;
+  --font-pixel: 'Press Start 2P', monospace;
+  --font-tech: 'Chakra Petch', sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--bg-obsidian);
+  color: var(--text-main);
+  font-family: var(--font-tech);
+}
+
+.hidden {
+  display: none !important;
+}
+
+.gold-text {
+  color: var(--gold) !important;
+}
+
+.cyan-text {
+  color: var(--cyan) !important;
+}
+
+.crimson-text {
+  color: var(--crimson-bright) !important;
+}
+
+/* ----------------------------------------------------------------------------
+   VIEWPORT, CANVAS & ATMOSPHERIC OVERLAYS
+   ---------------------------------------------------------------------------- */
+.game-viewport {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background: #05060a;
+}
+
+#gameCanvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.crt-scanlines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0) 0px,
+    rgba(255, 255, 255, 0) 2px,
+    rgba(0, 0, 0, 0.16) 3px,
+    rgba(0, 0, 0, 0.16) 4px
+  );
+}
+
+.screen-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+  background: radial-gradient(
+    circle at center,
+    transparent 58%,
+    rgba(3, 4, 8, 0.68) 100%
+  );
+}
+
+/* ----------------------------------------------------------------------------
+   IN-GAME TOP-RIGHT QUICK HUD CONTROLS
+   Positioned at top: 50px; right: 18px to align cleanly between Score & Hostiles
+   ---------------------------------------------------------------------------- */
+.hud-quick-actions {
+  position: absolute;
+  top: 50px;
+  right: 18px;
+  z-index: 15;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hud-chip-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 11px;
+  background: rgba(9, 11, 18, 0.86);
+  border: 1px solid rgba(225, 29, 72, 0.75);
+  color: var(--text-main);
+  font-family: var(--font-pixel);
+  font-size: 7px;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+  transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.hud-chip-btn:hover {
+  background: rgba(225, 29, 72, 0.28);
+  border-color: var(--gold);
+  transform: translateY(-1px);
+}
+
+.hud-chip-btn:active {
+  transform: translateY(1px);
+}
+
+.hud-chip-btn.chip-cyan {
+  border-color: rgba(56, 189, 248, 0.75);
+  color: var(--cyan);
+}
+
+.hud-chip-btn.chip-cyan:hover {
+  background: rgba(56, 189, 248, 0.22);
+  border-color: var(--text-main);
+  color: var(--text-main);
+}
+
+.chip-dot {
+  width: 5px;
+  height: 5px;
+  background: var(--crimson);
+  box-shadow: 0 0 6px var(--crimson);
+}
+
+/* ----------------------------------------------------------------------------
+   OVERLAY CONTAINERS
+   ---------------------------------------------------------------------------- */
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.menu-backdrop {
+  background: linear-gradient(
+    95deg,
+    rgba(6, 8, 14, 0.88) 0%,
+    rgba(6, 8, 14, 0.62) 52%,
+    rgba(6, 8, 14, 0.78) 100%
+  );
+}
+
+.modal-backdrop {
+  background: rgba(4, 6, 11, 0.78);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+/* ----------------------------------------------------------------------------
+   MAIN TITLE SCREEN LAYOUT
+   ---------------------------------------------------------------------------- */
+.title-stage {
+  width: 100%;
+  max-width: 1080px;
+  display: grid;
+  grid-template-columns: 1.25fr 0.85fr;
+  align-items: center;
+  gap: 36px;
+  animation: fadeSlideIn 0.35s ease-out;
+}
+
+@keyframes fadeSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.title-left-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.sector-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  margin-bottom: 16px;
+  background: rgba(225, 29, 72, 0.14);
+  border-left: 3px solid var(--crimson);
+  font-family: var(--font-tech);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: var(--crimson-bright);
+}
+
+.pulse-beacon {
+  width: 7px;
+  height: 7px;
+  background: var(--crimson);
+  box-shadow: 0 0 8px var(--crimson);
+  animation: beaconPulse 1.4s infinite alternate;
+}
+
+@keyframes beaconPulse {
+  from { opacity: 0.4; }
+  to { opacity: 1; }
+}
+
+/* Blood Moon & Katana Slash Emblem behind Title */
+.emblem-lockup {
+  position: relative;
+  padding: 8px 0;
+  margin-bottom: 10px;
+}
+
+.blood-moon-emblem {
+  position: absolute;
+  top: -18px;
+  left: -14px;
+  width: 112px;
+  height: 112px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.moon-core {
+  position: absolute;
+  inset: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fb7185, #be123c 65%, #4c0519 100%);
+  box-shadow: 0 0 28px rgba(225, 29, 72, 0.55);
+  opacity: 0.85;
+}
+
+.moon-ring {
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  border: 1px dashed rgba(56, 189, 248, 0.55);
+  animation: spinSlow 18s linear infinite;
+}
+
+.katana-slash-beam {
+  position: absolute;
+  top: 54px;
+  left: -12px;
+  width: 340px;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, var(--cyan), #ffffff, var(--crimson), transparent);
+  transform: rotate(-11deg);
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.8);
+}
+
+@keyframes spinSlow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.game-title {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-family: var(--font-pixel);
+  text-shadow: 3px 3px 0 #05060a, 0 0 18px rgba(225, 29, 72, 0.45);
+}
+
+.title-top {
+  font-size: clamp(18px, 2.5vw, 24px);
+  color: var(--gold);
+  letter-spacing: 4px;
+}
+
+.title-main {
+  font-size: clamp(26px, 3.8vw, 42px);
+  color: var(--text-main);
+  letter-spacing: 2px;
+  line-height: 1.15;
+}
+
+.game-tagline {
+  font-family: var(--font-tech);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 2.5px;
+  color: var(--cyan);
+  margin-bottom: 24px;
+}
+
+/* ----------------------------------------------------------------------------
+   CHAMFERED BLADE BUTTONS (TACTILE CYBER-SHINOBI CONTROLS)
+   ---------------------------------------------------------------------------- */
+.command-deck {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  max-width: 340px;
+  margin-bottom: 22px;
+}
+
+.blade-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 13px 18px;
+  background: rgba(12, 16, 28, 0.92);
+  border: 1px solid #334155;
+  border-left: 4px solid var(--cyan);
+  color: var(--text-main);
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  letter-spacing: 1px;
+  cursor: pointer;
+  overflow: hidden;
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+  transition: transform 0.12s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.blade-btn::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 80%;
+  height: 100%;
+  background: linear-gradient(
+    110deg,
+    transparent,
+    rgba(255, 255, 255, 0.14),
+    transparent
+  );
+  transition: left 0.35s ease;
+}
+
+.blade-btn:hover::before {
+  left: 140%;
+}
+
+.blade-btn:hover {
+  transform: translateX(4px);
+  border-color: var(--cyan);
+  background: rgba(20, 28, 48, 0.96);
+}
+
+.blade-btn:active {
+  transform: translateX(2px) translateY(1px);
+}
+
+.blade-btn.blade-primary {
+  background: linear-gradient(90deg, rgba(190, 18, 60, 0.88), rgba(136, 19, 55, 0.92));
+  border-color: var(--crimson-bright);
+  border-left: 4px solid var(--gold);
+  box-shadow: 0 0 20px rgba(225, 29, 72, 0.32);
+}
+
+.blade-btn.blade-primary:hover {
+  background: linear-gradient(90deg, rgba(225, 29, 72, 0.96), rgba(159, 18, 57, 0.96));
+  border-color: var(--gold);
+}
+
+.blade-btn.blade-danger {
+  border-left-color: var(--crimson);
+}
+
+.blade-btn.blade-danger:hover {
+  border-color: var(--crimson-bright);
+  background: rgba(136, 19, 55, 0.32);
+}
+
+.blade-btn.btn-compact {
+  justify-content: center;
+  padding: 11px 16px;
+  font-size: 9px;
+}
+
+.btn-index {
+  font-family: var(--font-tech);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--gold);
+  margin-right: 10px;
+}
+
+.btn-label {
+  flex: 1;
+  text-align: left;
+}
+
+.btn-compact .btn-label {
+  text-align: center;
+}
+
+.btn-arrow {
+  color: var(--cyan);
+  font-size: 12px;
+  transition: transform 0.15s ease;
+}
+
+.blade-btn:hover .btn-arrow {
+  transform: translateX(3px);
+  color: var(--gold);
+}
+
+/* Compact Keycap Legend Strip */
+.controls-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  font-family: var(--font-tech);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+kbd {
+  display: inline-block;
+  padding: 1px 6px;
+  background: rgba(15, 23, 42, 0.95);
+  border: 1px solid #334155;
+  border-bottom-width: 2px;
+  color: var(--gold-bright);
+  font-family: var(--font-tech);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* ----------------------------------------------------------------------------
+   RIGHT COLUMN: TSUKIKAGE ARSENAL PANEL
+   ---------------------------------------------------------------------------- */
+.arsenal-panel {
+  background: var(--bg-panel);
+  border: 1px solid rgba(56, 189, 248, 0.32);
+  border-top: 3px solid var(--crimson);
+  padding: 18px 20px;
+  clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--border-slate);
+}
+
+.panel-kicker {
+  font-family: var(--font-pixel);
+  font-size: 9px;
+  color: var(--text-main);
+}
+
+.panel-code {
+  font-family: var(--font-tech);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--cyan);
+  letter-spacing: 1px;
+}
+
+.jutsu-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.jutsu-item {
+  padding: 9px 11px;
+  background: rgba(15, 23, 42, 0.72);
+  border-left: 2px solid var(--cyan);
+}
+
+.jutsu-item.jutsu-ult {
+  border-left-color: var(--crimson);
+  background: rgba(136, 19, 55, 0.22);
+}
+
+.jutsu-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.jutsu-name {
+  font-family: var(--font-pixel);
+  font-size: 8px;
+}
+
+.jutsu-cost {
+  font-family: var(--font-tech);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--gold);
+  padding: 1px 6px;
+  background: rgba(9, 11, 18, 0.85);
+  border: 1px solid rgba(251, 191, 36, 0.35);
+}
+
+.jutsu-desc {
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--text-muted);
+}
+
+/* ----------------------------------------------------------------------------
+   SHARED CYBER MODALS (PAUSE, SETTINGS, LEADERBOARD, DEBRIEF)
+   ---------------------------------------------------------------------------- */
+.cyber-modal {
+  position: relative;
+  width: 100%;
+  background: var(--bg-panel);
+  border: 1px solid rgba(56, 189, 248, 0.38);
+  padding: 24px 26px;
+  clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
+  box-shadow: 0 22px 55px rgba(0, 0, 0, 0.82);
+  animation: modalPop 0.22s ease-out;
+}
+
+@keyframes modalPop {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.modal-sm {
+  max-width: 430px;
+}
+
+.modal-md {
+  max-width: 560px;
+}
+
+.modal-lg {
+  max-width: 740px;
+}
+
+.modal-accent-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--crimson), var(--gold), var(--cyan));
+}
+
+.modal-header {
+  text-align: center;
+  margin-bottom: 18px;
+}
+
+.modal-kicker {
+  display: block;
+  font-family: var(--font-tech);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2.5px;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+.modal-title {
+  font-family: var(--font-pixel);
+  font-size: clamp(14px, 2.2vw, 20px);
+  letter-spacing: 1.5px;
+  text-shadow: 2px 2px 0 #05060a;
+}
+
+.modal-subtitle {
+  margin-top: 8px;
+  font-family: var(--font-tech);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  color: var(--text-muted);
+}
+
+.quick-combo-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 14px;
+  padding: 8px 10px;
+  margin-bottom: 16px;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid var(--border-slate);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--cyan);
+}
+
+.modal-actions-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* ----------------------------------------------------------------------------
+   SETTINGS & KEYBIND GRID
+   ---------------------------------------------------------------------------- */
+.settings-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.settings-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-slate);
+  padding: 14px 16px;
+}
+
+.card-heading {
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  color: var(--cyan);
+  margin-bottom: 14px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border-slate);
+}
+
+.slider-group {
+  margin-bottom: 14px;
+}
+
+.slider-label-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  margin-bottom: 6px;
+}
+
+.telemetry-val {
+  color: var(--gold);
+}
+
+.slider-control-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.cyber-slider {
+  flex: 1;
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  background: #1e293b;
+  outline: none;
+  cursor: pointer;
+}
+
+.cyber-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 16px;
+  background: var(--crimson);
+  border: 1px solid var(--gold);
+  cursor: pointer;
+}
+
+.cyber-slider::-moz-range-thumb {
+  width: 14px;
+  height: 16px;
+  background: var(--crimson);
+  border: 1px solid var(--gold);
+  border-radius: 0;
+  cursor: pointer;
+}
+
+.mini-tech-btn {
+  padding: 6px 10px;
+  background: #0f172a;
+  border: 1px solid #475569;
+  color: var(--text-main);
+  font-family: var(--font-pixel);
+  font-size: 7px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.mini-tech-btn:hover {
+  border-color: var(--gold);
+  background: #1e293b;
+}
+
+.mini-tech-btn.cyan-outline {
+  border-color: var(--cyan);
+  color: var(--cyan);
+}
+
+.mini-tech-btn.gold-outline {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.mini-tech-btn.active-mute {
+  background: rgba(225, 29, 72, 0.35);
+  border-color: var(--crimson-bright);
+  color: var(--crimson-bright);
+}
+
+.status-console {
+  margin-top: 12px;
+  padding: 7px 10px;
+  background: #05070c;
+  border-left: 2px solid var(--gold);
+  font-family: var(--font-tech);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--gold-bright);
+}
+
+.console-prefix {
+  color: var(--cyan);
+  margin-right: 6px;
+}
+
+.keybind-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.keybind-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.keybind-btn {
+  min-width: 122px;
+  padding: 5px 8px;
+  background: #070a12;
+  border: 1px solid #334155;
+  color: var(--gold-bright);
+  font-family: var(--font-tech);
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.12s ease;
+}
+
+.keybind-btn:hover {
+  border-color: var(--cyan);
+  color: var(--cyan);
+}
+
+.keybind-btn.listening {
+  background: rgba(225, 29, 72, 0.28);
+  border-color: var(--crimson-bright);
+  color: #ffffff;
+  animation: listenFlash 0.7s infinite alternate;
+}
+
+@keyframes listenFlash {
+  from { box-shadow: 0 0 4px rgba(225, 29, 72, 0.4); }
+  to { box-shadow: 0 0 12px rgba(225, 29, 72, 0.95); }
+}
+
+.modal-footer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.modal-footer-row.end-align {
+  justify-content: flex-end;
+}
+
+.modal-footer-row.triple-actions {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 0.9fr;
+  gap: 10px;
+}
+
+/* ----------------------------------------------------------------------------
+   LEADERBOARD TABLE
+   ---------------------------------------------------------------------------- */
+.table-frame {
+  max-height: 290px;
+  overflow-y: auto;
+  border: 1px solid var(--border-slate);
+  background: rgba(6, 9, 16, 0.9);
+  margin-bottom: 16px;
+}
+
+.arcade-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-tech);
+  font-size: 13px;
+}
+
+.arcade-table thead {
+  position: sticky;
+  top: 0;
+  background: #0f172a;
+  color: var(--cyan);
+  font-family: var(--font-pixel);
+  font-size: 7px;
+}
+
+.arcade-table th,
+.arcade-table td {
+  padding: 9px 12px;
+  text-align: left;
+  border-bottom: 1px solid rgba(30, 41, 59, 0.7);
+}
+
+.arcade-table tbody tr:nth-child(1) td {
+  color: var(--gold-bright);
+  font-weight: 700;
+  background: rgba(251, 191, 36, 0.08);
+}
+
+.arcade-table tbody tr:nth-child(2) td {
+  color: #e2e8f0;
+  font-weight: 700;
+}
+
+.arcade-table tbody tr:nth-child(3) td {
+  color: #fdba74;
+  font-weight: 700;
+}
+
+/* ----------------------------------------------------------------------------
+   MISSION DEBRIEF STATS & HIGH SCORE ENTRY
+   ---------------------------------------------------------------------------- */
+.stats-trio {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.stat-pod {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 8px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-slate);
+  border-bottom: 2px solid var(--cyan);
+}
+
+.stat-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--text-muted);
+}
+
+.stat-value {
+  font-family: var(--font-pixel);
+  font-size: 12px;
+}
+
+.highscore-box {
+  padding: 12px 14px;
+  margin-bottom: 16px;
+  background: rgba(251, 191, 36, 0.08);
+  border: 1px solid rgba(251, 191, 36, 0.45);
+}
+
+.hs-prompt {
+  display: block;
+  font-family: var(--font-pixel);
+  font-size: 7px;
+  color: var(--gold-bright);
+  margin-bottom: 8px;
+}
+
+.hs-input-row {
+  display: flex;
+  gap: 8px;
+}
+
+.cyber-input {
+  flex: 1;
+  padding: 8px 10px;
+  background: #05070c;
+  border: 1px solid var(--gold);
+  color: var(--text-main);
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  text-transform: uppercase;
+  outline: none;
+}
+
+.hs-saved-banner {
+  padding: 9px 12px;
+  margin-bottom: 16px;
+  text-align: center;
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid var(--cyan);
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  color: var(--cyan);
+}
+
+/* ----------------------------------------------------------------------------
+   RESPONSIVE ADAPTATION FOR SMALLER VIEWPORTS
+   ---------------------------------------------------------------------------- */
+@media (max-width: 820px) {
+  .title-stage {
+    grid-template-columns: 1fr;
+    max-width: 460px;
+  }
+
+  .arsenal-panel {
+    display: none;
+  }
+
+  .settings-grid {
+    grid-template-columns: 1fr;
+  }
+}

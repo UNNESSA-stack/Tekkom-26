@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Chronicles of the Relic — Gothic Fantasy Endless Platform Runner</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Single Hidden YouTube IFrame Player (ID: l6X_Bk6cva4) -->
+  <div id="yt-bgm-player" aria-hidden="true" style="position:fixed;left:-9999px;top:-9999px;width:240px;height:160px;opacity:0.001;pointer-events:none;"></div>
+
+  <div id="game-shell">
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- HUD Gameplay -->
+    <div id="hud" class="overlay hidden">
+      <div class="hud-top">
+        <div class="hud-panel hud-stats">
+          <div class="stat-item">
+            <span class="stat-label">JARAK</span>
+            <span id="hud-distance" class="stat-value">0 m</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">SKOR</span>
+            <span id="hud-score" class="stat-value">0</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">HIGH SCORE</span>
+            <span id="hud-highscore" class="stat-value gold">0</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">KECEPATAN</span>
+            <span id="hud-speed" class="stat-value">1.0x</span>
+          </div>
+        </div>
+
+        <div class="hud-panel hud-status">
+          <div class="hearts-row" id="hud-hearts" title="Ketahanan Knight"></div>
+          <div class="artifact-badge" id="hud-artifact">
+            <span class="relic-orb"></span>
+            <span id="hud-biome">Ancient Ruins</span>
+          </div>
+        </div>
+
+        <div class="hud-actions">
+          <button id="btn-mute-hud" class="medieval-btn icon-btn" title="Bisukan / Nyalakan Audio">🔊</button>
+          <button id="btn-pause" class="medieval-btn icon-btn" title="Pause (P / Esc)">⏸</button>
+        </div>
+      </div>
+
+      <!-- Dragon Attack Telegraph -->
+      <div id="dragon-warning" class="dragon-warning hidden">
+        <span id="dragon-warning-icon">⚠️</span>
+        <span id="dragon-warning-text">SERANGAN NAGA!</span>
+      </div>
+
+      <!-- Mobile Touch Controls (Hanya SLIDE & JUMP) -->
+      <div id="touch-controls" class="touch-controls">
+        <button id="btn-touch-slide" class="touch-btn">⬇ SLIDE</button>
+        <button id="btn-touch-jump" class="touch-btn">⬆ JUMP</button>
+      </div>
+    </div>
+
+    <!-- Cutscene Overlay -->
+    <div id="cutscene-ui" class="overlay hidden">
+      <div class="cutscene-top">
+        <span class="cutscene-tag">PROLOGUE • RERUNTUHAN KUNO</span>
+        <button id="btn-skip-cutscene" class="medieval-btn small-btn">Skip Cutscene ⏭</button>
+      </div>
+      <div class="cutscene-subtitle-box">
+        <p id="cutscene-speaker" class="cutscene-speaker">Narator</p>
+        <p id="cutscene-text" class="cutscene-text"></p>
+      </div>
+    </div>
+
+    <!-- Main Menu -->
+    <div id="main-menu" class="overlay menu-backdrop">
+      <div class="menu-card">
+        <div class="crest-emblem">⚔️ 🐉 ⚔️</div>
+        <h1 class="game-title">CHRONICLES OF THE RELIC</h1>
+        <p class="game-subtitle">Gothic Fantasy Endless Platform Runner</p>
+        <div class="highscore-banner">
+          Rekor Terbaik: <span id="menu-highscore" class="gold">0</span> pts (<span id="menu-best-dist">0 m</span>)
+        </div>
+        <div class="menu-buttons">
+          <button id="btn-play" class="medieval-btn primary-btn">▶ Mulai Petualangan</button>
+          <button id="btn-play-skip" class="medieval-btn">⚡ Langsung Lari (Tanpa Cutscene)</button>
+          <button id="btn-howto" class="medieval-btn">📜 Cara Bermain</button>
+          <button id="btn-settings" class="medieval-btn">⚙️ Pengaturan Audio</button>
+          <button id="btn-credits" class="medieval-btn">🏰 Credits</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pause Menu -->
+    <div id="pause-menu" class="overlay modal-backdrop hidden">
+      <div class="menu-card compact">
+        <h2 class="modal-title">⏸ PERMAINAN DIJEDA</h2>
+        <div class="menu-buttons">
+          <button id="btn-resume" class="medieval-btn primary-btn">▶ Lanjutkan (Resume)</button>
+          <button id="btn-restart-pause" class="medieval-btn">🔄 Ulangi (Restart)</button>
+          <button id="btn-settings-pause" class="medieval-btn">⚙️ Pengaturan Audio</button>
+          <button id="btn-mainmenu-pause" class="medieval-btn danger-btn">🏰 Menu Utama</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Game Over Menu -->
+    <div id="gameover-menu" class="overlay modal-backdrop hidden">
+      <div class="menu-card compact">
+        <h2 class="modal-title crimson">💀 GUGUR DALAM PELARIAN</h2>
+        <p id="gameover-reason" class="gameover-reason">Kesatria terjatuh ke jurang gelap!</p>
+        <div id="new-record-badge" class="new-record hidden">★ REKOR BARU! ★</div>
+        <div class="summary-grid">
+          <div class="summary-box">
+            <span class="stat-label">JARAK TEMPUH</span>
+            <span id="go-distance" class="stat-value">0 m</span>
+          </div>
+          <div class="summary-box">
+            <span class="stat-label">SKOR AKHIR</span>
+            <span id="go-score" class="stat-value">0</span>
+          </div>
+          <div class="summary-box">
+            <span class="stat-label">HIGH SCORE</span>
+            <span id="go-highscore" class="stat-value gold">0</span>
+          </div>
+        </div>
+        <div class="menu-buttons">
+          <button id="btn-restart-go" class="medieval-btn primary-btn">🔄 Lari Lagi (Restart)</button>
+          <button id="btn-mainmenu-go" class="medieval-btn">🏰 Menu Utama</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settings-menu" class="overlay modal-backdrop hidden">
+      <div class="menu-card compact">
+        <h2 class="modal-title">⚙️ PENGATURAN AUDIO</h2>
+        <div class="setting-row">
+          <button id="btn-toggle-audio" class="medieval-btn">🔊 Audio: ON</button>
+        </div>
+        <div class="setting-row">
+          <label for="slider-music">Volume BGM: <span id="val-music">70%</span></label>
+          <input id="slider-music" type="range" min="0" max="100" value="70" />
+        </div>
+        <div class="setting-row">
+          <label for="slider-sfx">Volume SFX: <span id="val-sfx">85%</span></label>
+          <input id="slider-sfx" type="range" min="0" max="100" value="85" />
+        </div>
+        <div class="setting-row">
+          <label>Status YouTube BGM (ID: l6X_Bk6cva4): <span id="bgm-file-status">Memuat YouTube Player...</span></label>
+        </div>
+        <div class="menu-buttons">
+          <button id="btn-close-settings" class="medieval-btn primary-btn">✔ Simpan & Tutup</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- How To Play Modal -->
+    <div id="howto-menu" class="overlay modal-backdrop hidden">
+      <div class="menu-card">
+        <h2 class="modal-title">📜 PANDUAN KESATRIA</h2>
+        <ul class="howto-list">
+          <li><strong>Auto-Run:</strong> Kesatria berlari otomatis melintasi platform batu reruntuhan terpisah.</li>
+          <li><strong>Space / Panah Atas (↑) / Tap Atas:</strong> Melompat melewati celah antarplatform, rintangan bawah, dan serangan naga rendah.</li>
+          <li><strong>Panah Bawah (↓) / S / Tombol Slide:</strong> Meluncur melewati rintangan atas dan serangan naga tinggi.</li>
+          <li><strong>P / Esc:</strong> Jeda permainan (Pause).</li>
+          <li><strong>Laser Merah Naga:</strong> Indikator peringatan arah serangan (bawah = Lompat, atas = Slide).</li>
+        </ul>
+        <div class="menu-buttons">
+          <button id="btn-close-howto" class="medieval-btn primary-btn">Mengerti!</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Credits Modal -->
+    <div id="credits-menu" class="overlay modal-backdrop hidden">
+      <div class="menu-card compact">
+        <h2 class="modal-title">🏰 CREDITS</h2>
+        <p class="credits-text">
+          <strong>Chronicles of the Relic</strong><br />
+          Gothic Fantasy Endless Platform Runner — HTML5 Canvas, Vanilla JS &amp; YouTube IFrame API.<br /><br />
+          <em>Separated Gothic Stone Platforms, Pattern-Based Obstacles &amp; Dragon Laser AI.</em>
+        </p>
+        <div class="menu-buttons">
+          <button id="btn-close-credits" class="medieval-btn primary-btn">Kembali</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/BgmManager.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/AutoRunController.js"></script>
+  <script src="js/PlatformCollision.js"></script>
+  <script src="js/VisualEffects.js"></script>
+  <script src="js/EnvironmentRenderer.js"></script>
+  <script src="js/PlatformSystem.js"></script>
+  <script src="js/LevelGenerator.js"></script>
+  <script src="js/ObstacleSpawner.js"></script>
+  <script src="js/LaserTargeting.js"></script>
+  <script src="js/DragonAnimation.js"></script>
+  <script src="js/DragonAttack.js"></script>
+  <script src="js/DragonController.js"></script>
+  <script src="js/KnightAnimation.js"></script>
+  <script src="js/PlayerController.js"></script>
+  <script src="js/CutsceneController.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

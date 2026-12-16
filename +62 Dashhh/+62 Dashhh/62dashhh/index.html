@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#102d37" />
+    <meta
+      name="description"
+      content="+62dashhh: lari, lompat, dan bawa aspirasi rakyat melintasi kota. Game pixel art yang bisa dimainkan langsung di browser."
+    />
+    <title>+62dashhh</title>
+    <link rel="icon" href="assets/collectibles/surat_suara_pemilu.png" type="image/png" />
+    <link rel="stylesheet" href="style.css?v=1.21" />
+    <script src="data/sprites.js?v=1.20" defer></script>
+    <script src="data/catalog.js?v=1.20" defer></script>
+    <script src="data/characters.js?v=1.20" defer></script>
+    <script defer src="data/lighting.js?v=1.20"></script>
+    <script src="game.js?v=1.22" defer></script>
+  </head>
+  <body>
+    <svg class="svg-library" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <symbol id="i-play" viewBox="0 0 24 24">
+          <path d="m8 5 11 7-11 7Z" fill="currentColor" stroke="none" />
+        </symbol>
+        <symbol id="i-sound" viewBox="0 0 24 24">
+          <path d="M4 9h4l5-4v14l-5-4H4Zm12-1a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14" />
+        </symbol>
+        <symbol id="i-mute" viewBox="0 0 24 24">
+          <path d="M4 9h4l5-4v14l-5-4H4Zm13 0 5 6m0-6-5 6" />
+        </symbol>
+        <symbol id="i-pause" viewBox="0 0 24 24">
+          <path d="M8 5v14M16 5v14" stroke-width="4" />
+        </symbol>
+        <symbol id="i-expand" viewBox="0 0 24 24">
+          <path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5" />
+        </symbol>
+
+        <symbol id="i-bolt" viewBox="0 0 24 24">
+          <path d="m14 2-10 12h7l-1 8 10-12h-7Z" fill="currentColor" stroke="none" />
+        </symbol>
+      </defs>
+    </svg>
+    <main class="page-shell">
+      <section class="arena-section" aria-label="Game +62dashhh">
+        <div class="arena" id="arena">
+          <canvas
+            id="game"
+            width="960"
+            height="540"
+            tabindex="0"
+            aria-label="Area permainan +62dashhh. Spasi untuk melompat, A dan D atau tombol panah untuk bergerak, Shift untuk boost saat terbang."
+          ></canvas>
+          <div class="location-indicator" aria-live="off">
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0Z" />
+              <circle cx="12" cy="10" r="2.5" />
+            </svg><span id="location-label">GEDUNG DPR</span>
+          </div>
+          <div class="game-toolbar">
+            <button type="button" id="sound-toggle" class="arena-icon" aria-label="Aktifkan suara" title="Suara">
+              <svg><use href="#i-mute" /></svg>
+            </button>
+            <button
+              type="button"
+              id="pause-button"
+              class="arena-icon"
+              aria-label="Jeda permainan"
+              title="Jeda (Esc)"
+              hidden
+            >
+              <svg><use href="#i-pause" /></svg>
+            </button>
+            <button
+              type="button"
+              id="fullscreen-button"
+              class="arena-icon"
+              aria-label="Layar penuh"
+              title="Layar penuh"
+            >
+              <svg><use href="#i-expand" /></svg>
+            </button>
+          </div>
+          <div id="hud" class="hud" hidden aria-live="off">
+            <div class="hud-cell"><span>SKOR</span><strong id="score">000000</strong></div>
+            <div class="hud-cell"><span>RUPIAH</span><strong id="rupiah">Rp0</strong></div>
+            <div class="hud-cell distance-cell">
+              <span>JARAK</span><strong><span id="distance">0</span><small> m</small></strong>
+            </div>
+            <div class="hud-boost">
+              <div>
+                <span><svg><use href="#i-bolt" /></svg> ENERGI</span>
+                <strong id="energy-text">0%</strong>
+              </div>
+              <div class="energy-track"><div id="energy-fill"></div></div>
+              <small id="boost-status">AMBIL JUBAH UNTUK TERBANG</small>
+            </div>
+            <div class="health" id="health" aria-label="3 nyawa">♥ ♥ ♥</div>
+          </div>
+          <div class="main-menu" id="main-menu">
+            <div class="menu-kicker">
+              <span class="pixel-spark">✦</span> INDONESIA, LET’S GO!
+            </div>
+            <h1 class="game-logo">+62<span>dashhh</span></h1>
+            <p class="menu-motto">Created by:</p>
+            <p class="menu-story">
+              HILMY AULIA AMALY<br />2605110027
+            </p>
+            <button
+              type="button"
+              class="pixel-button start-button"
+              id="start-button"
+              aria-label="Mulai permainan"
+            >
+              <svg><use href="#i-play" /></svg>
+              <span class="start-label">MULAI PETUALANGAN</span>
+              <span class="start-label-compact" aria-hidden="true">MULAI</span>
+            </button>
+            <p class="space-hint">atau tekan <kbd>SPASI</kbd> untuk mulai</p>
+          </div>
+          <div class="mission-toast" id="mission-toast" role="status" hidden></div>
+          <div class="countdown" id="countdown" hidden></div>
+          <div class="screen-overlay" id="pause-screen" hidden>
+            <div class="result-card">
+              <p class="eyebrow">TARIK NAPAS SEJENAK</p>
+              <h2>JEDA DULU.</h2>
+              <p>Petualanganmu masih menunggu.</p>
+              <button type="button" id="resume-button" class="pixel-button">
+                <svg><use href="#i-play" /></svg> LANJUTKAN
+              </button>
+              <div class="result-links"><button type="button" class="return-menu">Menu utama</button></div>
+            </div>
+          </div>
+          <div class="screen-overlay" id="game-over" hidden>
+            <div class="result-card">
+              <h2>GAME OVER<span>!</span></h2>
+              <p id="result-message">Semangatmu sudah sampai ke penjuru kota.</p>
+              <div class="result-score">
+                <span>SKOR AKHIR</span>
+                <strong id="final-score">0</strong>
+                <small id="new-record" hidden>✦ REKOR BARU!</small>
+              </div>
+              <div class="result-stats">
+                <span><b id="final-distance">0 m</b>JARAK</span>
+                <span><b id="final-rupiah">Rp0</b>RUPIAH</span>
+                <span><b id="final-aspirasi">0</b>SURAT SUARA</span>
+              </div>
+              <button type="button" id="restart-button" class="pixel-button">
+                <svg><use href="#i-play" /></svg> MAIN LAGI
+              </button>
+              <button type="button" class="text-button return-menu">
+                KEMBALI KE MENU UTAMA
+              </button>
+            </div>
+          </div>
+          <div class="menu-record" id="menu-record">
+            <span>REKOR TERBAIK</span><strong id="best-score">000000</strong>
+          </div>
+        </div>
+        <div class="touch-controls" id="touch-controls" aria-label="Kontrol sentuh" hidden>
+          <div class="touch-dpad">
+            <button type="button" data-key="ArrowLeft" aria-label="Ke kiri">◀</button>
+            <div>
+              <button type="button" data-key="ArrowUp" aria-label="Naik">▲</button>
+              <button type="button" data-key="ArrowDown" aria-label="Turun">▼</button>
+            </div>
+            <button type="button" data-key="ArrowRight" aria-label="Ke kanan">▶</button>
+          </div>
+          <div class="touch-actions">
+            <button
+              type="button"
+              id="touch-boost-button"
+              data-key="ShiftLeft"
+              class="touch-boost"
+              aria-label="Boost saat terbang"
+              disabled
+            >
+              <svg><use href="#i-bolt" /></svg>
+            </button>
+            <button type="button" data-key="Space" class="touch-jump" aria-label="Lompat">
+              LOMPAT ↑
+            </button>
+          </div>
+        </div>
+        <div
+          class="character-picker"
+          id="character-picker"
+          role="group"
+          aria-label="Pilih karakter sebelum mulai"
+        >
+          <div class="character-picker-title">
+            <strong>Pilih karakter</strong>
+            <small id="character-choice-note">Karakter aktif: OKY</small>
+          </div>
+          <div class="character-options">
+            <button type="button"
+              class="character-option selected"
+              data-character="oky"
+              aria-pressed="true"
+              disabled
+            >
+              <span class="character-portrait">
+                <img
+                  src="assets/characters/oky/DARAT/idle/idle_01.png"
+                  alt=""
+                  width="54"
+                  height="54"
+                />
+              </span>
+              <span><strong>OKY</strong></span>
+            </button>
+            <button type="button" class="character-option" data-character="safari" aria-pressed="false" disabled>
+              <span class="character-portrait atlas-portrait">
+                <img
+                  src="assets/characters/safari/rambut_kuncir.png"
+                  alt=""
+                  width="1341"
+                  height="1173"
+                />
+              </span>
+              <span><strong>SHIKAMARWO</strong></span>
+            </button>
+            <button type="button"
+              class="character-option"
+              data-character="orochimanis"
+              aria-pressed="false"
+              disabled
+            >
+              <span class="character-portrait atlas-portrait">
+                <img
+                  src="assets/characters/orochimanis/spritesheet.png"
+                  alt=""
+                  width="1341"
+                  height="1173"
+                />
+              </span>
+              <span><strong>OROCHIMANIS</strong></span>
+            </button>
+            <button type="button"
+              class="character-option"
+              data-character="ganjaramaru"
+              aria-pressed="false"
+              disabled
+            >
+              <span class="character-portrait atlas-portrait">
+                <img
+                  src="assets/characters/ganjaramaru/spritesheet.png"
+                  alt=""
+                  width="1341"
+                  height="1173"
+                />
+              </span>
+              <span><strong>GANJARAMARU</strong></span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+    <div id="notification" class="notification" role="status" hidden></div>
+  </body>
+</html>

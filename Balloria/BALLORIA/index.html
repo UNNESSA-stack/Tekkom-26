@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a1120">
+  <meta name="description" content="BALLORIA — Run Beyond Glory. An offline football fantasy endless runner.">
+  <link rel="icon" href="assets/ui/crest.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <title>BALLORIA — Football Fantasy Endless Runner</title>
+  <script src="data/config.js" defer></script>
+  <script src="data/characters.js" defer></script>
+  <script src="scene.js" defer></script>
+  <script src="venues.js" defer></script>
+  <script src="audio.js" defer></script>
+  <script src="storage.js" defer></script>
+  <script src="spawner.js" defer></script>
+  <script src="ui.js" defer></script>
+  <script src="game.js" defer></script>
+</head>
+<body>
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4.7a1 1 0 0 1 1.5-.85l12 7.3a1 1 0 0 1 0 1.7l-12 7.3A1 1 0 0 1 6 19.3z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M7 3h10v6a5 5 0 1 1-10 0zM12 14v5m-4 2h8M7 5H3v2a4 4 0 0 0 4 4m10-6h4v2a4 4 0 0 1-4 4"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 9a4 4 0 0 1 0 6m2.7-9a8 8 0 0 1 0 12"/></symbol>
+    <symbol id="i-muted" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 10l5 5m0-5-5 5"/></symbol>
+    <symbol id="i-ball" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m12 8 3.8 2.8-1.5 4.4H9.7l-1.5-4.4L12 8Zm0 0V3m3.8 7.8 4.8-1.5m-6.3 5.9 3 4.1m-7.6-4.1-3 4.1m1.5-8.5L3.4 9.3"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 5v14m6-14v14" stroke-width="3"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 21 3.9 13C-1 8.1 5.7 1.6 10.3 6.2L12 8l1.7-1.8C18.3 1.6 25 8.1 20.1 13Z" fill="currentColor" stroke-width="1.2"/></symbol>
+    <symbol id="i-wind" viewBox="0 0 24 24"><path d="M3 8h10a3 3 0 1 0-3-3M2 12h16a3 3 0 1 0-3-3M4 16h9a3 3 0 1 1-3 3"/></symbol>
+    <symbol id="i-crown" viewBox="0 0 24 24"><path d="m3 7 5 4 4-7 4 7 5-4-2 10H5zM6 20h12"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2.5c2.5 1.8 5.5 3 8.5 3.5v5.5c0 4.4-3.3 7.8-8.5 10-5.2-2.2-8.5-5.6-8.5-10V6c3-.5 6-1.7 8.5-3.5Z"/><path d="M12 7v9"/></symbol>
+    <symbol id="i-strike" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8.5"/><path d="m12 9.3 3.4 2.5-1.3 4H9.9l-1.3-4L12 9.3Zm0 0V4.5m3.4 7.3 4.4-1.1m-5.7 5.1 2.8 3.9m-7-3.9-2.8 3.9m1.5-7.9-4.4-1.1M20 2v4m-2-2h4"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="m6 11 6-6 6 6m-6-6v14"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 13 6 6 6-6m-6 6V5"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.7 15A9 9 0 0 1 9 3.3 9 9 0 1 0 20.7 15Z"/></symbol>
+    <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V6l12-2v12M9 9l12-2"/><ellipse cx="6" cy="18" rx="3" ry="2"/><ellipse cx="18" cy="16" rx="3" ry="2"/></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+    <symbol id="i-collapse" viewBox="0 0 24 24"><path d="M4 9h5V4m6 0v5h5m0 6h-5v5m-6 0v-5H4"/></symbol>
+    <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M16 3h5v5m-17 11 17-16M21 16v5h-5m-1-6 6 6M4 4l5 5"/></symbol>
+  </svg>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button class="brand" type="button" data-action="home" aria-label="BALLORIA home">
+        <img src="assets/ui/crest.svg" alt="" width="36" height="36">
+        <span>BALL<span>ORIA</span></span>
+      </button>
+
+      <nav class="navigation" aria-label="Main navigation">
+        <button id="nav-home" type="button" data-action="home" aria-current="page">Home</button>
+        <button id="nav-records" type="button" data-action="records" aria-haspopup="dialog">Records <span id="mission-badge" class="nav-count">0/8</span></button>
+        <button type="button" data-action="help" aria-haspopup="dialog">How to Play</button>
+      </nav>
+
+      <div class="toolbar" aria-label="Audio and display">
+        <button id="sound-button" class="icon-button sound-button" type="button" data-action="mute" aria-label="Sound" aria-pressed="true" title="Toggle sound">
+          <svg class="icon"><use id="sound-icon" href="#i-sound"/></svg>
+        </button>
+        <input id="volume-slider" type="range" min="0" max="100" step="1" value="65" aria-label="Volume" title="Volume">
+        <button id="fullscreen-button" class="icon-button" type="button" data-action="fullscreen" aria-label="Fullscreen" aria-pressed="false" title="Fullscreen">
+          <svg class="icon"><use id="fullscreen-icon" href="#i-expand"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="site-main">
+    <div id="arena" class="arena" data-view="menu" tabindex="-1">
+      <canvas id="game-canvas" width="1280" height="720" aria-label="Side-scrolling stadium playing field" hidden></canvas>
+      <section id="home-screen" class="stage-screen home-screen" aria-labelledby="home-title">
+        <img class="lobby-fallback" src="assets/backgrounds/copa-day.jpg" alt="" fetchpriority="high">
+        <div id="home-hero" class="lobby-stage">
+          <div id="hero-watermark" class="hero-watermark" aria-hidden="true">MESSI</div>
+
+          <aside class="lobby-rail" aria-labelledby="quick-heading">
+            <div class="rail-head">
+              <div>
+                <p class="venue"><span aria-hidden="true"></span> <span id="rail-venue-name">Grand Final</span></p>
+                <h2 id="quick-heading">Matchday Squad</h2>
+              </div>
+              <button class="random-button" type="button" data-action="random-character" title="Pick a random champion (R)">
+                <svg class="icon" aria-hidden="true"><use href="#i-shuffle"/></svg> Random
+              </button>
+            </div>
+            <div id="home-roster" class="lobby-roster" role="group" aria-labelledby="quick-heading"></div>
+          </aside>
+
+          <div class="lobby-center">
+            <header class="lobby-title">
+              <h1 id="home-title" tabindex="-1" aria-label="BALLORIA"><span>BALL</span><span>ORIA</span></h1>
+              <p class="hero-tagline">Run Beyond Glory.</p>
+            </header>
+            <div class="hero-figure" id="hero-figure">
+              <img id="home-character" src="assets/champions/messi.webp" alt="" fetchpriority="high">
+            </div>
+          </div>
+
+          <aside id="home-caption" class="lobby-panel" aria-live="polite" aria-atomic="true">
+            <div class="dossier-head">
+              <div>
+                <span class="featured-label" id="home-character-title">The GOAT</span>
+                <strong id="home-character-name">Messi</strong>
+              </div>
+              <span class="jersey-badge" id="home-character-number" aria-hidden="true">#10</span>
+            </div>
+
+            <div class="dossier-skill" id="home-skill">
+              <svg class="icon" aria-hidden="true"><use id="home-skill-icon" href="#i-crown"/></svg>
+              <div>
+                <strong id="home-skill-name">GOAT Dribble</strong>
+                <p id="home-skill-desc" class="home-skill-desc"></p>
+                <span id="home-skill-meta" class="home-skill-meta">COST 80 · CD 4s · +40% REFUND</span>
+              </div>
+            </div>
+
+            <div class="champion-stats" aria-label="Champion attributes">
+              <div class="stat-col"><span>PACE</span><b id="stat-pace-val">90</b><i class="stat-track"><em id="stat-pace"></em></i></div>
+              <div class="stat-col"><span>DEF</span><b id="stat-defense-val">87</b><i class="stat-track"><em id="stat-defense"></em></i></div>
+              <div class="stat-col"><span>SCR</span><b id="stat-scoring-val">97</b><i class="stat-track"><em id="stat-scoring"></em></i></div>
+            </div>
+
+            <div class="dossier-record">
+              <span class="champion-record">Personal best <b id="home-character-best">0</b></span>
+            </div>
+
+            <div class="panel-block mode-picker" role="group" aria-label="Game mode">
+              <span class="block-label">Match Mode</span>
+              <div id="mode-buttons" class="mode-buttons"></div>
+              <p id="mode-note" class="mode-note"></p>
+            </div>
+
+            <div class="panel-block venue-picker" role="group" aria-label="Stadium arena and kickoff time">
+              <div class="block-head">
+                <span class="block-label">Stadium</span>
+                <span id="home-venue-name" class="venue-sublabel">Grand Final</span>
+              </div>
+              <div id="venue-buttons" class="venue-buttons" role="group" aria-label="Choose stadium arena"></div>
+              <div class="mood-switcher" role="group" aria-label="Stadium time of day">
+                <button type="button" class="mood-pill" data-phase="0" aria-pressed="true" title="Start in Day stadium">
+                  <svg class="icon" aria-hidden="true"><use href="#i-sun"/></svg><span>Day</span>
+                </button>
+                <button type="button" class="mood-pill" data-phase="1" aria-pressed="false" title="Start in Night stadium">
+                  <svg class="icon" aria-hidden="true"><use href="#i-moon"/></svg><span>Night</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="panel-launch">
+              <button class="primary-button" type="button" data-action="play" disabled>
+                <svg class="icon" aria-hidden="true"><use href="#i-play"/></svg> <span id="home-play-label">Play Endless</span>
+              </button>
+              <p id="load-message" class="load-message" role="status" hidden></p>
+            </div>
+          </aside>
+        </div>
+
+        <footer class="lobby-bar">
+          <button class="music-status" type="button" data-action="preview" aria-label="Play soundtrack">
+            <svg class="icon" aria-hidden="true"><use href="#i-music"/></svg>
+            <span class="track-copy">
+              <small>Now playing</small>
+              <strong data-track-name>Messi — The GOAT</strong>
+              <span class="track-bar" aria-hidden="true"><i id="track-progress-fill"></i></span>
+            </span>
+            <span class="equalizer" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+            <span class="track-state">Paused</span>
+          </button>
+
+          <div class="bar-metrics">
+            <button class="bar-metric best-score" type="button" data-action="records-leaderboard" title="View Leaderboard">
+              <svg class="icon" aria-hidden="true"><use href="#i-trophy"/></svg>
+              <span class="metric-label">High score</span>
+              <strong id="home-best">0</strong>
+            </button>
+            <button id="home-next-mission" class="bar-metric next-mission" type="button" data-action="records-missions" title="View Missions">
+              <span class="metric-label" id="next-mission-tag">Next mission</span>
+              <strong id="next-mission-title">Ball Collector</strong>
+              <small id="next-mission-progress">0 / 30</small>
+            </button>
+          </div>
+
+          <div class="menu-keys" aria-label="Keyboard controls">
+            <span><kbd>Space / ↑</kbd> Jump</span>
+            <span><kbd>Shift / ↓</kbd> Slide</span>
+            <span><kbd>E</kbd> Skill</span>
+            <span><kbd>Esc</kbd> Pause</span>
+          </div>
+          <button class="touch-guide text-button" type="button" data-action="help">Controls <svg class="icon"><use href="#i-arrow"/></svg></button>
+        </footer>
+      </section>
+
+      <section id="game-screen" class="stage-screen game-screen" aria-label="Grand Final" hidden>
+        <div class="hud" aria-label="Game status">
+          <div id="hud-player" class="hud-player">
+            <img id="hud-portrait" src="assets/portraits/messi.webp" alt="Messi — The GOAT" width="68" height="68">
+            <div class="hud-player-stats">
+              <div id="hearts" class="hearts" role="img" aria-label="3 of 3 hearts">
+                <svg class="icon"><use href="#i-heart"/></svg>
+                <svg class="icon"><use href="#i-heart"/></svg>
+                <svg class="icon"><use href="#i-heart"/></svg>
+              </div>
+              <div class="energy">
+                <div class="energy-label"><span>Energy</span><span id="energy-number">0%</span></div>
+                <progress id="energy-bar" max="100" value="0" aria-label="Skill energy"></progress>
+              </div>
+              <div id="skill-indicator" class="skill-indicator">
+                <svg id="active-skill-emblem" class="icon" aria-hidden="true"><use id="active-skill-icon" href="#i-crown"/></svg>
+                <span id="active-skill-text" role="status"></span>
+                <span id="skill-time" aria-hidden="true"></span>
+              </div>
+            </div>
+          </div>
+          <div class="hud-center">
+            <div class="hud-score">
+              <span>Score</span>
+              <strong id="score">0</strong>
+            </div>
+            <div id="hud-combo" class="hud-combo" aria-live="polite" hidden>
+              <strong id="combo-count">0×</strong>
+              <span id="combo-mult">1.25×</span>
+            </div>
+          </div>
+          <div class="hud-side">
+            <div class="hud-right">
+              <div class="hud-balls" aria-label="Footballs collected">
+                <svg class="icon"><use href="#i-ball"/></svg> <strong id="ball-count">0</strong>
+              </div>
+              <button id="hud-sound-button" class="icon-button pause-button" type="button" data-action="mute" aria-label="Game sound" aria-pressed="true" title="Toggle sound"><svg class="icon"><use id="hud-sound-icon" href="#i-sound"/></svg></button>
+              <button id="pause-button" class="icon-button pause-button" type="button" data-action="pause" aria-label="Pause game"><svg class="icon"><use href="#i-pause"/></svg></button>
+            </div>
+            <div class="hud-badges">
+              <div id="hud-mode" class="hud-mode" hidden>2×</div>
+              <div id="hud-timer" class="hud-timer" hidden>60.0s</div>
+              <div id="hud-magnet" class="hud-magnet" hidden>MAGNET <strong id="magnet-time">0.0s</strong></div>
+              <div class="phase">
+                <svg class="icon"><use id="phase-icon" href="#i-sun"/></svg> <span id="phase-label">Day</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="countdown" role="status" aria-atomic="true" hidden></div>
+        <div id="pause-panel" class="arena-overlay" aria-labelledby="pause-heading" hidden>
+          <div class="arena-panel">
+            <h2 id="pause-heading">Paused</h2>
+            <button class="primary-button" type="button" data-action="resume"><svg class="icon"><use href="#i-play"/></svg> Resume</button>
+            <button class="secondary-button" type="button" data-action="play">Restart</button>
+            <button class="text-button" type="button" data-action="home">Main Menu</button>
+          </div>
+        </div>
+
+        <div id="over-panel" class="arena-overlay" aria-labelledby="over-heading" hidden>
+          <div class="arena-panel results-panel">
+            <div class="results-header">
+              <img id="final-portrait" src="assets/portraits/messi.webp" width="68" height="68" alt="">
+              <div>
+                <h2 id="over-heading">Game Over</h2>
+                <p id="final-character">Messi — The GOAT</p>
+              </div>
+            </div>
+            <p id="new-best" class="new-best" hidden><svg class="icon" aria-hidden="true"><use href="#i-trophy"/></svg> <span id="record-message"></span></p>
+            <div id="missions-earned" class="missions-earned" hidden></div>
+            <dl class="results">
+              <div><dt>Final Score</dt><dd id="final-score">0</dd></div>
+              <div><dt>Character best</dt><dd id="final-character-best">0</dd></div>
+              <div><dt>Global high score</dt><dd id="final-best">0</dd></div>
+              <div><dt>Footballs</dt><dd id="final-balls">0</dd></div>
+              <div><dt>Distance</dt><dd id="final-distance">0 m</dd></div>
+              <div><dt>Max Combo</dt><dd id="final-combo">0×</dd></div>
+            </dl>
+            <div class="results-actions">
+              <button class="primary-button" type="button" data-action="play"><svg class="icon"><use href="#i-play"/></svg> Retry</button>
+              <button class="secondary-button" type="button" data-action="home">Main Menu</button>
+              <button class="text-button" type="button" data-action="records"><svg class="icon"><use href="#i-trophy"/></svg> Records</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <p class="portrait-hint" aria-hidden="true">Swipe ↑ Jump · Swipe ↓ Slide · Rotate phone for full-screen pitch</p>
+    <div id="touch-controls" class="touch-controls" aria-label="Touch controls" hidden>
+      <button type="button" data-control="jump"><svg class="icon"><use href="#i-up"/></svg> Jump</button>
+      <button type="button" data-control="slide"><svg class="icon"><use href="#i-down"/></svg> Slide</button>
+      <button type="button" data-control="skill"><svg class="icon" aria-hidden="true"><use id="touch-skill-icon" href="#i-crown"/></svg> Skill</button>
+    </div>
+    <div id="keyboard-guide" class="keyboard-guide" aria-label="Keyboard shortcuts" hidden>
+      <span><kbd>SPACE / ↑</kbd> Jump</span>
+      <span><kbd>SHIFT / ↓</kbd> Slide</span>
+      <span><kbd>E</kbd> Skill</span>
+      <span><kbd>ESC</kbd> Pause</span>
+    </div>
+
+    <noscript><p>Enable JavaScript in your browser to play BALLORIA.</p></noscript>
+  </main>
+
+  <dialog id="help-dialog" class="help-dialog" aria-labelledby="help-heading">
+    <button class="icon-button dialog-close" type="button" data-action="close-help" aria-label="Close instructions" autofocus><svg class="icon"><use href="#i-close"/></svg></button>
+    <h2 id="help-heading">How to Play</h2>
+    <p>Your champion runs automatically. Jump over ground obstacles, opponents, and bouncing match balls. Hold Shift or ↓ to stay low under hanging banners, or press them mid-air to fast-fall.</p>
+    <dl class="help-keys">
+      <div><dt>Jump</dt><dd><kbd>SPACE</kbd> <kbd>↑</kbd> / Swipe ↑</dd></div>
+      <div><dt>Slide / Fast-Fall</dt><dd><kbd title="Left or right Shift">SHIFT</kbd> / <kbd>↓</kbd> / Swipe ↓</dd></div>
+      <div><dt>Use skill</dt><dd><kbd>E</kbd></dd></div>
+      <div><dt>Pause or resume</dt><dd><kbd>ESC</kbd></dd></div>
+      <div><dt>Start or retry</dt><dd><kbd>Enter</kbd></dd></div>
+    </dl>
+    <p>Normal footballs give 10 points &amp; +7 energy; golden footballs give 50 points &amp; +18 energy; sweeping all 5 balls in a pattern awards a +25 point &amp; +5 energy Perfect Sweep bonus. Chain footballs and obstacle clears for Combo multipliers (up to 2×), grab rare Magnet &amp; Heart power-ups, and manage each champion's unique skill cost &amp; cooldown across Endless, Time Attack (60s), and Sudden Death (1 Heart, 2× Score) modes.</p>
+    <button class="primary-button" type="button" data-action="close-help">Got It <svg class="icon"><use href="#i-arrow"/></svg></button>
+  </dialog>
+
+  <dialog id="records-dialog" class="help-dialog records-dialog" aria-labelledby="records-heading">
+    <button class="icon-button dialog-close" type="button" data-action="close-records" aria-label="Close records" autofocus><svg class="icon"><use href="#i-close"/></svg></button>
+    <h2 id="records-heading">Records &amp; Missions</h2>
+    <div class="records-tabs" role="tablist" aria-label="Records sections">
+      <button id="tab-leaderboard" type="button" role="tab" aria-selected="true" data-records-tab="leaderboard">
+        <svg class="icon" aria-hidden="true"><use href="#i-trophy"/></svg> Leaderboard
+      </button>
+      <button id="tab-missions" type="button" role="tab" aria-selected="false" data-records-tab="missions">
+        <svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> Missions <span id="missions-tab-count" class="tab-count">0/8</span>
+      </button>
+    </div>
+
+    <section id="panel-leaderboard" class="records-panel" role="tabpanel" aria-labelledby="tab-leaderboard">
+      <div id="leaderboard-filters" class="filter-bar" role="group" aria-label="Filter by mode"></div>
+      <ol id="leaderboard-list" class="leaderboard-list"></ol>
+      <p id="leaderboard-empty" class="records-empty" hidden>No runs recorded in this mode yet. Play a match to claim the top spot!</p>
+    </section>
+
+    <section id="panel-missions" class="records-panel" role="tabpanel" aria-labelledby="tab-missions" hidden>
+      <div class="missions-overview">
+        <span id="missions-progress-text">0 of 8 missions completed</span>
+        <progress id="missions-progress-bar" max="8" value="0"></progress>
+      </div>
+      <ul id="missions-list" class="missions-list"></ul>
+    </section>
+  </dialog>
+  <audio id="soundtrack" loop preload="none"></audio>
+</body>
+</html>

@@ -1,0 +1,1921 @@
+/* ==========================================================
+   WUTHERING WAVES: ECHO RUN - Phase 10 (Bonus: power-ups)
+   Based on "Dino Run" by Septian Eko Prasetyo, S.Pd., M.Eng.
+
+   Sizes and positions of moving objects are set from script.js
+   (CONFIG). This file only holds look-and-feel.
+   ========================================================== */
+
+html,
+body {
+    margin: 0;
+    height: 100%;
+    background: #1b1b24;
+}
+
+h2,
+h3 {
+    font-family: 'Bungee', 'Arial Black', sans-serif;
+    font-size: clamp(18px, 3vw, 32px);
+    color: white;
+    -webkit-text-stroke: 1px rgb(0, 0, 0);
+    margin: 0;
+}
+
+/* Best Score line of the HUD, under the score */
+h4 {
+    font-family: 'Bungee', 'Arial Black', sans-serif;
+    font-size: clamp(12px, 1.8vw, 18px);
+    color: #bfefff;
+    -webkit-text-stroke: 0.5px rgb(0, 0, 0);
+    margin: 4px 0 0;
+}
+
+h5 {
+    font-family: Roboto, Arial, sans-serif;
+    font-size: x-small;
+    font-weight: normal;
+    line-height: 1.4;
+    color: rgba(255, 255, 255, 0.9);                  /* was black: unreadable on the dark scenes */
+    text-shadow: 0 0 3px #000, 0 0 6px rgba(0, 0, 0, 0.8);
+    text-align: center;
+    margin: 0;
+}
+
+/* ---------- BOARD ---------- */
+#board {
+    position: absolute;
+    inset: 0;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+}
+
+/* ---------- COLOUR TRANSITIONS ----------
+   Registered custom properties can be animated, so the mist and dust colours fade to the new scene's colours
+   together with the cross-fade of the picture. script.js sets --mist / --mote from CONFIG.background.moods. */
+@property --mist {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: rgba(220, 240, 255, 0.2);
+}
+
+@property --mote {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: #bfe8ff;
+}
+
+#board {
+    --ground: 55px;                                   /* set from CONFIG.groundY by script.js */
+    --bg-fade: 1200ms;                                /* set from CONFIG.background.fadeMs by script.js */
+    transition: --mist var(--bg-fade) ease-in-out, --mote var(--bg-fade) ease-in-out;
+}
+
+/* ---------- BACKGROUND (scenery, parallax layer 1) ----------
+   Each .bg-layer is a strip of tiles (made by script.js): one picture drawn at the screen height, every second
+   tile mirrored. Mirrored neighbours have identical edge pixels, so images whose left and right edges differ
+   still scroll without a visible cut. The strip moves with transform at CONFIG.background.parallax.scenery
+   times the world speed. */
+.bg-layer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 0;
+    opacity: 0;
+    transition: opacity var(--bg-fade) ease-in-out;
+    will-change: transform, opacity;
+}
+
+.bg-layer.is-visible {
+    opacity: 1;
+}
+
+.bg-tile {
+    position: absolute;
+    top: 0;
+    height: 100%;
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+}
+
+.bg-tile.is-flipped {
+    transform: scaleX(-1);
+}
+
+/* ---------- MIST (parallax layer 2) ----------
+   A low band of soft fog. Every gradient fades out completely inside its tile, so the repeat has no seam.
+   Tile sizes 1800 / 900 / 600 px all divide 1800, which is the loop length used by script.js. */
+#mist {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 46%;
+    z-index: 1;
+    pointer-events: none;
+    background-image:
+        radial-gradient(ellipse 22% 60% at 25% 70%, var(--mist), transparent),
+        radial-gradient(ellipse 18% 50% at 72% 55%, var(--mist), transparent),
+        radial-gradient(ellipse 30% 45% at 50% 85%, var(--mist), transparent);
+    background-size: 1800px 100%, 900px 100%, 600px 100%;
+    background-repeat: repeat-x;
+    will-change: transform;
+}
+
+/* ---------- SHADE: floor + ground line + edge vignette ----------
+   Sits under the player and the obstacles, so they stand out against it. */
+#shade {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    background-image:
+        /* ground line: a faint light line at the height of the character's feet */
+        linear-gradient(to top,
+            transparent calc(var(--ground) - 1px),
+            rgba(255, 255, 255, 0.22) calc(var(--ground) - 1px),
+            rgba(255, 255, 255, 0.22) calc(var(--ground) + 1px),
+            transparent calc(var(--ground) + 1px)),
+        /* dark floor so the ground reads clearly on bright and dark scenes */
+        linear-gradient(to top, rgba(0, 0, 0, 0.6) 0%, transparent 15%),
+        /* soft dark edges: a cinematic frame */
+        linear-gradient(to right, rgba(0, 0, 0, 0.3) 0%, transparent 9%, transparent 91%, rgba(0, 0, 0, 0.3) 100%);
+}
+
+/* ---------- PARTICLES (drifting dust, parallax layer 3) ----------
+   Each .mote is moved by script.js (position, drift, parallax). The <i> inside only pulses and sways
+   (CSS), so it keeps gently alive on the menu and Game Over screens, when nothing scrolls. */
+#particles,
+#particles-front {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+#particles {
+    z-index: 3;
+}
+
+#particles-front {
+    z-index: 4;                                       /* in front of #area; faintness is set per speck (no group
+                                                         opacity: that would force a full-screen blend every frame) */
+}
+
+.mote {
+    position: absolute;
+    left: 0;
+    top: 0;
+    will-change: transform;
+}
+
+.mote i {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--mote) 0%, transparent 70%);
+    animation: mote-float var(--float, 5s) ease-in-out var(--delay, 0s) infinite alternate;
+}
+
+/* petals (Dim Forest): a leaf-like shape */
+#board[data-mote="petal"] .mote i {
+    border-radius: 80% 0 80% 0;
+    background: var(--mote);
+}
+
+@keyframes mote-float {
+    from { translate: 0 -7px; opacity: 0.35; }
+    to { translate: 5px 7px; opacity: 1; }
+}
+
+/* Reduced motion, or ?lowfx / CONFIG.fx.enabled = false: no mist and no particles at all */
+@media (prefers-reduced-motion: reduce) {
+
+    #particles,
+    #particles-front,
+    #mist {
+        display: none;
+    }
+}
+
+#board.lowfx #particles,
+#board.lowfx #particles-front,
+#board.lowfx #mist {
+    display: none;
+}
+
+/* ---------- HEADER / HUD ---------- */
+#header {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 5;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    padding: max(12px, env(safe-area-inset-top)) max(clamp(12px, 3vw, 40px), env(safe-area-inset-right)) 12px max(clamp(12px, 3vw, 40px), env(safe-area-inset-left));
+    box-sizing: border-box;
+    pointer-events: none;
+}
+
+/* credits: centred on the screen, outside the HUD row, so they never depend on how wide the counters are */
+#header h5 {
+    position: absolute;
+    top: max(12px, env(safe-area-inset-top));
+    left: 50%;
+    width: min(60vw, 560px);
+    transform: translateX(-50%);
+}
+
+.hud-left,
+.hud-right {
+    flex: none;
+}
+
+.hud-right {
+    display: flex;
+    align-items: center;
+    gap: clamp(8px, 1.6vw, 16px);
+}
+
+/* ---------- PLAY AREA ---------- */
+#area {
+    position: absolute;
+    inset: 0;
+    z-index: 4;                                       /* above the background, mist, shade and back particles */
+    overflow: hidden;
+    pointer-events: none;
+}
+
+#player,
+.obstacle,
+.shard,
+.shard-spark,
+.explode {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    will-change: transform;
+}
+
+/* ---------- PLAYER ----------
+   Spritesheet slicing (aemeath_sheet.png / phoebe_sheet.png):
+     sheet  1536 x 1872 px = 8 columns x 9 rows, one cell = 192 x 208 px
+     drawn at 9/16 scale   = 864 x 1053 px, one cell = 108 x 117 px (whole pixels)
+   A frame is picked with background-position:  x = -(column * 108)px,  y = -(row * 117)px
+     row 0 idle (6 frames)   row 1 run (8)   row 4 jump (5)   row 5 fail (8)
+   Each animation moves background-position along ONE row with steps(), so the
+   JS only has to set data-anim on #player; it never touches frames itself.
+   Both characters share the same layout, so only the sheet image differs. */
+#player {
+    background-repeat: no-repeat;
+    background-size: 864px 1053px;
+    background-position: 0 0;
+}
+
+#player[data-char="aemeath"] {
+    background-image: url('images/characters/aemeath_sheet.png');
+}
+
+#player[data-char="phoebe"] {
+    background-image: url('images/characters/phoebe_sheet.png');
+}
+
+@keyframes sprite-idle {
+    from { background-position: 0 0; }
+    to { background-position: -648px 0; }          /* 6 frames * 108 */
+}
+
+@keyframes sprite-run {
+    from { background-position: 0 -117px; }
+    to { background-position: -864px -117px; }     /* 8 frames * 108 */
+}
+
+@keyframes sprite-jump {
+    from { background-position: 0 -468px; }
+    to { background-position: -432px -468px; }     /* last of 5 frames (col 4) */
+}
+
+@keyframes sprite-fail {
+    from { background-position: 0 -585px; }
+    to { background-position: -756px -585px; }     /* last of 8 frames (col 7) */
+}
+
+#player[data-anim="idle"] {
+    animation: sprite-idle 1.2s steps(6) infinite;
+}
+
+#player[data-anim="run"] {
+    animation: sprite-run 0.64s steps(8) infinite;
+}
+
+/* jump-none = every frame is held equally long, including the first and the last.
+   --jump-time is set from CONFIG.jump.duration so the pose matches the airtime. */
+#player[data-anim="jump"] {
+    animation: sprite-jump var(--jump-time, 1.6s) steps(5, jump-none) forwards;
+}
+
+#player[data-anim="fail"] {
+    animation: sprite-fail 1s steps(8, jump-none) forwards;
+}
+
+/* Ducking (class set by setDucking() in script.js). render() adds scale(1, CONFIG.player.duckScaleY) to
+   the player's transform; this origin makes the squash happen from the feet. */
+#player.ducking {
+    transform-origin: bottom center;
+}
+
+/* Falling into a Tacet Rift (class set by fallIntoPit() in script.js).
+   Uses the separate `translate` / `rotate` properties, so it adds to the transform that render()
+   sets every frame instead of fighting it. 0.6 s matches CONFIG.pitFallMs. */
+#player.falling {
+    translate: 0 220px;
+    rotate: 120deg;
+    opacity: 0;
+    transition: translate 0.6s ease-in, rotate 0.6s ease-in, opacity 0.3s ease-in 0.3s;
+}
+
+/* ---------- OBSTACLES ----------
+   Size, position and image path of each type come from CONFIG.obstacles in script.js
+   (JS sets width/height and background-image). The classes below only say HOW the art is
+   fitted: contain = scale the whole picture into the box, anchored to the ground line. */
+.obstacle {
+    background-repeat: no-repeat;
+    background-size: contain;
+    background-position: center bottom;
+}
+
+/* Echo Drone: soft pulsing blue glow only (no hover / squash: it flies in a straight line) */
+@keyframes drone-glow {
+    from { filter: drop-shadow(0 0 3px rgba(60, 160, 255, 0.5)); }
+    to { filter: drop-shadow(0 0 10px rgba(90, 200, 255, 0.95)); }
+}
+
+.obstacle-drone {
+    animation: drone-glow 0.9s ease-in-out infinite alternate;
+}
+
+/* Tacet Rift: a hole in the ground. Black ellipse with a pulsing dark-purple glow (no image). */
+@keyframes rift-pulse {
+    from {
+        box-shadow: 0 0 8px 3px rgba(60, 10, 100, 0.75), inset 0 0 6px 2px rgba(20, 0, 40, 0.9);
+    }
+
+    to {
+        box-shadow: 0 0 20px 8px rgba(120, 30, 190, 0.9), inset 0 0 10px 3px rgba(40, 0, 80, 0.9);
+    }
+}
+
+.obstacle-tacet {
+    background: #000;
+    border-radius: 50%;
+    animation: rift-pulse 1.4s ease-in-out infinite alternate;
+}
+
+/* ?hitboxes test aid: red outline = the real collision box */
+.hitbox-debug {
+    position: absolute;
+    box-sizing: border-box;
+    outline: 1px solid rgba(255, 40, 40, 0.95);
+    background: rgba(255, 40, 40, 0.12);
+    pointer-events: none;
+}
+
+.hitbox-player {
+    left: 0;
+    bottom: 0;
+    outline-color: rgba(60, 255, 60, 0.95);
+    background: rgba(60, 255, 60, 0.12);
+    will-change: transform;
+}
+
+/* ---------- ECHO SHARD ----------
+   Static art (images/collectibles/echo_shard.png) made to look alive: a slow spin, a gentle float and a
+   pulsing cyan glow. script.js positions the .shard element with `transform`, so the spin and float live on
+   its ::before layer (a rotate on the element itself would swing it around its position). The glow is a
+   filter, which does not move anything. Size (32 x 32) comes from CONFIG.shard.size. */
+@keyframes shard-spin {
+    to { rotate: 360deg; }
+}
+
+@keyframes shard-float {
+    from { translate: 0 2px; }
+    to { translate: 0 -5px; }
+}
+
+@keyframes shard-glow {
+    from { filter: drop-shadow(0 0 3px rgba(60, 230, 255, 0.6)); }
+    to { filter: drop-shadow(0 0 9px rgba(120, 245, 255, 1)); }
+}
+
+.shard {
+    animation: shard-glow 1.1s ease-in-out infinite alternate;
+}
+
+.shard::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: url('images/collectibles/echo_shard.png') center / contain no-repeat;
+    animation: shard-spin 5s linear infinite,
+               shard-float 1.4s ease-in-out infinite alternate;
+    animation-delay: inherit;
+}
+
+/* ---------- COLLECTION SPARKLE ----------
+   A cyan burst that grows and fades, with two small bits flying apart. script.js positions the .shard-spark
+   box; the animated parts are its three children (so nothing here moves the box itself) and the whole
+   effect is removed on `animationend`. */
+@keyframes spark-pop {
+    from { scale: 0.3; opacity: 1; }
+    to { scale: 2.2; opacity: 0; }
+}
+
+@keyframes spark-bit-a {
+    from { translate: 0 0; opacity: 1; }
+    to { translate: -20px -18px; opacity: 0; }
+}
+
+@keyframes spark-bit-b {
+    from { translate: 0 0; opacity: 1; }
+    to { translate: 20px -22px; opacity: 0; }
+}
+
+.spark-glow {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(230, 255, 255, 0.95) 0 22%, rgba(80, 225, 255, 0.55) 45%, rgba(80, 225, 255, 0) 70%);
+    animation: spark-pop 0.45s ease-out forwards;
+}
+
+.spark-bit {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 5px;
+    height: 5px;
+    margin: -2px 0 0 -2px;
+    border-radius: 50%;
+    background: #dffcff;
+    box-shadow: 0 0 6px #5be6ff;
+}
+
+.spark-bit.a { animation: spark-bit-a 0.45s ease-out forwards; }
+.spark-bit.b { animation: spark-bit-b 0.45s ease-out forwards; }
+
+/* ---------- EXPLOSION ----------
+   explode.png is 12 frames of 128x128. */
+@keyframes explode {
+    to {
+        background-position: -1536px 0;
+    }
+}
+
+.explode {
+    background: url('images/effect/explode.png') 0 0 no-repeat;
+    image-rendering: pixelated;
+    animation: explode 1s steps(12) forwards;
+}
+
+
+/* ==========================================================
+   PHASE 7 - UI LAYER (menu, HUD, pause, game over, modals)
+   Look: deep-navy glass with cyan / violet light, the same Bungee face as the HUD.
+   Everything is sized with clamp() + vw / vh, so it fits a phone in landscape as well as a desktop.
+   ========================================================== */
+:root {
+    --cyan: #7fd8ff;
+    --cyan-hot: #5be6ff;
+    --violet: #a77bff;
+    --line: rgba(160, 210, 255, 0.3);
+    --text: #e8f6ff;
+    --text-dim: rgba(220, 235, 255, 0.72);
+}
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/* ---------- SCREENS: fade + slide between states ----------
+   A screen is always in the page; the state attribute on #board only changes its opacity / visibility, which
+   CSS can animate (display: none cannot). visibility: hidden also removes it from the tab order and from
+   screen readers, and it only flips AFTER the fade-out (the 0.35 s delay on `visibility`). */
+.screen {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+    box-sizing: border-box;
+    background: rgba(3, 6, 16, 0.5);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition-property: opacity, visibility;
+    transition-duration: 0.35s, 0s;
+    transition-timing-function: ease, linear;
+    transition-delay: 0s, 0.35s;
+}
+
+.pane {
+    transform: translateY(18px) scale(0.97);
+    transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.modal {
+    z-index: 14;
+    background: rgba(3, 6, 16, 0.62);
+}
+
+#board[data-state="menu"] #menu-screen,
+#board[data-state="selecting"] #select-screen,
+#board[data-state="paused"] #pause-screen,
+#board[data-state="gameover"] #game-over,
+#board[data-modal="howto"] #howto-modal,
+#board[data-modal="settings"] #settings-modal {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition-delay: 0s, 0s;
+}
+
+#board[data-state="menu"] #menu-screen .pane,
+#board[data-state="paused"] #pause-screen .pane,
+#board[data-state="gameover"] #game-over .pane,
+#board[data-modal="howto"] #howto-modal .pane,
+#board[data-modal="settings"] #settings-modal .pane {
+    transform: none;
+}
+
+/* Game Over waits a beat so the crash / explosion is seen before the panel arrives */
+#board[data-state="gameover"] #game-over {
+    transition-delay: 0.3s, 0s;
+}
+
+#board[data-state="gameover"] #game-over .pane {
+    transition-delay: 0.3s;
+}
+
+/* ---------- LOGO ----------
+   Two lines: a small spaced "WUTHERING WAVES" over a big "ECHO RUN". The big line is filled with a cyan-to-violet
+   gradient and glows; two outlined copies of it ripple outward behind it, like an echo. That ripple is the
+   only looping motion on the menu, and it runs only while the menu is showing. */
+.logo {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 0;
+    font-family: 'Bungee', 'Arial Black', sans-serif;
+    font-weight: normal;
+    line-height: 1;
+    text-align: center;
+    text-transform: uppercase;
+}
+
+.logo-top {
+    font-size: clamp(13px, min(4.4vw, 6.2vh), 40px);
+    letter-spacing: 0.2em;
+    margin-right: -0.2em;                             /* cancels the trailing letter-space, so the line stays centred */
+    color: #dff6ff;
+    text-shadow: 0 0 12px rgba(91, 230, 255, 0.8), 0 0 26px rgba(91, 230, 255, 0.4);
+}
+
+.logo-main {
+    position: relative;
+    display: inline-block;
+    margin-top: clamp(2px, 0.8vh, 8px);
+    font-size: clamp(34px, min(12vw, 17vh), 112px);
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    filter: drop-shadow(0 0 10px rgba(91, 230, 255, 0.55)) drop-shadow(0 0 26px rgba(167, 123, 255, 0.55));
+}
+
+.logo-fill {
+    position: relative;
+    display: block;
+    background: linear-gradient(100deg, #d6f8ff 0%, #5be6ff 32%, #7aa2ff 58%, #b98cff 82%, #e3b5ff 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+}
+
+.logo-main::before,
+.logo-main::after {
+    content: attr(data-text);
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    color: transparent;
+    -webkit-text-stroke: 1px var(--cyan-hot);
+    opacity: 0;
+    pointer-events: none;
+}
+
+.logo-main::after {
+    -webkit-text-stroke-color: var(--violet);
+}
+
+@keyframes echo-ring {
+    0% { transform: scale(1); opacity: 0.55; }
+    100% { transform: scale(1.22); opacity: 0; }
+}
+
+#board[data-state="menu"] .logo-main::before {
+    animation: echo-ring 3.2s ease-out infinite;
+}
+
+#board[data-state="menu"] .logo-main::after {
+    animation: echo-ring 3.2s ease-out 1.6s infinite;
+}
+
+/* ---------- MENU ---------- */
+#menu-screen {
+    padding-top: max(clamp(44px, 8vh, 60px), env(safe-area-inset-top));   /* room for the credits line above the logo */
+    background:
+        radial-gradient(ellipse 70% 60% at 50% 46%, rgba(4, 8, 22, 0.72), transparent 80%),
+        rgba(3, 6, 16, 0.42);
+}
+
+.menu-pane {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: clamp(14px, 4.2vh, 40px);
+    max-height: 100%;
+}
+
+/* Only a very short screen (a phone held sideways, with the keyboard up...) needs the menu to scroll. Not clipped
+   otherwise: the logo glow reaches outside the pane, and overflow would cut it off in a hard rectangle. */
+@media (max-height: 340px) {
+    .menu-pane {
+        overflow: hidden auto;
+        touch-action: pan-y;
+    }
+}
+
+.menu-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(8px, 1.8vh, 14px);
+    width: clamp(210px, 34vw, 300px);
+}
+
+.menu-best {
+    margin: 0;
+    font: 13px/1.4 Roboto, Arial, sans-serif;
+    letter-spacing: 0.04em;
+    color: var(--text-dim);
+}
+
+.menu-best b {
+    font-weight: 700;
+    color: var(--cyan);
+}
+
+/* ---------- BUTTONS ---------- */
+.btn {
+    position: relative;
+    display: block;
+    width: 100%;
+    min-height: clamp(38px, 6.6vh, 54px);
+    padding: 0.5em 1.2em;
+    box-sizing: border-box;
+    font-family: 'Bungee', 'Arial Black', sans-serif;
+    font-size: clamp(13px, min(2.3vw, 3.2vh), 19px);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text);
+    cursor: pointer;
+    background: linear-gradient(180deg, rgba(34, 54, 104, 0.6), rgba(12, 20, 46, 0.78));
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease, border-color 0.18s ease, filter 0.18s ease;
+}
+
+/* angled corner marks, as on the character cards */
+.btn::before,
+.btn::after {
+    content: "";
+    position: absolute;
+    width: 9px;
+    height: 9px;
+    border: 2px solid var(--cyan);
+    opacity: 0.45;
+    pointer-events: none;
+    transition: opacity 0.18s ease;
+}
+
+.btn::before {
+    top: -2px;
+    left: -2px;
+    border-right: none;
+    border-bottom: none;
+}
+
+.btn::after {
+    right: -2px;
+    bottom: -2px;
+    border-left: none;
+    border-top: none;
+}
+
+.btn-primary {
+    background: linear-gradient(90deg, #1f6fd1, #19b8d6);
+    border-color: #aef0ff;
+    box-shadow: 0 0 16px rgba(80, 200, 255, 0.5);
+}
+
+.btn:focus-visible,
+.btn-back:focus-visible,
+.switch:focus-visible,
+#pause-button:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 3px;
+}
+
+/* hover only where a real pointer exists, so a tap does not leave a button "stuck" lifted on phones */
+@media (hover: hover) {
+    .btn:hover {
+        transform: translateY(-2px);
+        border-color: var(--cyan);
+        background: linear-gradient(180deg, rgba(48, 76, 140, 0.75), rgba(18, 30, 64, 0.85));
+        box-shadow: 0 0 20px rgba(91, 230, 255, 0.4);
+    }
+
+    .btn-primary:hover {
+        background: linear-gradient(90deg, #2a82ee, #2fd2ee);
+        box-shadow: 0 0 28px rgba(120, 225, 255, 0.85);
+    }
+
+    .btn:hover::before,
+    .btn:hover::after {
+        opacity: 1;
+    }
+}
+
+.btn:active {
+    transform: translateY(0) scale(0.97);
+    filter: brightness(1.2);
+    box-shadow: 0 0 8px rgba(91, 230, 255, 0.5);
+}
+
+/* ---------- GLASS PANELS (pause, game over, modals) ---------- */
+.panel {
+    position: relative;
+    width: min(420px, 90vw);
+    max-height: 100%;
+    padding: clamp(14px, 3.4vh, 30px) clamp(16px, 4vw, 32px);
+    box-sizing: border-box;
+    overflow: hidden auto;
+    touch-action: pan-y;
+    text-align: center;
+    color: var(--text);
+    background: linear-gradient(160deg, rgba(22, 36, 74, 0.6), rgba(8, 12, 30, 0.74));
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    -webkit-backdrop-filter: blur(16px) saturate(1.3);
+    backdrop-filter: blur(16px) saturate(1.3);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.panel-narrow {
+    width: min(340px, 90vw);
+}
+
+.panel-title {
+    margin: 0 0 clamp(10px, 2.6vh, 22px);
+    font-size: clamp(22px, min(5vw, 7vh), 40px);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    -webkit-text-stroke: 0;
+    text-shadow: 0 0 14px rgba(127, 216, 255, 0.7), 0 0 30px rgba(167, 123, 255, 0.4);
+}
+
+.panel-title.is-danger {
+    text-shadow: 0 0 14px rgba(255, 111, 156, 0.85), 0 0 32px rgba(255, 60, 110, 0.45);
+}
+
+.panel-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(8px, 1.6vh, 12px);
+    margin-top: clamp(12px, 3vh, 24px);
+}
+
+.panel-title + .panel-buttons {
+    margin-top: 0;
+}
+
+/* ---------- GAME OVER STATS ---------- */
+.new-best {
+    display: none;
+    margin: -6px 0 clamp(8px, 1.8vh, 14px);
+    font: 700 clamp(11px, 1.9vh, 14px)/1.4 Roboto, Arial, sans-serif;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #ffe08a;
+    text-shadow: 0 0 10px rgba(255, 200, 80, 0.7);
+}
+
+#game-over.is-record .new-best {
+    display: block;
+}
+
+.stat-main {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.stat-label,
+.stat-row dt {
+    font: 700 clamp(10px, 1.7vh, 12px)/1.4 Roboto, Arial, sans-serif;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+}
+
+.stat-value {
+    font-family: 'Bungee', 'Arial Black', sans-serif;
+    font-size: clamp(14px, 2.6vh, 20px);
+    color: var(--text-dim);
+}
+
+.stat-value b {
+    font-weight: normal;
+    font-size: clamp(38px, min(11vw, 12vh), 74px);
+    line-height: 1.05;
+    color: var(--cyan);
+    text-shadow: 0 0 18px rgba(91, 230, 255, 0.7);
+}
+
+.stat-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    margin: clamp(10px, 2.4vh, 20px) 0 0;
+    background: var(--line);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.stat-row > div {
+    padding: clamp(8px, 1.6vh, 12px) 8px;
+    background: rgba(6, 10, 26, 0.7);
+}
+
+.stat-row dd {
+    margin: 2px 0 0;
+    font-family: 'Bungee', 'Arial Black', sans-serif;
+    font-size: clamp(16px, min(4vw, 4vh), 26px);
+    color: var(--text);
+}
+
+/* ---------- HOW TO PLAY ---------- */
+.howto-list,
+.option-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    text-align: left;
+}
+
+.howto-list li {
+    display: grid;
+    grid-template-columns: clamp(64px, 14vw, 86px) 1fr;
+    gap: 4px 12px;
+    align-items: baseline;
+    padding: clamp(7px, 1.5vh, 11px) 0;
+    border-top: 1px solid rgba(160, 210, 255, 0.16);
+}
+
+.howto-list li:first-child {
+    border-top: none;
+}
+
+.howto-term {
+    font-family: 'Bungee', 'Arial Black', sans-serif;
+    font-size: clamp(12px, 2vh, 15px);
+    letter-spacing: 0.06em;
+    color: var(--cyan);
+}
+
+.howto-text {
+    font: clamp(12px, 2.1vh, 14px)/1.5 Roboto, Arial, sans-serif;
+    color: var(--text);
+}
+
+kbd {
+    display: inline-block;
+    min-width: 1.4em;
+    padding: 0 0.45em;
+    box-sizing: border-box;
+    font: 700 0.85em/1.6 Roboto, Arial, sans-serif;
+    text-align: center;
+    color: var(--text);
+    background: rgba(127, 216, 255, 0.12);
+    border: 1px solid var(--line);
+    border-bottom-width: 2px;
+    border-radius: 3px;
+}
+
+/* ---------- SETTINGS ---------- */
+.option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: clamp(9px, 1.8vh, 14px) 0;
+    border-top: 1px solid rgba(160, 210, 255, 0.16);
+}
+
+.option:first-child {
+    border-top: none;
+}
+
+.option-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.option-name {
+    font-family: 'Bungee', 'Arial Black', sans-serif;
+    font-size: clamp(13px, 2.2vh, 16px);
+    letter-spacing: 0.06em;
+    color: var(--text);
+}
+
+.option-desc {
+    font: clamp(11px, 1.9vh, 13px)/1.4 Roboto, Arial, sans-serif;
+    color: var(--text-dim);
+}
+
+.switch {
+    position: relative;
+    flex: none;
+    width: 50px;
+    height: 28px;
+    padding: 0;
+    cursor: pointer;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    -webkit-tap-highlight-color: transparent;
+    transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.switch::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 20px;
+    height: 20px;
+    background: #9fb4cc;
+    border-radius: 50%;
+    transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), background 0.25s ease, box-shadow 0.25s ease;
+}
+
+.switch[aria-checked="true"] {
+    background: linear-gradient(90deg, #1f6fd1, #19b8d6);
+    border-color: #aef0ff;
+    box-shadow: 0 0 14px rgba(80, 200, 255, 0.5);
+}
+
+.switch[aria-checked="true"]::after {
+    transform: translateX(22px);
+    background: #fff;
+    box-shadow: 0 0 8px rgba(255, 255, 255, 0.8);
+}
+
+@media (hover: hover) {
+    .switch:hover {
+        border-color: var(--cyan);
+    }
+}
+
+.switch:active::after {
+    width: 24px;
+}
+
+.switch[aria-checked="true"]:active::after {
+    transform: translateX(18px);
+}
+
+/* ---------- PAUSE BUTTON (HUD, top right) ---------- */
+#pause-button {
+    pointer-events: auto;                             /* #header itself ignores the pointer */
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: clamp(38px, 5.6vw, 48px);
+    height: clamp(38px, 5.6vw, 48px);
+    padding: 0;
+    color: var(--text);
+    cursor: pointer;
+    background: rgba(8, 14, 32, 0.68);                /* no backdrop-filter here: the scenery scrolls behind it, and a blur would be redone every frame */
+    border: 1px solid rgba(160, 210, 255, 0.45);
+    border-radius: 4px;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease, border-color 0.18s ease, opacity 0.3s ease, visibility 0s;
+}
+
+.pause-icon {
+    display: block;
+    width: 38%;
+    height: 42%;
+    background: linear-gradient(90deg, currentColor 0 34%, transparent 34% 66%, currentColor 66% 100%);
+}
+
+@media (hover: hover) {
+    #pause-button:hover {
+        transform: translateY(-1px);
+        border-color: var(--cyan);
+        background: rgba(30, 56, 110, 0.7);
+        box-shadow: 0 0 14px rgba(91, 230, 255, 0.5);
+    }
+}
+
+#pause-button:active {
+    transform: scale(0.92);
+    filter: brightness(1.25);
+}
+
+/* only while PLAYING */
+#board:not([data-state="playing"]) #pause-button {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.3s ease, visibility 0s linear 0.3s;
+}
+
+/* the score and shard counters belong to a run, not to the menu */
+.hud-left,
+.hud-right h3 {
+    transition: opacity 0.35s ease;
+}
+
+#board[data-state="menu"] .hud-left,
+#board[data-state="menu"] .hud-right h3,
+#board[data-state="selecting"] .hud-left,
+#board[data-state="selecting"] .hud-right h3 {
+    opacity: 0;
+}
+
+/* ---------- PAUSED: freeze every looping animation in the world ----------
+   The game loop is stopped (nothing moves), but CSS animations (sprite frames, drone glow, shard spin, particles)
+   run on their own, so they are paused here. They continue from the same frame on Resume. */
+#board[data-state="paused"] #area *,
+#board[data-state="paused"] #area *::before,
+#board[data-state="paused"] #area *::after,
+#board[data-state="paused"] .mote i {
+    animation-play-state: paused;
+}
+
+/* ---------- REDUCED MOTION: keep the fades, drop the slides and the looping logo ripple ---------- */
+@media (prefers-reduced-motion: reduce) {
+    .pane {
+        transform: none;
+        transition: none;
+    }
+
+    #board[data-state="menu"] .logo-main::before,
+    #board[data-state="menu"] .logo-main::after {
+        animation: none;
+    }
+
+    .btn,
+    .switch,
+    .switch::after {
+        transition-duration: 0.01s;
+    }
+}
+
+/* ---------- SMALL SCREENS ---------- */
+@media (max-height: 440px) {
+    .panel {
+        padding: 12px 18px;
+    }
+
+    /* Game Over: Retry and Main Menu side by side, to save a whole row of height */
+    #game-over .panel-buttons {
+        flex-direction: row;
+    }
+
+    #game-over .panel-buttons .btn {
+        flex: 1;
+    }
+
+    .panel-title {
+        margin-bottom: 8px;
+    }
+
+    .stat-row {
+        margin-top: 8px;
+    }
+
+    .howto-list li {
+        padding: 5px 0;
+    }
+}
+
+@media (max-width: 720px) {
+    /* the credits drop under the score row, so they never get squeezed into a one-letter-wide column */
+    #header {
+        flex-wrap: wrap;
+        row-gap: 2px;
+    }
+
+    #header h5 {
+        position: static;
+        order: 3;
+        flex: 1 1 100%;
+        width: auto;
+        transform: none;
+    }
+
+    /* no run on screen: the counters take no room, so the credits sit right at the top */
+    #board[data-state="menu"] .hud-left,
+    #board[data-state="menu"] .hud-right,
+    #board[data-state="selecting"] .hud-left,
+    #board[data-state="selecting"] .hud-right {
+        display: none;
+    }
+}
+
+
+/* ---------- CHARACTER SELECT (SELECTING state) ---------- */
+#select-screen {
+    --glow: #7fd8ff;
+    z-index: 12;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(8px, 2vh, 20px);
+    padding: 12px;
+    box-sizing: border-box;
+    overflow: hidden auto;
+    background:
+        radial-gradient(ellipse 60% 45% at 50% 38%, rgba(70, 130, 220, 0.28), transparent 70%),
+        repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 4px),
+        rgba(4, 8, 20, 0.88);
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+    touch-action: pan-y;
+}
+
+/* Back button (top left): returns to the main menu */
+.btn-back {
+    position: absolute;
+    top: max(12px, env(safe-area-inset-top));
+    left: max(12px, env(safe-area-inset-left));
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 0 14px 0 10px;
+    font-family: 'Bungee', 'Arial Black', sans-serif;
+    font-size: clamp(12px, 2vw, 15px);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text);
+    cursor: pointer;
+    background: rgba(8, 14, 32, 0.55);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+}
+
+.btn-back::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-left: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(45deg);
+    margin-left: 4px;
+}
+
+@media (hover: hover) {
+    .btn-back:hover {
+        transform: translateX(-2px);
+        border-color: var(--cyan);
+        background: rgba(30, 56, 110, 0.7);
+        box-shadow: 0 0 14px rgba(91, 230, 255, 0.45);
+    }
+}
+
+.btn-back:active {
+    transform: scale(0.95);
+    filter: brightness(1.25);
+}
+
+#select-title {
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    text-align: center;
+    text-shadow: 0 0 14px var(--glow), 0 0 32px rgba(127, 216, 255, 0.5);
+}
+
+#select-cards {
+    display: flex;
+    justify-content: center;
+    gap: clamp(12px, 3vw, 40px);
+}
+
+.char-card {
+    --accent: #7fd8ff;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: min(42vw, 330px);
+    height: min(56vh, 460px);
+    padding: 10px;
+    box-sizing: border-box;
+    font: inherit;
+    color: white;
+    cursor: pointer;
+    background: linear-gradient(165deg, rgba(24, 36, 66, 0.9), rgba(8, 12, 28, 0.92));
+    border: 1px solid rgba(160, 200, 255, 0.25);
+    border-radius: 4px;
+    opacity: 0.6;
+    filter: saturate(0.6);
+    transition: transform 0.25s, opacity 0.25s, filter 0.25s, border-color 0.25s, box-shadow 0.25s;
+}
+
+.char-card[data-char="aemeath"] { --accent: #ff7eb6; }
+.char-card[data-char="phoebe"] { --accent: #f5d56b; }
+
+/* angled corner accents */
+.char-card::before,
+.char-card::after {
+    content: "";
+    position: absolute;
+    width: 22px;
+    height: 22px;
+    border: 2px solid var(--accent);
+    opacity: 0.5;
+    pointer-events: none;
+}
+
+.char-card::before {
+    top: -2px;
+    left: -2px;
+    border-right: none;
+    border-bottom: none;
+}
+
+.char-card::after {
+    right: -2px;
+    bottom: -2px;
+    border-left: none;
+    border-top: none;
+}
+
+@media (hover: hover) {
+    .char-card:hover {
+        opacity: 0.85;
+    }
+}
+
+.char-card:active {
+    transform: scale(0.98);
+}
+
+.char-card:focus-visible {
+    outline: 2px dashed white;
+    outline-offset: 4px;
+}
+
+.char-card.is-selected,
+.char-card.is-selected:active {
+    opacity: 1;
+    filter: none;
+    transform: translateY(-6px) scale(1.03);
+    border-color: var(--accent);
+    box-shadow: 0 0 22px var(--accent), inset 0 0 30px rgba(255, 255, 255, 0.06);
+}
+
+.char-card.is-selected::before,
+.char-card.is-selected::after {
+    opacity: 1;
+}
+
+.card-art {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    justify-content: center;
+    overflow: hidden;
+    background: radial-gradient(ellipse at 50% 60%, rgba(255, 255, 255, 0.1), transparent 70%);
+}
+
+.card-art img {
+    height: 100%;
+    max-width: 100%;
+    object-fit: contain;
+    filter: drop-shadow(0 0 8px rgba(0, 0, 0, 0.6));
+    pointer-events: none;
+}
+
+.char-card.is-selected .card-art img {
+    filter: drop-shadow(0 0 10px var(--accent));
+}
+
+.card-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 8px;
+}
+
+.card-portrait {
+    width: clamp(36px, 7vh, 56px);
+    height: clamp(36px, 7vh, 56px);
+    object-fit: cover;
+    border-radius: 50%;
+    border: 2px solid var(--accent);
+    box-shadow: 0 0 8px var(--accent);
+    pointer-events: none;
+}
+
+.card-name {
+    font-family: 'Bungee', 'Arial Black', sans-serif;
+    font-size: clamp(18px, 3.2vw, 28px);
+    letter-spacing: 0.04em;
+    text-shadow: 0 0 10px var(--accent);
+}
+
+.card-tag {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    display: none;
+    padding: 2px 8px;
+    font: 700 11px/1.4 Roboto, Arial, sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #08101f;
+    background: var(--accent);
+    border-radius: 2px;
+}
+
+.char-card.is-selected .card-tag {
+    display: block;
+}
+
+#select-button {
+    padding: 12px clamp(24px, 6vw, 56px);
+    font-family: 'Bungee', 'Arial Black', sans-serif;
+    font-size: clamp(14px, 2.4vw, 20px);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: white;
+    cursor: pointer;
+    background: linear-gradient(90deg, #1f6fd1, #19b8d6);
+    border: 1px solid #aef0ff;
+    border-radius: 4px;
+    box-shadow: 0 0 16px rgba(80, 200, 255, 0.55);
+    transition: transform 0.2s, box-shadow 0.2s, filter 0.2s;
+    -webkit-tap-highlight-color: transparent;
+}
+
+@media (hover: hover) {
+    #select-button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 0 26px rgba(120, 220, 255, 0.85);
+    }
+}
+
+#select-button:active {
+    transform: translateY(0) scale(0.97);
+    filter: brightness(1.2);
+}
+
+#select-button:focus-visible {
+    outline: 3px solid white;
+    outline-offset: 3px;
+}
+
+#select-hint {
+    margin: 0;
+    font: 12px/1.4 Roboto, Arial, sans-serif;
+    color: rgba(220, 235, 255, 0.75);
+    text-align: center;
+}
+
+/* ---------- DEBUG OVERLAY (only with ?debug in the URL) ---------- */
+#debug {
+    position: fixed;
+    z-index: 20;
+    right: 8px;
+    bottom: 8px;
+    padding: 6px 8px;
+    font: 12px/1.4 monospace;
+    color: #0f0;
+    background: rgba(0, 0, 0, 0.7);
+    white-space: pre;
+    pointer-events: none;
+}
+
+
+/* ==========================================================
+   PHASE 8 - AUDIO + VISUAL POLISH
+   1) Volume slider in Settings   2) Jump / landing dust   3) Floating "+1" when a shard is collected
+   The effects use only transform + opacity keyframes (no layout work). script.js creates each element,
+   positions it ONCE (left / bottom) and removes it on `animationend`. While the game is paused they freeze
+   with everything else in #area (see the PAUSED rule above) and continue on Resume.
+   ========================================================== */
+
+/* ---------- VOLUME SLIDER (Settings) ---------- */
+.option-control {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 10px;
+}
+
+.slider {
+    -webkit-appearance: none;
+    appearance: none;
+    flex: none;
+    width: clamp(96px, 24vw, 140px);
+    height: 28px;
+    margin: 0;
+    padding: 0;
+    cursor: pointer;
+    background: transparent;
+    --fill: 50%;                                      /* set by script.js: how much of the track is lit */
+    -webkit-tap-highlight-color: transparent;
+}
+
+.slider::-webkit-slider-runnable-track {
+    box-sizing: border-box;
+    height: 8px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: linear-gradient(90deg, #1f6fd1, #19b8d6) 0 0 / var(--fill) 100% no-repeat, rgba(255, 255, 255, 0.08);
+}
+
+.slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    margin-top: -6px;                                 /* (8 px track - 18 px thumb) / 2 - 1 px border */
+    border: none;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 0 0 2px #19b8d6, 0 0 8px rgba(255, 255, 255, 0.8);
+    transition: transform 0.15s ease;
+}
+
+.slider::-moz-range-track {
+    box-sizing: border-box;
+    height: 8px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.slider::-moz-range-progress {
+    height: 8px;
+    border-radius: 4px;
+    background: linear-gradient(90deg, #1f6fd1, #19b8d6);
+}
+
+.slider::-moz-range-thumb {
+    box-sizing: border-box;
+    width: 18px;
+    height: 18px;
+    border: 2px solid #19b8d6;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 0 8px rgba(255, 255, 255, 0.8);
+}
+
+.slider:active::-webkit-slider-thumb {
+    transform: scale(1.15);
+}
+
+.slider:focus-visible {
+    outline: 2px solid var(--cyan);
+    outline-offset: 3px;
+    border-radius: 4px;
+}
+
+#vol-value {
+    flex: none;
+    min-width: 3.4em;
+    font-family: 'Bungee', 'Arial Black', sans-serif;
+    font-size: clamp(12px, 2vh, 14px);
+    letter-spacing: 0.04em;
+    text-align: right;
+    color: var(--cyan);
+}
+
+/* ---------- JUMP / LANDING DUST ----------
+   A small white-grey puff that grows from the ground and fades out in 0.3 s, plus two side puffs
+   (::before / ::after) that slide apart. Drifts to the left a little, like the world scrolling past. */
+@keyframes dust-puff {
+    from { transform: translate3d(0, 0, 0) scale(0.35); opacity: 1; }
+    45% { opacity: 0.85; }
+    to { transform: translate3d(-24px, -4px, 0) scale(1.7); opacity: 0; }
+}
+
+@keyframes dust-side-left {
+    from { transform: translate3d(0, 0, 0) scale(0.4); opacity: 1; }
+    to { transform: translate3d(-18px, -2px, 0) scale(1.2); opacity: 0; }
+}
+
+@keyframes dust-side-right {
+    from { transform: translate3d(0, 0, 0) scale(0.4); opacity: 1; }
+    to { transform: translate3d(14px, -2px, 0) scale(1.2); opacity: 0; }
+}
+
+.dust,
+.float-text {
+    position: absolute;
+    left: 0;                                          /* script.js overrides left / bottom once, at spawn */
+    bottom: 0;
+    pointer-events: none;
+    will-change: transform, opacity;
+}
+
+.dust {
+    --dust: 20px;                                     /* jump dust */
+    width: var(--dust);
+    height: var(--dust);
+    margin-left: calc(var(--dust) / -2);              /* `left` is the CENTRE of the puff */
+    border-radius: 50%;
+    background: radial-gradient(circle, #fff 0 38%, rgba(222, 227, 235, 0.8) 62%, rgba(170, 178, 192, 0) 78%);
+    transform-origin: 50% 100%;                       /* grows upward from the ground */
+    animation: dust-puff 0.3s ease-out forwards;
+}
+
+.dust-land {
+    --dust: 32px;                                     /* landing dust: bigger */
+}
+
+.dust::before,
+.dust::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    width: 60%;
+    height: 60%;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(244, 246, 250, 0.95) 0 36%, rgba(190, 197, 210, 0.7) 62%, rgba(170, 178, 192, 0) 78%);
+}
+
+.dust::before {
+    left: -22%;
+    animation: dust-side-left 0.3s ease-out forwards;
+}
+
+.dust::after {
+    right: -22%;
+    animation: dust-side-right 0.3s ease-out forwards;
+}
+
+/* ---------- FLOATING "+1" ----------
+   Rises from above the player's head and fades out in 0.6 s. It stays where it was spawned, like the sparkle. */
+@keyframes float-up {
+    from { transform: translate3d(-50%, 0, 0) scale(0.85); opacity: 1; }
+    55% { opacity: 1; }
+    to { transform: translate3d(-50%, -46px, 0) scale(1.1); opacity: 0; }
+}
+
+.float-text {
+    font-family: 'Bungee', 'Arial Black', sans-serif;
+    font-size: clamp(16px, 2.8vh, 22px);
+    line-height: 1;
+    white-space: nowrap;
+    color: #dffcff;
+    -webkit-text-stroke: 0.5px #06324a;
+    text-shadow: 0 0 6px #5be6ff, 0 0 14px rgba(80, 225, 255, 0.6), 0 1px 2px rgba(0, 0, 0, 0.8);
+    animation: float-up 0.6s ease-out forwards;
+}
+
+
+/* ==========================================================
+   PHASE 10 (BONUS): POWER-UPS  -  everything below is drawn with CSS only (no image files)
+   --pu holds an "r, g, b" triple so one set of rules serves both colours:
+     Shield = cyan, Magnet = purple.
+   script.js positions .powerup and .aura with `transform`, so every looping animation here lives on a CHILD or
+   a ::before / ::after layer (or uses filter), never on the positioned element's own transform / scale.
+   ========================================================== */
+.powerup-shield { --pu: 80, 232, 255; }
+.powerup-magnet { --pu: 186, 110, 255; }
+
+/* ---------- the pick-up: a glowing hexagon that floats ---------- */
+.powerup,
+.aura {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    pointer-events: none;
+    will-change: transform;
+}
+
+@keyframes pu-glow {
+    from { filter: drop-shadow(0 0 4px rgba(var(--pu), 0.6)); }
+    to { filter: drop-shadow(0 0 14px rgba(var(--pu), 1)); }
+}
+
+@keyframes pu-bob {
+    from { translate: 0 3px; }
+    to { translate: 0 -4px; }
+}
+
+.powerup {
+    animation: pu-glow 1s ease-in-out infinite alternate;
+}
+
+.pu-hex,
+.pu-hex-in {
+    position: absolute;
+    clip-path: polygon(25% 4%, 75% 4%, 100% 50%, 75% 96%, 25% 96%, 0 50%);
+}
+
+.pu-hex {
+    inset: 0;
+    background: linear-gradient(160deg, #ffffff, rgb(var(--pu)) 50%);
+    animation: pu-bob 1.2s ease-in-out infinite alternate;
+}
+
+.pu-hex-in {
+    inset: 4px;
+    background: radial-gradient(circle at 50% 35%, rgba(var(--pu), 0.55), rgba(8, 16, 38, 0.94) 78%);
+}
+
+/* ---------- the two icons (also used in the HUD chips) ---------- */
+.pu-icon {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+}
+
+/* shield: pointed badge, outline + dark centre */
+.powerup-shield .pu-icon {
+    width: 18px;
+    height: 21px;
+    margin: -11px 0 0 -9px;
+    background: linear-gradient(180deg, #eaffff, rgb(var(--pu)));
+    clip-path: polygon(50% 0, 100% 16%, 100% 56%, 50% 100%, 0 56%, 0 16%);
+}
+
+.powerup-shield .pu-icon::after {
+    content: "";
+    position: absolute;
+    inset: 3px 3px 5px;
+    background: linear-gradient(180deg, rgba(120, 240, 255, 0.55), rgba(10, 40, 70, 0.85));
+    clip-path: polygon(50% 0, 100% 16%, 100% 56%, 50% 100%, 0 56%, 0 16%);
+}
+
+/* magnet: horseshoe with light tips */
+.powerup-magnet .pu-icon {
+    box-sizing: border-box;
+    width: 18px;
+    height: 18px;
+    margin: -9px 0 0 -9px;
+    border: 5px solid rgb(var(--pu));
+    border-top: 0;
+    border-radius: 0 0 9px 9px;
+}
+
+.powerup-magnet .pu-icon::before,
+.powerup-magnet .pu-icon::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    width: 5px;
+    height: 6px;
+    background: #f4eaff;
+}
+
+.powerup-magnet .pu-icon::before { left: -5px; }
+.powerup-magnet .pu-icon::after { right: -5px; }
+
+/* ---------- rings around the player ---------- */
+.aura {
+    border-radius: 50%;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.25s ease, visibility 0s linear 0.25s;
+}
+
+.aura.is-on {
+    opacity: 1;
+    visibility: visible;
+    transition-delay: 0s;
+}
+
+.aura::before,
+.aura::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+}
+
+.aura:not(.is-on)::before,
+.aura:not(.is-on)::after {
+    animation-play-state: paused;                     /* a hidden ring does no work */
+}
+
+/* Shield: glowing cyan circle with a pulsing box-shadow */
+@keyframes shield-pulse {
+    from {
+        box-shadow: 0 0 10px 2px rgba(60, 220, 255, 0.55), inset 0 0 14px 2px rgba(60, 220, 255, 0.35);
+        scale: 0.96;
+    }
+    to {
+        box-shadow: 0 0 28px 8px rgba(120, 245, 255, 0.9), inset 0 0 26px 6px rgba(100, 240, 255, 0.55);
+        scale: 1.04;
+    }
+}
+
+#shield-aura::before {
+    inset: 0;
+    border: 2px solid rgba(170, 250, 255, 0.9);
+    background: radial-gradient(circle, rgba(70, 225, 255, 0.04) 55%, rgba(70, 225, 255, 0.3) 100%);
+    animation: shield-pulse 1.1s ease-in-out infinite alternate;
+}
+
+/* Magnet: purple ring + a slowly turning dashed outer ring */
+@keyframes magnet-pulse {
+    from { scale: 0.94; opacity: 0.75; }
+    to { scale: 1.05; opacity: 1; }
+}
+
+@keyframes magnet-spin {
+    to { rotate: 360deg; }
+}
+
+#magnet-aura::before {
+    inset: 0;
+    border: 3px solid rgba(190, 120, 255, 0.85);
+    box-shadow: 0 0 16px 3px rgba(170, 90, 255, 0.7), inset 0 0 18px 2px rgba(170, 90, 255, 0.45);
+    animation: magnet-pulse 0.9s ease-in-out infinite alternate;
+}
+
+#magnet-aura::after {
+    inset: -9px;
+    border: 2px dashed rgba(220, 170, 255, 0.7);
+    animation: magnet-spin 4s linear infinite;
+}
+
+/* last seconds of the Magnet: the ring and the bar blink (class set by script.js from CONFIG...magnet.warnAt) */
+@keyframes pu-blink {
+    from { opacity: 1; }
+    to { opacity: 0.3; }
+}
+
+#magnet-aura.is-ending {
+    animation: pu-blink 0.35s ease-in-out infinite alternate;
+}
+
+/* Shield break: a ring that expands and fades. `left` / `bottom` = the centre (set once by script.js) */
+@keyframes shield-burst {
+    from { transform: scale(0.8); opacity: 1; }
+    to { transform: scale(1.7); opacity: 0; }
+}
+
+.shield-burst {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 124px;
+    height: 124px;
+    margin: 0 0 -62px -62px;
+    border-radius: 50%;
+    border: 3px solid rgba(180, 252, 255, 0.95);
+    box-shadow: 0 0 22px 6px rgba(80, 230, 255, 0.8);
+    pointer-events: none;
+    will-change: transform, opacity;
+    animation: shield-burst 0.45s ease-out forwards;
+}
+
+/* "MAGNET" pick-up text in purple (the "+1" and "SHIELD" keep the cyan look) */
+.float-text.is-purple {
+    color: #f1deff;
+    -webkit-text-stroke-color: #3a0e66;
+    text-shadow: 0 0 6px #b86bff, 0 0 14px rgba(170, 90, 255, 0.6), 0 1px 2px rgba(0, 0, 0, 0.8);
+}
+
+/* ---------- HUD: top middle, under the credits ---------- */
+#powerup-hud {
+    position: absolute;
+    left: 50%;
+    top: calc(max(12px, env(safe-area-inset-top)) + 52px);
+    transform: translateX(-50%);
+    z-index: 5;                                       /* same level as #header */
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    pointer-events: none;
+}
+
+.pu-chip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 10px 5px 8px;
+    background: rgba(8, 14, 32, 0.68);                /* no backdrop-filter: the scenery moves behind it every frame */
+    border: 1px solid rgba(var(--pu), 0.6);
+    border-radius: 4px;
+    box-shadow: 0 0 10px rgba(var(--pu), 0.35);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-6px);
+    transition: opacity 0.25s ease, transform 0.25s ease, visibility 0s linear 0.25s;
+}
+
+.pu-chip.is-on {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition-delay: 0s;
+}
+
+/* the same icons as the pick-ups, in the flow of the chip instead of centred in a hexagon */
+.pu-chip .pu-icon {
+    position: relative;
+    left: auto;
+    top: auto;
+    flex: none;
+    margin: 0;
+}
+
+.powerup-magnet.pu-chip .pu-icon {
+    margin-top: 2px;
+}
+
+.pu-label {
+    font-family: 'Bungee', 'Arial Black', sans-serif;
+    font-size: clamp(10px, 1.5vw, 13px);
+    line-height: 1;
+    color: rgb(var(--pu));
+    -webkit-text-stroke: 0.4px #000;
+    text-shadow: 0 0 6px rgba(var(--pu), 0.6);
+}
+
+/* the shrinking timer: the fill is scaled from the left by script.js (scaleX 1 -> 0 over CONFIG...magnet.duration) */
+.pu-bar {
+    flex: none;
+    width: clamp(80px, 14vw, 140px);
+    height: 8px;
+    overflow: hidden;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.14);
+}
+
+.pu-bar i {
+    display: block;
+    width: 100%;
+    height: 100%;
+    transform-origin: left center;
+    background: linear-gradient(90deg, #8f4bff, #d8a6ff);
+    box-shadow: 0 0 8px rgba(190, 120, 255, 0.9);
+}
+
+.pu-chip.is-ending .pu-bar i {
+    animation: pu-blink 0.35s ease-in-out infinite alternate;
+}
+
+/* the credits drop under the score row on narrow screens (see SMALL SCREENS above), so the chips move down too */
+@media (max-width: 720px) {
+    #powerup-hud {
+        top: calc(max(12px, env(safe-area-inset-top)) + 96px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pu-hex,
+    #shield-aura::before,
+    #magnet-aura::before,
+    #magnet-aura::after,
+    #magnet-aura.is-ending,
+    .pu-chip.is-ending .pu-bar i {
+        animation: none;
+    }
+}

@@ -1,0 +1,140 @@
+/* base.css — variabel tema, reset, tombol, komponen umum */
+:root {
+  --gold: #ffcf3f;
+  --wood: #6b4423;
+  --wood-dark: #3e2610;
+  --paper: #f7e8c2;
+  --red: #c0392b;
+  --ink: #1d2b3a;
+  --sea1: #4fb4ff;
+  --sea2: #0d4f96;
+  --font-title: "Pirata One", "Baloo 2", serif;
+  --font-body: "Baloo 2", "Trebuchet MS", sans-serif;
+}
+
+/* Reset & tata letak dasar */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+}
+
+body {
+  font-family: var(--font-body);
+  color: var(--ink);
+  overflow-x: hidden;
+  background: linear-gradient(var(--sea1), var(--sea2));
+  padding:
+    env(safe-area-inset-top)
+    env(safe-area-inset-right)
+    env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* Latar belakang & kontainer utama */
+#menu-bg {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+}
+
+#app {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+}
+
+.screen {
+  width: 100%;
+  max-width: 640px;
+  text-align: center;
+}
+
+.screen.wide {
+  max-width: 900px;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.top h2 {
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: 36px;
+  color: var(--paper);
+  text-shadow: 0 3px 0 var(--wood-dark);
+  font-weight: 400;
+}
+
+/* Tombol & komponen umum */
+.btn {
+  font: inherit;
+  font-weight: 800;
+  font-size: 20px;
+  padding: 10px 22px;
+  color: var(--paper);
+  cursor: pointer;
+  background: linear-gradient(#8a5a2b, #6b4423);
+  border: 3px solid var(--wood-dark);
+  border-radius: 12px;
+  box-shadow: 0 5px 0 var(--wood-dark);
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.4);
+  transition: transform 0.08s;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.btn:hover {
+  transform: translateY(-2px) scale(1.03);
+}
+
+.btn:active {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 var(--wood-dark);
+}
+
+.btn-play {
+  background: linear-gradient(#e24b3b, #b02a1d);
+}
+
+.btn-small {
+  font-size: 15px;
+  padding: 6px 14px;
+  box-shadow: 0 3px 0 var(--wood-dark);
+}
+
+.btn.active {
+  background: linear-gradient(#ffd95e, #e5a800);
+  color: var(--wood-dark);
+  text-shadow: none;
+}
+
+.pill {
+  background: var(--paper);
+  border: 3px solid var(--wood-dark);
+  padding: 2px 14px;
+  border-radius: 999px;
+  font-weight: 800;
+  font-size: 18px;
+}

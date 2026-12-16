@@ -1,0 +1,129 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f5e8cc;
+    color: #292929;
+}
+
+.shop-container {
+    width: 90%;
+    max-width: 1000px;
+    margin: 40px auto;
+    text-align: center;
+}
+
+.shop-header {
+    background: #ffd34e;
+    border: 4px solid #292929;
+    border-radius: 12px;
+    padding: 25px;
+    box-shadow: 0 6px 0 #292929;
+}
+
+.shop-header h1 {
+    font-size: 36px;
+    margin-bottom: 12px;
+}
+
+.coin-display {
+    font-size: 20px;
+    font-weight: bold;
+}
+
+.shop-content {
+    margin-top: 45px;
+}
+
+.shop-content h2 {
+    margin-bottom: 25px;
+}
+
+.character-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+}
+
+.character-card {
+    background: white;
+    border: 3px solid #292929;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 5px 0 #292929;
+}
+
+.character-image {
+    height: 120px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.cat-preview {
+    width: 120px;
+    height: 110px;
+    object-fit: contain;
+    image-rendering: pixelated;
+    transform: translateX(25px);
+}
+
+/* Grey Cat */
+.cat-grey {
+    filter: none;
+}
+
+/* Black Cat */
+.cat-black {
+    filter: grayscale(1) brightness(0.35) contrast(1.2);
+}
+
+/* White Cat */
+.cat-white {
+    filter: grayscale(1) brightness(1.7) contrast(0.65);
+}
+
+.character-card h3 {
+    margin-bottom: 10px;
+}
+
+.character-card p {
+    margin-bottom: 15px;
+    font-weight: bold;
+}
+
+.character-card button,
+.shop-footer button {
+    padding: 12px 20px;
+    border: 3px solid #292929;
+    border-radius: 8px;
+    background: #ffd34e;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.character-card button:disabled {
+    background: #b8d9a7;
+    cursor: default;
+}
+
+.shop-footer {
+    margin-top: 35px;
+}
+
+@media (max-width: 500px) {
+    .shop-container {
+        width: 94%;
+        margin: 20px auto;
+    }
+
+    .shop-header h1 {
+        font-size: 28px;
+    }
+}

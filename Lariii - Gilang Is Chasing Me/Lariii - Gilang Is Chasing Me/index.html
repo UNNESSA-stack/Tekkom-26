@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LARIII! Gilang Is Chasing Me!?</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="game">
+  <!-- dunia = dino + tanah + kaktus (bagian yang bisa dibalik/diputar) -->
+  <div id="dunia">
+    <div id="latar"></div>
+    <div id="pilar"></div>
+    <div id="debu"></div>
+    <!-- pengejar: monster dengan wajah dari wajah-gilang.jpg -->
+    <div id="pengejar">
+      <div class="m-aura"></div>
+      <i class="m-kaki k1"></i><i class="m-kaki k2"></i>
+      <i class="m-lengan l2"></i>
+      <div class="m-badan"></div>
+      <div class="m-atas">
+        <i class="m-tanduk t1"></i><i class="m-tanduk t2"></i>
+        <div class="m-kepala"></div>
+      </div>
+      <i class="m-lengan"></i>
+    </div>
+    <div id="dino">
+      <i class="kaki-d k1"></i><i class="kaki-d k2"></i>
+      <div class="badan"></div>
+      <div class="kepala"><i class="mata m1"></i><i class="mata m2"></i></div>
+    </div>
+    <div id="tanah"><div id="batu"></div></div>
+  </div>
+  <div id="terbangInfo" class="hidden">
+    <div id="terbangTeks">FLYING! Hold Space/↑ to rise, ↓ to descend</div>
+    <div id="terbangBar"><i></i></div>
+  </div>
+  <div id="rekor">Best: 0</div>
+  <div id="levelInfo">Level 1</div>
+  <div id="skor">0</div>
+  <div id="levelBanner" class="hidden"></div>
+  <div id="pesan" class="hidden">
+    <h1>Caught!</h1>
+    <p>Press Space or tap to play again</p>
+  </div>
+</div>
+
+<!-- Jumpscare (muncul setiap kali mati) -->
+<div id="jumpscare" class="hidden">
+  <div class="wajah foto"></div>
+</div>
+
+<!-- ====== LOBBY ====== -->
+<div id="lobby">
+  <div id="debuLobby"></div>
+  <div id="cahayaKursor"></div>
+
+  <!-- ksatria terbang yang bisa dipegang & dilempar -->
+  <div id="lobiDino">
+    <div class="lobi-skala">
+      <i class="sayap s1"></i><i class="sayap s2"></i>
+      <i class="kaki-d k1"></i><i class="kaki-d k2"></i>
+      <div class="badan"></div>
+      <div class="kepala"><i class="mata m1"></i><i class="mata m2"></i></div>
+    </div>
+    <span id="lobiTip">Grab me!</span>
+  </div>
+
+  <div class="lobby-isi">
+    <div class="judul-wrap">
+      <p class="judul-atas">— The Day He Started Chasing Me —</p>
+      <h1 class="judul">LARIII!</h1>
+      <p class="judul-sub">◆ <b>Gilang</b> Is Chasing Me!? ◆</p>
+    </div>
+    <div class="hiasan"></div>
+
+    <div id="panelMenu" class="panel">
+      <button class="menu-btn" id="btnMulai">Start</button>
+      <button class="menu-btn" id="btnOpsi">Option</button>
+      <button class="menu-btn" id="btnKredit">Credit</button>
+    </div>
+
+    <div id="panelOpsi" class="panel hidden">
+      <h2>Option</h2>
+      <label for="sliderVolume">Volume <span id="volumeTeks">70%</span></label>
+      <input type="range" id="sliderVolume" min="0" max="100" value="70">
+      <button class="menu-btn kecil" id="btnOpsiKembali">Back</button>
+    </div>
+
+    <div id="panelKredit" class="panel hidden">
+      <h2>Credit</h2>
+      <!-- Nama & NIM diisi lewat script.js (KREDIT_NAMA dan KREDIT_NIM di bagian atas) -->
+      <div class="kredit-baris"><span class="label">Name</span><span id="kreditNama" class="nilai"></span></div>
+      <div class="kredit-baris"><span class="label">Student ID (NIM)</span><span id="kreditNim" class="nilai"></span></div>
+      <p class="catatan">Inspired by Hollow Knight (Team Cherry)</p>
+      <button class="menu-btn kecil" id="btnKreditKembali">Back</button>
+    </div>
+
+    <p class="petunjuk">Space / ↑ jump · ↓ descend while flying · Esc back to menu</p>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>

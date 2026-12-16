@@ -1,0 +1,217 @@
+/* ==========================================================
+   GOTHAM RUNNER - comic-book noir styling
+   ========================================================== */
+:root {
+  --ink: #07080d;
+  --steel: #1b2030;
+  --steel-2: #2b3248;
+  --yellow: #ffd23c;
+  --orange: #ff7a1a;
+  --red: #e0262b;
+  --toxic: #7dff2a;
+  --paper: #e9e6dc;
+  --comic: Impact, "Arial Black", "Haettenschweiler", sans-serif;
+  --body: "Trebuchet MS", "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: #000;
+  overflow: hidden;
+  font-family: var(--body);
+  color: var(--paper);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+body { display: flex; align-items: center; justify-content: center; }
+
+/* 16:9 frame that always fits the viewport */
+#frame {
+  position: relative;
+  width: min(100vw, calc(100vh * 16 / 9));
+  height: min(100vh, calc(100vw * 9 / 16));
+  background: #05060b;
+  overflow: hidden;
+  box-shadow: 0 0 0 3px #000, 0 0 60px rgba(60, 90, 200, .25);
+  container-type: inline-size;
+}
+
+/* Rain vignette + subtle scanline atmosphere on top of the canvas */
+#frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, .55) 100%),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, .018) 0 1px, transparent 1px 3px);
+  z-index: 5;
+}
+
+#game { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+/* ---------- top buttons ---------- */
+#topButtons {
+  position: absolute;
+  top: 2.2%;
+  right: 1.6%;
+  display: flex;
+  gap: 8px;
+  z-index: 10;
+}
+#topButtons button {
+  width: 5.2cqw; height: 5.2cqw; min-width: 36px; min-height: 36px;
+  font: 700 clamp(11px, 1.5cqw, 18px) var(--comic);
+  letter-spacing: .05em;
+  color: var(--yellow);
+  background: linear-gradient(#2c3550, #141a2a);
+  border: 2px solid #0a0d16;
+  border-radius: 10px;
+  box-shadow: 0 0 0 2px #4a557a inset, 0 3px 0 #000;
+  cursor: pointer;
+}
+#topButtons button:active { transform: translateY(2px); box-shadow: 0 0 0 2px #4a557a inset, 0 1px 0 #000; }
+#topButtons button.off { color: #77809a; text-decoration: line-through; }
+
+/* ---------- touch / on-screen action buttons ---------- */
+#touch {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding: 0 2.4% 2.6%;
+  pointer-events: none;
+  z-index: 8;
+}
+.cluster { display: flex; gap: 1.8cqw; align-items: flex-end; }
+.act {
+  pointer-events: auto;
+  width: 9cqw; height: 9cqw;
+  min-width: 56px; min-height: 56px;
+  border-radius: 50%;
+  border: 3px solid #0a0d16;
+  background:
+    radial-gradient(circle at 35% 30%, #5a6788 0, #2b3350 55%, #141a2c 100%);
+  box-shadow: 0 0 0 3px #6d7ba3 inset, 0 5px 0 #000, 0 0 18px rgba(80, 120, 255, .25);
+  color: var(--paper);
+  font: 400 clamp(11px, 1.7cqw, 20px) var(--comic);
+  letter-spacing: .06em;
+  cursor: pointer;
+  opacity: .82;
+  touch-action: none;
+  background-size: cover;
+  background-position: center;
+}
+.act.big { width: 11cqw; height: 11cqw; min-width: 70px; min-height: 70px; }
+.act.small { width: 6.6cqw; height: 6.6cqw; min-width: 46px; min-height: 46px; }
+.act.pressed, .act:active { opacity: 1; transform: translateY(3px) scale(.97); box-shadow: 0 0 0 3px #ffd23c inset, 0 2px 0 #000; }
+/* When the sprite-sheet art is injected by game.js, the baked-in label is used instead */
+.act.has-art { background-color: transparent; border-color: transparent; box-shadow: none; }
+.act.has-art span { visibility: hidden; }
+
+/* ---------- overlays ---------- */
+.overlay {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  z-index: 20;
+  background:
+    radial-gradient(circle at 50% 40%, rgba(20, 26, 50, .78), rgba(2, 3, 8, .94)),
+    radial-gradient(rgba(255, 255, 255, .07) 1px, transparent 1.5px) 0 0 / 7px 7px;
+  background-blend-mode: normal;
+}
+.overlay.hidden { display: none; }
+
+.panel {
+  text-align: center;
+  padding: 2.4cqw 4cqw 2.6cqw;
+  max-width: 78cqw;
+  border: 4px solid #000;
+  background: linear-gradient(160deg, rgba(36, 44, 72, .92), rgba(10, 12, 22, .95));
+  box-shadow: 0 0 0 3px var(--yellow), 10px 10px 0 rgba(0, 0, 0, .65);
+  transform: rotate(-.6deg);
+}
+.panel.small { padding: 2.4cqw 5cqw; }
+
+.kicker {
+  margin: 0 0 .8cqw;
+  font: italic 700 clamp(10px, 1.45cqw, 18px) var(--body);
+  color: #aab6d6;
+  letter-spacing: .04em;
+}
+
+h1 {
+  margin: 0;
+  font: 400 clamp(32px, 7.2cqw, 96px)/.95 var(--comic);
+  color: var(--yellow);
+  letter-spacing: .02em;
+  text-shadow: 3px 3px 0 #000, 6px 6px 0 var(--orange);
+  transform: skew(-6deg);
+}
+h1 span { color: var(--paper); }
+h2 {
+  margin: .5cqw 0 1.6cqw;
+  font: 400 clamp(16px, 3.1cqw, 40px) var(--comic);
+  color: var(--paper);
+  letter-spacing: .18em;
+  text-shadow: 2px 2px 0 #000;
+}
+h2 em { color: var(--toxic); font-style: normal; padding: 0 .4em; text-shadow: 2px 2px 0 #3b0f4a; }
+
+h1.banner { font-size: clamp(30px, 6.2cqw, 80px); margin-bottom: 1.4cqw; }
+h1.banner.danger { color: var(--orange); }
+
+.legend {
+  list-style: none; padding: 0; margin: 0 auto 1.8cqw;
+  display: inline-block; text-align: left;
+  font: 600 clamp(10px, 1.45cqw, 18px)/1.75 var(--body);
+}
+.legend b { display: inline-block; min-width: 8.2em; color: var(--yellow); letter-spacing: .06em; }
+.legend i { color: #8f9bbd; font-style: normal; font-size: .9em; }
+kbd {
+  display: inline-block; min-width: 1.6em; padding: 0 .45em;
+  text-align: center;
+  font: 700 .9em var(--body);
+  color: #0b0d14; background: var(--paper);
+  border-radius: 5px; border-bottom: 3px solid #8b8a82;
+}
+
+.cta {
+  display: block; margin: 0 auto;
+  padding: .9cqw 4.4cqw;
+  font: 400 clamp(18px, 3cqw, 38px) var(--comic);
+  letter-spacing: .12em;
+  color: #120a00;
+  background: linear-gradient(#ffe46b, var(--orange));
+  border: 4px solid #000;
+  border-radius: 6px;
+  box-shadow: 0 6px 0 #000, 0 0 0 3px var(--yellow);
+  cursor: pointer;
+  transform: skew(-6deg);
+}
+.cta:hover:not(:disabled) { filter: brightness(1.1); }
+.cta:active:not(:disabled) { transform: skew(-6deg) translateY(4px); box-shadow: 0 2px 0 #000, 0 0 0 3px var(--yellow); }
+.cta:disabled { filter: grayscale(.8) brightness(.7); cursor: wait; }
+
+.note { margin: 1cqw 0 0; min-height: 1.2em; font-size: clamp(9px, 1.15cqw, 14px); color: #7f8aab; }
+
+.reason { margin: 0 0 1.2cqw; font: italic 600 clamp(11px, 1.7cqw, 20px) var(--body); color: #b9c3e0; }
+
+.stats { display: flex; gap: 2.4cqw; justify-content: center; margin-bottom: 1.8cqw; }
+.stats div {
+  min-width: 11cqw; padding: .7cqw 1.2cqw;
+  background: #0b0e19; border: 3px solid #3c4767; border-radius: 6px;
+  box-shadow: inset 0 0 0 2px #000;
+}
+.stats span { display: block; font: 700 clamp(9px, 1.2cqw, 14px) var(--body); letter-spacing: .14em; color: #8f9bbd; }
+.stats strong { font: 400 clamp(18px, 3cqw, 38px) var(--comic); color: var(--yellow); letter-spacing: .04em; }
+
+/* On narrow portrait screens give the controls a bit more room */
+@media (max-aspect-ratio: 1/1) {
+  .legend b { min-width: 6em; }
+}

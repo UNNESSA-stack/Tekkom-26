@@ -1,0 +1,63 @@
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <title>Sonic Run</title>
+    <link rel="stylesheet" type="text/css" href="style.css">
+
+    <!-- Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Bungee&display=swap" rel="stylesheet">
+
+</head>
+
+
+<body onclick="jump()">
+    <div id="board" style="background-position:0px;">
+        <div id="background-a" class="background-layer active"></div>
+        <div id="background-b" class="background-layer"></div>
+        <div id="ground" aria-hidden="true"></div>
+        <div id="speed-box">
+    Speed x<span id="speed">1.0</span>
+</div>
+
+<div id="controls">
+    <div>↑ SPACE = LOMPAT</div>
+    <div>↓ S = SLIDE</div>
+    <div>BACKSPACE = PAUSE</div>
+</div>
+        <div id="header">
+            <h3>Score : <span id="score">0</span> m</h3>
+            <h5 style="position: fixed; text-align: center; left: 50%; transform: translateX(-50%);">
+                <div>Created by Septian Eko Prasetyo, S.Pd., M.Eng. | Modified by Arkan Yumna Muntazhar - 2605110046</div>
+            </h5>
+            <h3>Coin : <span id="coin">0</span></h3>
+        </div>
+
+        <div id="area">
+            <div id="dino"></div>
+        </div>
+
+        <div id="start-screen">
+            <h2>SONIC RUN</h2>
+            <p class="blink">Tekan SPACE / &uarr; / klik untuk mulai</p>
+        </div>
+
+        <div id="pause-screen">
+            <h2>PAUSE</h2>
+            <p>Tekan BACKSPACE untuk lanjut</p>
+        </div>
+
+        <div id="game-over">
+            <h2 style="text-align: center;">Game Over</h2>
+            <p>Skor Kamu: <span id="final_score">0</span></p>
+            <button id="retry-button" onclick="retryGame()">Retry</button>
+        </div>
+    </div>
+
+    <!-- Script game lama (tetap) -->
+    <script src="Project Game.js" type="text/javascript"></script>
+
+    <script src="sonic-animation.js"></script>
+</body>
+
+</html>

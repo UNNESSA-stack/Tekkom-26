@@ -1,0 +1,44 @@
+/* Pixel Run - tampilan halaman */
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: #111;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+canvas {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  background: #000;
+}
+
+/* Tombol sentuh untuk HP */
+#touch {
+  display: none;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 12px;
+  padding: 0 16px;
+  justify-content: space-between;
+  pointer-events: none;
+}
+#touch .group { display: flex; gap: 12px; pointer-events: auto; }
+#touch button {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  border: 3px solid #fff8;
+  background: #ffffff30;
+  color: #fff;
+  font: 16px monospace;
+  touch-action: none;
+}
+@media (pointer: coarse) { #touch { display: flex; } }

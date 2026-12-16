@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#100f15"><title>Ambang Senja · Endless Runner</title>
+<link rel="stylesheet" href="css/style.css?v=3">
+<script src="js/assets.js" defer></script>
+<script src="js/guardian.js" defer></script>
+<script src="js/traps.js" defer></script>
+<script src="js/combat.js" defer></script>
+<script src="js/spells.js" defer></script>
+<script src="js/audio.js?v=2" defer></script>
+<script src="js/game.js?v=3" defer></script>
+</head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="audio" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 8q4 4 0 8m3-11q7 7 0 14"/></symbol>
+<symbol id="mute" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 9l6 6m0-6-6 6"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M3 5q5-2 9 1 4-3 9-1v14q-5-2-9 1-4-3-9-1zM12 6v14"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5"/></symbol>
+<symbol id="trophy" viewBox="0 0 24 24"><path d="M7 4h10v5c0 7-10 7-10 0zM7 6H3c0 5 2 6 5 6m9-6h4c0 5-2 6-5 6m-4 2v5m-4 2h8"/></symbol>
+<symbol id="heart" viewBox="0 0 24 24"><path d="M12 21 3.5 13C-2 6 6 0 12 7c6-7 14-1 8.5 6z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="pauseIcon" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="m6 3 15 9-15 9z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></symbol>
+<symbol id="flag" viewBox="0 0 24 24"><path d="M5 21V3m0 1c5-4 9 4 15 0v10c-6 4-10-4-15 0"/></symbol>
+<symbol id="map" viewBox="0 0 24 24"><path d="m2 5 6-2 8 3 6-2v15l-6 2-8-3-6 2zm6-2v15m8-12v15"/></symbol>
+<symbol id="keys" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M5 9h1m2 0h1m2 0h1m2 0h1m2 0h1M5 12h1m2 0h1m2 0h1m2 0h1m2 0h1m-10 3h8"/></symbol>
+</defs></svg>
+<header><div class="header-in">
+<img class="brand-mark" src="assets/antarmuka/logo.webp" alt="Ambang Senja">
+<div class="nav"><span class="wallet"><span aria-hidden="true">◆</span> <b id="balance">0</b> poin</span><button id="guide"><svg><use href="#book"/></svg>Panduan</button></div>
+</div></header>
+<main>
+<section id="arena" class="lobby" aria-label="Arena permainan">
+<div class="stage" id="stage">
+<div id="backdrop" aria-hidden="true"></div>
+<canvas id="canvas" aria-label="Arena lari dengan jebakan dan kristal"></canvas>
+<div class="shade"></div>
+<div class="top-hud"><span class="wallet fullscreen-wallet"><span aria-hidden="true">◆</span> <b id="arenaBalance">0</b> poin</span><div class="glass stats"><div class="hearts" role="img" aria-label="3 nyawa"></div><i aria-hidden="true"></i><span class="score-label">Poin</span><span id="score">00000</span></div><div class="right-hud"><button id="sound" class="glass square" type="button" aria-label="Matikan suara" title="Matikan suara"><svg><use href="#audio"/></svg></button><button id="pause" class="glass square" aria-label="Jeda" title="Jeda" hidden><svg><use href="#pauseIcon"/></svg></button><button id="expandBtn" class="glass square" aria-label="Layar penuh" title="Layar penuh"><svg><use href="#expand"/></svg></button></div></div>
+<div class="intro" id="overlay"><div class="eyebrow"><span></span><b id="eyebrow">WILAYAH I</b><span></span></div><h1 id="headline">Desa <em>Semanggi</em></h1>
+<dl id="runResult" hidden>
+  <div class="run-score"><dt>Skor akhir</dt><dd id="resultScore">0</dd></div>
+  <div class="run-best"><dt><svg aria-hidden="true"><use href="#trophy"/></svg>Rekor terbaik</dt><dd id="resultBest">0</dd></div>
+</dl>
+<p id="message">Lompati jebakan dan kumpulkan kristal.</p><div id="activeFighter"><img id="lobbySprite" src="assets/karakter/asta/idle.webp" alt="" aria-hidden="true">Karakter aktif <strong id="lobbyName">Asta</strong></div><div class="start-row"><button class="primary" id="start"><svg><use href="#play"/></svg><span>Play</span></button><button id="shopBtn" class="secondary" aria-haspopup="dialog" aria-controls="shopDialog" hidden>Shop</button><button id="howBtn" class="secondary" aria-haspopup="dialog" aria-controls="guideDialog" hidden>Cara Bermain</button><button id="mapBtn" class="secondary" aria-haspopup="dialog" aria-controls="mapDialog" hidden>Peta Perjalanan</button><button id="toLobby" class="secondary" hidden>Lobby</button></div></div>
+<div id="encounterHint" role="status" hidden></div>
+<div class="announcement" id="announcement" role="status"></div>
+</div>
+<audio id="runMusic" preload="none" loop src="assets/audio/musik/black-catcher.mp3"></audio>
+<div class="touch" id="touch" role="group" aria-label="Kontrol sentuh" hidden>
+  <button id="jumpBtn" type="button">Lompat</button>
+  <div class="attacks">
+    <button id="strikeBtn" type="button">Tebas</button>
+    <button id="dashBtn" type="button">Tusuk</button>
+    <button id="slamBtn" type="button">Hantam</button>
+  </div>
+</div>
+<div class="controlbar">
+  <span class="record"><svg aria-hidden="true"><use href="#trophy"/></svg>Rekor <b id="best">00000</b></span>
+</div>
+</section>
+</main>
+<dialog id="mapDialog" aria-labelledby="map-title"><button type="button" class="close" id="closeMap" aria-label="Tutup peta">×</button><div class="section-head"><h2 id="map-title"><svg><use href="#map"/></svg>Peta Perjalanan</h2><div class="rule"></div><span class="count" id="count">01 <small>/ 03</small></span></div>
+<div class="regions">
+<article class="region current"><div class="region-text"><small>WILAYAH I</small><h3>Desa Semanggi</h3><p>0 poin</p></div><span class="state-icon"><svg><use href="#flag"/></svg></span></article>
+<article class="region"><div class="region-text"><small>WILAYAH II</small><h3>Hutan Rembulan</h3><p>250 poin</p></div><span class="state-icon"><svg><use href="#lock"/></svg></span></article>
+<article class="region"><div class="region-text"><small>WILAYAH III</small><h3>Reruntuhan Senja</h3><p>600 poin</p></div><span class="state-icon"><svg><use href="#lock"/></svg></span></article>
+</div></dialog>
+<span role="status" id="walletNote"></span>
+<dialog id="shopDialog" aria-labelledby="shopTitle">
+<button class="close" id="closeShop" aria-label="Tutup toko">×</button>
+<div class="shop-head"><div><div class="eyebrow">LOBBY</div><h2 id="shopTitle">Character Shop</h2></div><span class="wallet"><span aria-hidden="true">◆</span> <b id="shopBalance">0</b> poin</span></div>
+<div class="fighters"><article class="fighter yuno" id="yunoCard"><div class="portrait"><span class="ownership" id="yunoState">Locked</span><img src="assets/karakter/yuno/potret.webp" alt="Yuno"></div><div class="fighter-info"><small>Angin</small><h3>Yuno</h3><p><span aria-hidden="true">◆</span> 500 poin</p><button type="button" id="yunoAction" disabled>Buy</button></div></article>
+<article class="fighter yami" id="yamiCard"><div class="portrait"><span class="ownership" id="yamiState">Locked</span><img src="assets/karakter/yami/potret.webp" alt="Yami"></div><div class="fighter-info"><small>Kegelapan</small><h3>Yami</h3><p><span aria-hidden="true">◆</span> 1.000 poin</p><button type="button" id="yamiAction" disabled>Buy</button></div></article>
+<article class="fighter lucius" id="luciusCard"><div class="portrait"><span class="ownership" id="luciusState">Locked</span><img src="assets/karakter/lucius/potret.webp" alt="Lucius"></div><div class="fighter-info"><small>Cahaya</small><h3>Lucius</h3><p><span aria-hidden="true">◆</span> 2.500 poin</p><button type="button" id="luciusAction" disabled>Buy</button></div></article>
+</div>
+<div class="shop-foot"><span id="shopNote" role="status"></span><button id="astaSelect">Select Asta</button></div>
+</dialog>
+<dialog id="guideDialog" aria-labelledby="guideTitle">
+  <button id="closeGuide" class="close" aria-label="Tutup panduan">×</button>
+  <div class="eyebrow"><span></span>PANDUAN</div>
+  <h2 id="guideTitle">Cara bermain</h2>
+  <p>Karakter berlari otomatis. Setiap poin yang kamu peroleh juga masuk ke saldo Shop. Kumpulkan kristal ungu untuk mendapat 10 poin per kristal.</p>
+  <dl>
+    <dt>Lompat <kbd>W</kbd></dt><dd>Tekan lagi di udara untuk melompat dua kali.</dd>
+    <dt>Tebas <kbd>A</kbd></dt><dd>Semua karakter menebas musuh di depan. Tebas akar berduri atau batu rune tepat sebelum terkena untuk bonus 5 poin.</dd>
+    <dt>Serangan kedua <kbd>S</kbd></dt><dd>Asta dan Yami menusuk sambil melesat. Yuno menembakkan panah angin, Lucius melepaskan jarum waktu.</dd>
+    <dt>Serangan ketiga <kbd>D</kbd></dt><dd>Asta dan Yami menghantam tanah. Yuno mengirim pusaran angin, Lucius meluncurkan segel jiwa. Kedua sihir ini lebih besar dan bergerak lebih lambat.</dd>
+    <dt>Sasaran</dt><dd>Serangan dapat menghancurkan roh ungu, akar berduri, dan batu rune yang melompat. Lompati atau hindari jebakan lainnya.</dd>
+    <dt>Penjaga Rune</dt><dd>Saat aura merah terkumpul, bersiaplah melompati gelombang gelap di tanah. Intinya akan terbuka sesudah serangan. Hancurkan inti hijau dengan satu serangan D atau dua serangan ringan untuk mendapat 15 poin.</dd>
+    <dt>Jeda</dt><dd>Gunakan tombol jeda di sudut arena, lalu pilih “Lanjut berlari” untuk meneruskan.</dd>
+  </dl>
+  <p>Lantai runtuh setiap 1.000 poin. Di lorong bawah, lari di bawah bandul dan lompati paku yang muncul dari lantai.</p>
+  <p>Jika nyawa berkurang, satu ramuan bisa muncul di sekitar setiap kelipatan 1.450 poin. Ambil ramuan sebelum terlewat untuk memulihkan satu dari tiga nyawa.</p>
+  <details id="musicDetails">
+    <summary>Musik arena · Black Catcher</summary>
+    <p>Black Catcher dari VK Blanka diputar selama permainan dan diulang setelah lagu selesai.</p>
+    <div id="musicPlayer"></div>
+  </details>
+  <a href="2605110061_Jauharulqirom.zip" id="download" download>Unduh file game (.zip)</a>
+  <button class="primary" id="guideDone">Mengerti</button>
+</dialog>
+</body></html>

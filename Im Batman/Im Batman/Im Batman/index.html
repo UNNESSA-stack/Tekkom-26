@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>GOTHAM RUNNER: BATMAN VS JOKER</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- 16:9 arcade frame. All gameplay is rendered to the canvas (1280x720 logical pixels). -->
+  <div id="frame">
+    <canvas id="game" aria-label="Gotham Runner game canvas"></canvas>
+
+    <!-- Top-right utility buttons (HUD stats are drawn on the canvas) -->
+    <div id="topButtons">
+      <button id="btnMute" type="button" aria-label="Toggle sound" title="Sound (M)">SND</button>
+      <button id="btnPause" type="button" aria-label="Pause" title="Pause (P / Esc)">II</button>
+    </div>
+
+    <!-- On-screen action buttons: work with mouse and touch -->
+    <div id="touch">
+      <div class="cluster left">
+        <button id="btnSlide" class="act" type="button" data-label="SLIDE"><span>SLIDE</span></button>
+        <button id="btnJump" class="act big" type="button" data-label="JUMP"><span>JUMP</span></button>
+      </div>
+      <div class="cluster right">
+        <button id="btnGlide" class="act small" type="button" data-label="CAPE"><span>CAPE</span></button>
+        <button id="btnAttack" class="act big" type="button" data-label="ATTACK"><span>ATTACK</span></button>
+      </div>
+    </div>
+
+    <!-- START SCREEN -->
+    <section id="startScreen" class="overlay">
+      <div class="panel">
+        <p class="kicker">GCPD is closing in. The clown is laughing.</p>
+        <h1>GOTHAM <span>RUNNER</span></h1>
+        <h2>BATMAN <em>VS</em> JOKER</h2>
+        <ul class="legend">
+          <li><b>JUMP</b> <kbd>W</kbd> <kbd>&uarr;</kbd> <kbd>Space</kbd> <i>hold = higher</i></li>
+          <li><b>SLIDE</b> <kbd>S</kbd> <kbd>&darr;</kbd> <i>fast-fall in air</i></li>
+          <li><b>BATARANG</b> <kbd>J</kbd> <kbd>Z</kbd> <kbd>X</kbd> <kbd>Enter</kbd></li>
+          <li><b>CAPE GLIDE</b> <kbd>Shift</kbd> <kbd>E</kbd> <kbd>G</kbd> <i>hold in air</i></li>
+          <li><b>PAUSE</b> <kbd>P</kbd> <kbd>Esc</kbd> &nbsp; <b>MUTE</b> <kbd>M</kbd></li>
+        </ul>
+        <button id="btnStart" class="cta" type="button" disabled>LOADING...</button>
+        <p id="loadNote" class="note"></p>
+      </div>
+    </section>
+
+    <!-- PAUSE SCREEN -->
+    <section id="pauseScreen" class="overlay hidden">
+      <div class="panel small">
+        <h1 class="banner">PAUSED</h1>
+        <button id="btnResume" class="cta" type="button">RESUME</button>
+      </div>
+    </section>
+
+    <!-- GAME OVER SCREEN -->
+    <section id="overScreen" class="overlay hidden">
+      <div class="panel small">
+        <h1 class="banner danger">GAME OVER</h1>
+        <p id="overReason" class="reason"></p>
+        <div class="stats">
+          <div><span>SCORE</span><strong id="overScore">0</strong></div>
+          <div><span>DISTANCE</span><strong id="overDist">0m</strong></div>
+          <div><span>BEST</span><strong id="overBest">0</strong></div>
+        </div>
+        <button id="btnRestart" class="cta" type="button">RESTART</button>
+      </div>
+    </section>
+  </div>
+  
+  <script src="joker_extra_2.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

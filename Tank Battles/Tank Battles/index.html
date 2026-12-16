@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Tank Battle</title>
+    <!-- Memanggil CSS terpisah -->
+    <link rel="stylesheet" href="static/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS untuk tata letak UI/HUD -->
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-950 text-white select-none overflow-hidden font-mono flex items-center justify-center h-screen">
+
+    <!-- Scanline & Retro Effect Overlay -->
+    <div class="scanlines"></div>
+
+    <!-- Main Game Container -->
+    <div id="game-container" class="relative shadow-2xl shadow-cyan-500/20 border-2 border-cyan-500/50 rounded-xl overflow-hidden bg-gray-900">
+        
+        <!-- HUD Overlay -->
+        <div id="hud" class="absolute top-0 left-0 w-full p-4 flex justify-between items-center pointer-events-none z-10 text-cyan-400">
+            <div class="flex flex-col">
+                <span class="text-xs tracking-widest text-cyan-600 uppercase">Hull Integrity</span>
+                <div class="w-36 h-3 bg-gray-800 border border-cyan-500/40 rounded overflow-hidden mt-1">
+                    <div id="health-bar" class="h-full bg-cyan-400 transition-all duration-200" style="width: 100%;"></div>
+                </div>
+            </div>
+            
+            <div class="text-center">
+                <span class="text-xs tracking-widest text-pink-500 uppercase block">Score</span>
+                <div class="flex items-center justify-center gap-2">
+                    <span id="score-display" class="text-2xl font-bold tracking-wider text-pink-400">0</span>
+                    <button id="pause-btn" class="hidden pause-control" type="button" aria-label="Pause game" title="Pause (Esc)">Ⅱ</button>
+                </div>
+                <div id="power-up-notice" class="hidden mt-1 rounded border border-cyan-400/50 bg-gray-950/85 px-2 py-1 text-xs text-cyan-200 shadow-lg">
+                    <span id="power-up-name" class="font-bold uppercase tracking-wide"></span>
+                    <span id="power-up-duration" class="ml-1"></span>
+                </div>
+            </div>
+
+            <div class="text-right flex flex-col items-end">
+                <span class="text-xs tracking-widest text-yellow-500 uppercase">Multiplier</span>
+                <span id="multiplier-display" class="text-xl font-bold text-yellow-400">1.0x</span>
+                <span id="stage-display" class="hidden mt-1 text-[9px] font-bold tracking-widest text-cyan-300"></span>
+            </div>
+        </div>
+
+        <div id="boss-hud" class="hidden absolute top-20 left-1/2 -translate-x-1/2 w-3/4 max-w-xl rounded border border-red-500/80 bg-gray-950/90 p-2 text-center pointer-events-none z-10 shadow-lg shadow-red-900/50">
+            <div id="boss-name" class="mb-1 text-xs font-black tracking-[0.3em] text-red-400">BOSS: INFERNO</div>
+            <div class="h-3 overflow-hidden rounded border border-red-300/60 bg-gray-900">
+                <div id="boss-health-bar" class="h-full bg-gradient-to-r from-red-700 via-orange-500 to-yellow-300 transition-all duration-150" style="width: 100%;"></div>
+            </div>
+        </div>
+        <div id="boss-warning" class="hidden absolute top-1/3 left-1/2 -translate-x-1/2 rounded border-2 border-red-500 bg-gray-950/90 px-8 py-4 text-center text-2xl font-black tracking-[0.2em] text-red-400 pointer-events-none z-10 shadow-xl shadow-red-700/60 animate-pulse">
+            PERINGATAN: BOSS MENDEKAT!
+        </div>
+        <div id="supply-drop-warning" class="hidden absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded border-2 border-amber-400 bg-gray-950/90 px-6 py-3 text-center text-xl font-black tracking-[0.18em] text-amber-300 pointer-events-none z-10 shadow-xl shadow-amber-700/60 animate-pulse">
+            SUPPLY DROP INCOMING
+        </div>
+        <div id="plasma-skill-hud" class="hidden plasma-skill-hud" aria-label="Plasma Cannon skill status">
+            <span class="plasma-skill-icon" aria-hidden="true">⚡</span>
+            <span class="plasma-skill-hud-copy">
+                <span>PLASMA RAYGUN</span>
+                <span id="plasma-skill-status">READY</span>
+            </span>
+        </div>
+        <div id="rapid-fire-skill-hud" class="hidden plasma-skill-hud rapid-fire-skill-hud" aria-label="Rapid Fire skill status">
+            <span class="plasma-skill-icon rapid-fire-skill-icon" aria-hidden="true">»</span>
+            <span class="plasma-skill-hud-copy">
+                <span>RAPID FIRE</span>
+                <span id="rapid-fire-skill-status">READY</span>
+            </span>
+        </div>
+
+        <!-- Canvas Game -->
+        <canvas id="gameCanvas" width="900" class="block cursor-crosshair"></canvas>
+        <button id="rotate-btn" class="rotate-btn" type="button" aria-label="Rotate to landscape" title="Putar ke landscape">⟳</button>
+        <div id="rotate-status" class="rotate-status" role="status" aria-live="polite"></div>
+        <div id="mode-work-in-progress" class="hidden absolute bottom-4 left-4 z-10 rounded border border-amber-400/60 bg-gray-950/85 px-3 py-1 text-xs font-bold tracking-widest text-amber-300 shadow-lg pointer-events-none" role="status">
+        THIS MODE IS STILL IN DEVELOPMENT
+        </div>
+        <div id="stage-transition-overlay" class="stage-transition-overlay hidden" aria-hidden="true"></div>
+
+        <div id="pause-overlay" class="hidden absolute inset-0 z-40 flex flex-col items-center justify-center bg-gray-950/75 backdrop-blur-sm text-center">
+            <h2 class="panzer-title mb-6 text-4xl text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-pink-500">PAUSED</h2>
+            <div class="flex flex-wrap justify-center gap-3">
+                <button id="resume-btn" class="pause-menu-btn pause-menu-primary" type="button">LANJUTKAN</button>
+                <button id="pause-settings-btn" class="pause-menu-btn" type="button">PENGATURAN</button>
+                <button id="restart-btn" class="pause-menu-btn" type="button">RESTART</button>
+                <button id="exit-btn" class="pause-menu-btn pause-menu-exit" type="button">KELUAR</button>
+            </div>
+            <p class="mt-4 text-xs text-cyan-300/80">Tekan <span class="font-bold text-pink-400">ESC</span> untuk melanjutkan</p>
+        </div>
+
+        <div id="mobile-controls" class="mobile-controls" aria-label="Mobile game controls">
+            <div class="analog-wrap">
+                <div id="move-stick" class="analog-stick" aria-label="Movement joystick">
+                    <span class="stick-label">MOVE</span>
+                    <div class="stick-ring"><div class="stick-thumb"></div></div>
+                </div>
+            </div>
+            <div class="analog-wrap">
+                <div id="aim-stick" class="analog-stick aim-stick" aria-label="Aim and fire joystick">
+                    <span class="stick-label">AIM / FIRE</span>
+                    <div class="stick-ring"><div class="stick-thumb"></div></div>
+                </div>
+            </div>
+            <button id="plasma-skill-mobile-btn" class="plasma-skill-mobile-btn hidden" type="button" aria-label="Fire Plasma Cannon skill">
+                <span aria-hidden="true">⚡</span>
+                <span id="plasma-skill-mobile-status">READY</span>
+            </button>
+            <button id="rapid-fire-skill-mobile-btn" class="plasma-skill-mobile-btn rapid-fire-skill-mobile-btn hidden" type="button" aria-label="Activate Rapid Fire skill">
+                <span aria-hidden="true">»</span>
+                <span id="rapid-fire-skill-mobile-status">READY</span>
+            </button>
+        </div>
+
+        <!-- Start / Game Over Screen Overlay -->
+        <div id="menu-overlay" class="absolute inset-0 bg-gray-950/80 backdrop-blur-md flex flex-col items-center justify-center z-20 text-center p-6">
+            <h1 id="menu-title" class="panzer-title text-4xl md:text-5xl text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-pink-500 mb-2 tracking-wider drop-shadow-[0_0_15px_rgba(6,182,212,0.6)]">
+                TANK BATTLE
+            </h1>
+            <p id="menu-subtitle" class="text-sm text-cyan-300/80 max-w-2xl mb-8">
+                Anda bisa mengakses game ini di browser HP anda dengan masuk ke link ini https://tank-battles.netlify.app , Game ini di buat oleh Ibnu Yusuf Saputra 2605110013 sebagai tugas akhir untuk mata kuliah Pemrograman Kuliah Dasar dengan dosen pengampu : Septian Eko Prasetyo S.Pd M.eng
+            </p>
+            
+            <div id="final-stats" class="hidden mb-6 text-gray-300 space-y-1">
+                <p>Skor Akhir: <span id="final-score" class="text-pink-400 font-bold">0</span></p>
+                <p>High Score: <span id="high-score" class="text-cyan-400 font-bold">0</span></p>
+            </div>
+
+            <button id="start-btn" class="px-8 py-3 bg-gradient-to-r from-cyan-500 to-pink-500 hover:from-cyan-400 hover:to-pink-400 text-gray-950 font-black rounded-lg tracking-widest shadow-lg shadow-cyan-500/30 transition-all transform hover:scale-105 active:scale-95">
+                MULAI MISI
+            </button>
+            <div class="mt-3 flex flex-wrap justify-center gap-2">
+                <button id="menu-customize-tank-btn" class="pause-menu-btn" type="button">CUSTOMIZE TANK</button>
+                <button id="menu-tutorial-btn" class="pause-menu-btn tutorial-menu-btn" type="button" aria-haspopup="dialog" aria-controls="tutorial-overlay">TUTORIAL</button>
+                <button id="menu-settings-btn" class="pause-menu-btn" type="button">PENGATURAN</button>
+            </div>
+
+            <div id="mode-button-group" class="absolute bottom-6 left-1/2 flex -translate-x-1/2 gap-3">
+                <button id="dungeon-mode-btn" class="dungeon-mode-btn" data-mode="dungeon">
+                    Dungeon Mode
+                </button>
+                <button id="tank-1990-mode-btn" class="dungeon-mode-btn" data-mode="tank1990">
+                    Tank 1990 Mode
+                </button>
+            </div>
+            
+            <div class="mt-8 text-xs text-gray-500 space-y-1">
+                <p id="menu-move-hint">Gerak: <span class="text-cyan-400 font-semibold">[W][A][S][D] / [ARROWS]</span></p>
+                <p id="menu-action-hint">Membidik & Menembak: <span class="text-pink-400 font-semibold">[MOUSE / KLIK KIRI]</span></p>
+            </div>
+        </div>
+
+        <div id="tutorial-overlay" class="hidden tutorial-overlay" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="tutorial-title">
+            <section class="tutorial-panel">
+                <header class="tutorial-header">
+                    <div>
+                        <p class="tutorial-eyebrow">FIELD MANUAL / TANK BATTLE</p>
+                        <h2 id="tutorial-title" class="panzer-title">PANDUAN MISI</h2>
+                    </div>
+                    <button id="tutorial-close-btn" class="settings-close-btn" type="button" aria-label="Tutup tutorial">×</button>
+                </header>
+
+                <div class="tutorial-page-topline">
+                    <span id="tutorial-page-label" class="tutorial-page-label">HALAMAN 1 / 5</span>
+                    <span class="tutorial-key-hint">PANAH KIRI / KANAN UNTUK BERPINDAH</span>
+                </div>
+                <div id="tutorial-page-dots" class="tutorial-page-dots" aria-label="Pilih halaman tutorial"></div>
+
+                <div class="tutorial-content">
+                    <div id="tutorial-image-frame" class="tutorial-image-frame">
+                        <img id="tutorial-image" src="Asset/Tutorial/friends.png" alt="">
+                        <div id="tutorial-final-visual" class="hidden tutorial-final-visual" aria-hidden="true">
+                            <div class="tutorial-phone">
+                                <span>MOVE</span>
+                                <strong>+</strong>
+                                <span>AIM / FIRE</span>
+                            </div>
+                            <div class="tutorial-feature-list">
+                                <span class="tutorial-feature-mobile">MOBILE SUPPORT</span>
+                                <span>DUNGEON MODE <b>WIP</b></span>
+                                <span>TANK 1990 MODE <b>WIP</b></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="tutorial-copy" aria-live="polite">
+                        <p id="tutorial-slide-kicker" class="tutorial-slide-kicker">BRIEFING 01</p>
+                        <h3 id="tutorial-slide-title"></h3>
+                        <p id="tutorial-slide-description"></p>
+                    </div>
+                </div>
+
+                <footer class="tutorial-footer">
+                    <button id="tutorial-previous-btn" class="tutorial-nav-btn" type="button">SEBELUMNYA</button>
+                    <span id="tutorial-page-count" class="tutorial-page-count">1 / 5</span>
+                    <button id="tutorial-next-btn" class="tutorial-nav-btn tutorial-nav-primary" type="button">LANJUT</button>
+                </footer>
+            </section>
+        </div>
+
+        <div id="settings-overlay" class="hidden settings-overlay" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+            <section class="settings-panel">
+                <div class="settings-header">
+                    <h2 id="settings-title" class="panzer-title">PENGATURAN</h2>
+                    <button id="cheat-code-btn" class="cheat-code-btn" type="button" aria-label="Buka menu kode rahasia" title="Kode rahasia">
+                        <img src="Asset/Monsters/KING%20SLIME/idel/ibnu.png" alt="">
+                    </button>
+                    <button id="close-settings-btn" class="settings-close-btn" type="button" aria-label="Tutup pengaturan">×</button>
+                </div>
+
+                <fieldset class="settings-section">
+                    <legend>Customize Control</legend>
+                    <p class="settings-help">Pilih tombol lalu tekan tombol keyboard yang ingin digunakan.</p>
+                    <div class="binding-list">
+                        <div class="binding-row"><span>Gerak atas</span><button class="binding-btn" type="button" data-binding="up"></button></div>
+                        <div class="binding-row"><span>Gerak kiri</span><button class="binding-btn" type="button" data-binding="left"></button></div>
+                        <div class="binding-row"><span>Gerak bawah</span><button class="binding-btn" type="button" data-binding="down"></button></div>
+                        <div class="binding-row"><span>Gerak kanan</span><button class="binding-btn" type="button" data-binding="right"></button></div>
+                        <div class="binding-row"><span>Skill Plasma Cannon</span><button class="binding-btn" type="button" data-binding="plasma"></button></div>
+                        <div class="binding-row"><span>Skill Rapid Fire</span><button class="binding-btn" type="button" data-binding="rapidFire"></button></div>
+                    </div>
+                    <p id="binding-status" class="settings-help" aria-live="polite">Tombol panah tetap bisa digunakan sebagai kontrol alternatif.</p>
+                </fieldset>
+
+                <fieldset class="settings-section">
+                    <legend>Audio</legend>
+                    <label class="settings-range-label" for="music-volume">
+                        Volume musik <output id="music-volume-value" for="music-volume">50%</output>
+                    </label>
+                    <input id="music-volume" class="settings-range" type="range" min="0" max="100" step="1">
+                    <label class="settings-range-label" for="game-volume">
+                        Volume game <output id="game-volume-value" for="game-volume">80%</output>
+                    </label>
+                    <input id="game-volume" class="settings-range" type="range" min="0" max="100" step="1">
+                </fieldset>
+
+                <fieldset class="settings-section">
+                    <legend>Kontrol Mobile</legend>
+                    <label class="settings-checkbox">
+                        <input id="show-mobile-controls" type="checkbox">
+                        <span>Tampilkan tombol mobile</span>
+                    </label>
+                    <label class="settings-range-label" for="mobile-control-size">
+                        Ukuran tombol <output id="mobile-control-size-value" for="mobile-control-size">100%</output>
+                    </label>
+                    <input id="mobile-control-size" class="settings-range" type="range" min="0" max="100" step="1">
+                    <button id="adjust-mobile-controls-btn" class="settings-action-btn" type="button">Atur posisi tombol mobile</button>
+                </fieldset>
+
+                <div id="cheat-access-overlay" class="hidden settings-overlay cheat-overlay" role="dialog" aria-modal="true" aria-labelledby="cheat-access-title">
+                    <form id="cheat-access-form" class="settings-panel cheat-panel">
+                        <div class="settings-header">
+                            <h2 id="cheat-access-title" class="panzer-title">KODE RAHASIA</h2>
+                            <button class="settings-close-btn cheat-close-btn" type="button" aria-label="Tutup">×</button>
+                        </div>
+                        <label class="settings-range-label" for="cheat-code-input">Masukkan kode</label>
+                        <input id="cheat-code-input" class="cheat-code-input" type="password" autocomplete="off">
+                        <p id="cheat-code-status" class="settings-help" role="status" aria-live="polite"></p>
+                        <div class="cheat-actions">
+                            <button class="settings-action-btn cheat-cancel-btn" type="button">BATAL</button>
+                            <button class="settings-action-btn" type="submit">LANJUT</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div id="cheat-menu-overlay" class="hidden settings-overlay cheat-overlay" role="dialog" aria-modal="true" aria-labelledby="cheat-menu-title">
+                    <section class="settings-panel cheat-panel">
+                        <div class="settings-header">
+                            <h2 id="cheat-menu-title" class="panzer-title">CHEAT MENU</h2>
+                            <button class="settings-close-btn cheat-close-btn" type="button" aria-label="Tutup">×</button>
+                        </div>
+                        <fieldset class="settings-section">
+                            <legend>CHEAT</legend>
+                            <label class="settings-checkbox"><input type="checkbox" data-cheat="godMode"><span>God Mode — kebal</span></label>
+                            <label class="settings-checkbox"><input type="checkbox" data-cheat="instantRapidFire"><span>Rapid Fire — tembak tanpa jeda</span></label>
+                            <label class="settings-checkbox"><input type="checkbox" data-cheat="unlockAll"><span>Unlock All — buka semua senjata</span></label>
+                            <label class="settings-range-label" for="cheat-speed-select">Kecepatan pemain</label>
+                            <select id="cheat-speed-select" class="cheat-select">
+                                <option value="1">Normal</option>
+                                <option value="2">2x</option>
+                                <option value="3">3x</option>
+                                <option value="4">4x</option>
+                                <option value="5">5x</option>
+                            </select>
+                        </fieldset>
+                        <fieldset class="settings-section cheat-character-options">
+                            <legend>CHARACTER MODE</legend>
+                            <label class="settings-checkbox"><input type="radio" name="cheat-character" value="tank"><span>Tank standar</span></label>
+                            <label class="settings-checkbox"><input type="radio" name="cheat-character" value="owo"><span>Owo / Prabowo</span></label>
+                            <label class="settings-checkbox"><input type="radio" name="cheat-character" value="ibnu"><span>Ibnu</span></label>
+                            <label class="settings-checkbox"><input type="radio" name="cheat-character" value="sonic"><span>Sonic.exe</span></label>
+                            <label class="settings-checkbox"><input type="radio" name="cheat-character" value="dino"><span>Dino</span></label>
+                        </fieldset>
+                        <p id="cheat-menu-status" class="settings-help" role="status" aria-live="polite"></p>
+                        <button class="settings-action-btn cheat-close-btn" type="button">SELESAI</button>
+                    </section>
+                </div>
+
+                <button id="reset-settings-btn" class="settings-reset-btn" type="button">KEMBALIKAN DEFAULT</button>
+            </section>
+        </div>
+
+        <div id="mobile-layout-editor" class="hidden mobile-layout-editor">
+            <span>Geser joystick dan tombol skill untuk mengatur posisinya</span>
+            <button id="finish-mobile-layout-btn" class="settings-action-btn" type="button">SELESAI</button>
+        </div>
+
+        <div id="tank-customization-overlay" class="hidden tank-customization-overlay" role="dialog" aria-modal="true" aria-labelledby="tank-customization-title">
+            <section class="tank-customization-panel">
+                <header class="tank-customization-header">
+                    <div>
+                        <p class="customization-eyebrow">GARAGE / LOADOUT</p>
+                        <h2 id="tank-customization-title" class="panzer-title">CUSTOMIZE TANK</h2>
+                    </div>
+                    <button id="close-tank-customization-btn" class="settings-close-btn" type="button" aria-label="Tutup kustomisasi">×</button>
+                </header>
+
+                <div class="tank-customization-content">
+                    <div class="customization-preview-column">
+                        <div class="customization-preview-frame">
+                            <span class="preview-label">LIVE PREVIEW</span>
+                            <canvas id="tank-custom-preview" width="420" height="300" aria-label="Pratinjau tank"></canvas>
+                            <p id="customization-summary" class="customization-summary"></p>
+                        </div>
+                        <fieldset class="customization-section">
+                            <legend>WARNA TANK</legend>
+                            <div id="tank-color-options" class="tank-color-options"></div>
+                        </fieldset>
+                    </div>
+
+                    <div class="customization-options-column">
+                        <fieldset class="customization-section">
+                            <legend>PILIH HULL</legend>
+                            <div id="tank-hull-options" class="tank-hull-options"></div>
+                        </fieldset>
+                        <fieldset class="customization-section">
+                            <legend>PILIH WEAPON</legend>
+                            <div id="tank-weapon-options" class="tank-weapon-options"></div>
+                            <p id="weapon-lock-message" class="weapon-lock-message"></p>
+                        </fieldset>
+                    </div>
+                </div>
+
+                <footer class="tank-customization-footer">
+                    <div class="customization-footer-actions">
+                        <button id="randomize-tank-btn" class="customization-randomize" type="button">RANDOMIZE TANK</button>
+                        <span>Perubahan tersimpan otomatis</span>
+                    </div>
+                    <button id="finish-tank-customization-btn" class="pause-menu-btn pause-menu-primary" type="button">SELESAI</button>
+                </footer>
+            </section>
+        </div>
+
+        <div id="weapon-unlock-notice" class="hidden weapon-unlock-notice" role="status" aria-live="polite">
+        </div>
+    </div>
+
+    <div id="boss-music-overlay" class="hidden boss-music-overlay" aria-live="polite">
+        <img id="boss-music-visual" class="hidden" src="Asset/1206-ezgif.com-crop.gif" alt="" aria-hidden="true">
+        <div id="boss-music-credit" class="boss-music-credit"></div>
+    </div>
+    <aside id="music-player" class="hidden music-player" aria-label="Pemutar musik menu">
+        <div id="music-player-disc" class="music-player-disc" aria-hidden="true"></div>
+        <div class="music-player-info">
+            <span class="music-player-label">NOW PLAYING</span>
+            <strong id="music-player-track">-</strong>
+        </div>
+        <div class="music-player-controls">
+            <button id="music-stop-btn" type="button" aria-label="Hentikan musik" title="Hentikan musik">STOP</button>
+            <button id="music-skip-btn" type="button" aria-label="Lewati musik" title="Lewati musik">LEWATI</button>
+        </div>
+    </aside>
+
+    <!-- JavaScript Game Engine -->
+    <script src="static/game.js"></script>
+</body>
+</html>

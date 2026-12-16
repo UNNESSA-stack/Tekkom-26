@@ -1,0 +1,38 @@
+<html>
+
+
+<!-- Mirrored from http://itpedia.my.id/game/ by HTTrack Website Copier/3.x [XR&CO], Wed, 30 Sep 2026 04:15:00 GMT -->
+<head>
+    <title>Spiderman Jump</title>
+    <link rel="stylesheet" type="text/css" href="style.css">
+
+    <!-- Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Bungee&amp;display=swap" rel="stylesheet">
+
+</head>
+
+<body onclick="jump()">
+    <div id="board" style="background-position:0px;">        
+        <div id="header">
+            <h3>Score : <span id="score">0</span> m</h3> 
+            <h5 style="position: fixed; text-align: center; left: 50%; transform: translateX(-50%);">
+                <div>Created by Septian Eko Prasetyo, S.Pd., M.Eng. | Modified by Darren Priantoni - 2605110008</div>                
+            </h5>       
+            <h3>Coin : <span id="coin">0</span></h3>        
+        </div>        
+        <div id="area">
+            <div id="dino"></div>                        
+        </div>
+
+        <div id="game-over">
+            <h2 style="text-align: center;">Game Over</h2>
+            <p>Skor Kamu: <span id="final_score">0</span></p>
+            <button id="retry-button" onclick="retryGame()">Retry</button>
+        </div>
+    </div>
+    <script src="script.js" tyle="text/javascript"></script>
+</body>
+
+
+<!-- Mirrored from http://itpedia.my.id/game/ by HTTrack Website Copier/3.x [XR&CO], Wed, 30 Sep 2026 04:15:01 GMT -->
+</html>

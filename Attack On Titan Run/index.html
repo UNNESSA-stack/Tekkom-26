@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Attack on Titan Run</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="wrapper">
+    <h1 class="title">Attack on Titan Run</h1>
+
+    <!-- LAYAR 1: pemilihan karakter. Kartu dibuat oleh game.js dari data CHARACTERS. -->
+    <section id="screen-select" class="select-screen" aria-labelledby="select-heading">
+      <h2 id="select-heading" class="select-title">Pilih Karakter</h2>
+      <p class="select-sub">
+        Permainan baru dimulai setelah kamu memilih karakter.
+        Tombol pintas: <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd>
+      </p>
+      <div id="character-list" class="card-grid"></div>
+      <noscript><p class="select-sub">Game ini membutuhkan JavaScript.</p></noscript>
+    </section>
+
+    <!-- LAYAR 2: area permainan (tersembunyi sampai karakter dipilih) -->
+    <section id="screen-game" hidden>
+      <div class="stage">
+        <canvas id="game" width="960" height="540" aria-label="Area permainan Attack on Titan Run"></canvas>
+      </div>
+
+      <div class="controls">
+        <button type="button" id="btn-menu" class="btn">&larr; Ganti Karakter</button>
+        <button type="button" id="btn-attack" class="btn btn-act">Serang</button>
+        <button type="button" id="btn-special" class="btn btn-act">Spesial</button>
+      </div>
+
+      <p class="hint">
+        <kbd>Space</kbd> / <kbd>&uarr;</kbd> lompat
+        &nbsp;|&nbsp; <kbd>J</kbd> / <kbd>X</kbd> serang
+        &nbsp;|&nbsp; <kbd>K</kbd> / <kbd>C</kbd> spesial (saat meter penuh)
+        &nbsp;|&nbsp; <kbd>M</kbd> menu karakter
+        &nbsp;|&nbsp; <kbd>D</kbd> debug (lalu <kbd>T</kbd> = munculkan Titan)
+      </p>
+    </section>
+  </main>
+
+  <script src="game.js"></script>
+</body>
+</html>

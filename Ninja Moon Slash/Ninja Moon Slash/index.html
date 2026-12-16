@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>NINJA MOON SLASH // Tsukikage Edition</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Press+Start+2P&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="gameViewport" class="game-viewport">
+    <!-- Main 16-Bit Action Canvas -->
+    <canvas id="gameCanvas" width="960" height="540"></canvas>
+
+    <!-- Subtle CRT Scanline & Vignette Atmosphere -->
+    <div class="crt-scanlines" aria-hidden="true"></div>
+    <div class="screen-vignette" aria-hidden="true"></div>
+
+    <!-- In-Game Top-Right Quick Controls (Aligned between Score & Hostile Telemetry) -->
+    <div id="hudQuickActions" class="hud-quick-actions hidden">
+      <button id="btnHudPause" class="hud-chip-btn" type="button" title="Pause Game (P / ESC)">
+        <span class="chip-dot"></span>PAUSE [P]
+      </button>
+      <button id="btnHudSettings" class="hud-chip-btn chip-cyan" type="button" title="Audio & Keybinds">
+        RIG
+      </button>
+    </div>
+
+    <!-- ====================================================================
+         1. MAIN TITLE OVERLAY (NEO-EDO CYBER-SHINOBI)
+         ==================================================================== -->
+    <section id="mainMenuOverlay" class="overlay menu-backdrop">
+      <div class="title-stage">
+        <!-- Left Column: Emblem, Title & Command Deck -->
+        <div class="title-left-col">
+          <div class="sector-tag">
+            <span class="pulse-beacon"></span>
+            <span>BLOOD MOON CHRONICLE // STAGE 3-2</span>
+          </div>
+
+          <div class="emblem-lockup">
+            <div class="blood-moon-emblem" aria-hidden="true">
+              <div class="moon-ring"></div>
+              <div class="moon-core"></div>
+              <div class="katana-slash-beam"></div>
+            </div>
+
+            <h1 class="game-title">
+              <span class="title-top">NINJA</span>
+              <span class="title-main">MOON SLASH</span>
+            </h1>
+          </div>
+
+          <p class="game-tagline">
+            TSUKIKAGE PROTOCOL &mdash; 16-BIT CYBER-SHINOBI ACTION
+          </p>
+
+          <nav class="command-deck" aria-label="Main Menu">
+            <button id="btnStartGame" class="blade-btn blade-primary" type="button">
+              <span class="btn-index">01</span>
+              <span class="btn-label">INITIATE ASSAULT</span>
+              <span class="btn-arrow">&#9656;</span>
+            </button>
+
+            <button id="btnOpenSettings" class="blade-btn" type="button">
+              <span class="btn-index">02</span>
+              <span class="btn-label">RIG &amp; KEYBINDS</span>
+              <span class="btn-arrow">&#9656;</span>
+            </button>
+
+            <button id="btnOpenLeaderboard" class="blade-btn" type="button">
+              <span class="btn-index">03</span>
+              <span class="btn-label">HALL OF SHINOBI</span>
+              <span class="btn-arrow">&#9656;</span>
+            </button>
+          </nav>
+
+          <div class="controls-strip">
+            <span><kbd>ARROWS</kbd> MOVE</span>
+            <span><kbd>SPACE</kbd> JUMP / WALL</span>
+            <span><kbd>Z</kbd> KATANA</span>
+            <span><kbd>X</kbd> KUNAI</span>
+            <span><kbd>SHIFT</kbd> PHASE</span>
+          </div>
+        </div>
+
+        <!-- Right Column: Tsukikage Style Tactical Dossier -->
+        <aside class="arsenal-panel" aria-label="Tsukikage Combat Techniques">
+          <div class="panel-header">
+            <span class="panel-kicker">COMBAT DOSSIER</span>
+            <span class="panel-code">TSUKIKAGE // IV</span>
+          </div>
+
+          <ul class="jutsu-list">
+            <li class="jutsu-item">
+              <div class="jutsu-top">
+                <span class="jutsu-name gold-text">CRESCENT FANG</span>
+                <span class="jutsu-cost">15 CK</span>
+              </div>
+              <p class="jutsu-desc">Hold <kbd>Z</kbd> (0.35s) &amp; release a piercing lunar wave.</p>
+            </li>
+
+            <li class="jutsu-item">
+              <div class="jutsu-top">
+                <span class="jutsu-name cyan-text">BLOOD MIRAGE</span>
+                <span class="jutsu-cost">20 CK</span>
+              </div>
+              <p class="jutsu-desc">Tap <kbd>SHIFT</kbd> right before impact for a backstab counter.</p>
+            </li>
+
+            <li class="jutsu-item">
+              <div class="jutsu-top">
+                <span class="jutsu-name cyan-text">ECLIPSE CHAINS</span>
+                <span class="jutsu-cost">25 CK</span>
+              </div>
+              <p class="jutsu-desc"><kbd>UP + X</kbd> fires 3 chain kunai to grapple-dash foes.</p>
+            </li>
+
+            <li class="jutsu-item jutsu-ult">
+              <div class="jutsu-top">
+                <span class="jutsu-name crimson-text">CRIMSON DOMAIN</span>
+                <span class="jutsu-cost">100 CK</span>
+              </div>
+              <p class="jutsu-desc">Press <kbd>C</kbd> for 7-slash eclipse slow-mo &amp; Fire Dragon.</p>
+            </li>
+          </ul>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         2. PAUSE OVERLAY
+         ==================================================================== -->
+    <section id="pauseOverlay" class="overlay modal-backdrop hidden">
+      <div class="cyber-modal modal-sm">
+        <div class="modal-accent-bar"></div>
+        <div class="modal-header">
+          <span class="modal-kicker">NEURAL LINK SUSPENDED</span>
+          <h2 class="modal-title cyan-text">COMBAT PAUSED</h2>
+        </div>
+
+        <div class="quick-combo-bar">
+          <span>AIR <kbd>DOWN+Z</kbd>: METEOR PLUNGE</span>
+          <span>3-HIT <kbd>Z</kbd>: WHIRLWIND</span>
+        </div>
+
+        <div class="modal-actions-stack">
+          <button id="btnResumeGame" class="blade-btn blade-primary" type="button">
+            <span class="btn-index">&#9656;</span>
+            <span class="btn-label">RESUME COMBAT</span>
+          </button>
+
+          <button id="btnPauseSettings" class="blade-btn" type="button">
+            <span class="btn-index">02</span>
+            <span class="btn-label">RIG &amp; KEYBINDS</span>
+          </button>
+
+          <button id="btnRestartStage" class="blade-btn" type="button">
+            <span class="btn-index">03</span>
+            <span class="btn-label">RESTART STAGE 3-2</span>
+          </button>
+
+          <button id="btnPauseMainMenu" class="blade-btn blade-danger" type="button">
+            <span class="btn-index">04</span>
+            <span class="btn-label">ABORT TO TITLE</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         3. SETTINGS & KEYBINDS MODAL
+         ==================================================================== -->
+    <section id="settingsOverlay" class="overlay modal-backdrop hidden">
+      <div class="cyber-modal modal-lg">
+        <div class="modal-accent-bar"></div>
+        <div class="modal-header">
+          <span class="modal-kicker">SYSTEM CALIBRATION</span>
+          <h2 class="modal-title gold-text">RIG &amp; KEYBINDS</h2>
+        </div>
+
+        <div class="settings-grid">
+          <!-- Audio Module -->
+          <div class="settings-card">
+            <h3 class="card-heading">AUDIO SYNTHESIS</h3>
+
+            <div class="slider-group">
+              <div class="slider-label-row">
+                <label for="sliderBgm">BGM SYNTH VOLUME</label>
+                <span id="valBgm" class="telemetry-val">55%</span>
+              </div>
+              <div class="slider-control-row">
+                <input id="sliderBgm" class="cyber-slider" type="range" min="0" max="100" value="55" />
+                <button id="btnMuteBgm" class="mini-tech-btn" type="button">MUTE</button>
+              </div>
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-label-row">
+                <label for="sliderSfx">SFX &amp; VOICE LINE</label>
+                <span id="valSfx" class="telemetry-val">75%</span>
+              </div>
+              <div class="slider-control-row">
+                <input id="sliderSfx" class="cyber-slider" type="range" min="0" max="100" value="75" />
+                <button id="btnTestSfx" class="mini-tech-btn cyan-outline" type="button">TEST</button>
+              </div>
+            </div>
+
+            <div class="status-console">
+              <span class="console-prefix">SYS //</span>
+              <span id="settingsStatusMsg">READY</span>
+            </div>
+          </div>
+
+          <!-- Keybind Module -->
+          <div class="settings-card">
+            <h3 class="card-heading">CONTROL MAPPING</h3>
+            <div class="keybind-list">
+              <div class="keybind-row">
+                <span class="keybind-name">MOVE LEFT</span>
+                <button class="keybind-btn" type="button" data-action="left">ArrowLeft</button>
+              </div>
+              <div class="keybind-row">
+                <span class="keybind-name">MOVE RIGHT</span>
+                <button class="keybind-btn" type="button" data-action="right">ArrowRight</button>
+              </div>
+              <div class="keybind-row">
+                <span class="keybind-name">JUMP / WALL</span>
+                <button class="keybind-btn" type="button" data-action="jump">Space</button>
+              </div>
+              <div class="keybind-row">
+                <span class="keybind-name">KATANA SLASH</span>
+                <button class="keybind-btn" type="button" data-action="slash">KeyZ</button>
+              </div>
+              <div class="keybind-row">
+                <span class="keybind-name">KUNAI / CHAINS</span>
+                <button class="keybind-btn" type="button" data-action="kunai">KeyX</button>
+              </div>
+              <div class="keybind-row">
+                <span class="keybind-name">SHADOW DASH</span>
+                <button class="keybind-btn" type="button" data-action="dash">ShiftLeft</button>
+              </div>
+              <div class="keybind-row">
+                <span class="keybind-name">CRIMSON DOMAIN</span>
+                <button class="keybind-btn" type="button" data-action="ultimate">KeyC</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer-row">
+          <button id="btnResetSettings" class="mini-tech-btn" type="button">RESET DEFAULTS</button>
+          <button id="btnCloseSettings" class="blade-btn blade-primary btn-compact" type="button">
+            <span class="btn-label">SAVE &amp; RETURN</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         4. TOP-10 ARCADE LEADERBOARD MODAL
+         ==================================================================== -->
+    <section id="leaderboardOverlay" class="overlay modal-backdrop hidden">
+      <div class="cyber-modal modal-md">
+        <div class="modal-accent-bar"></div>
+        <div class="modal-header">
+          <span class="modal-kicker">TSUKIKAGE ARCHIVES</span>
+          <h2 class="modal-title gold-text">HALL OF SHINOBI</h2>
+        </div>
+
+        <div class="table-frame">
+          <table class="arcade-table">
+            <thead>
+              <tr>
+                <th>RANK</th>
+                <th>CALLSIGN</th>
+                <th>SCORE</th>
+                <th>MAX COMBO</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboardBody"></tbody>
+          </table>
+        </div>
+
+        <div class="modal-footer-row end-align">
+          <button id="btnCloseLeaderboard" class="blade-btn blade-primary btn-compact" type="button">
+            <span class="btn-label">CLOSE ARCHIVE</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         5. MISSION DEBRIEF (VICTORY / GAME OVER) MODAL
+         ==================================================================== -->
+    <section id="endScreenOverlay" class="overlay modal-backdrop hidden">
+      <div class="cyber-modal modal-md">
+        <div class="modal-accent-bar"></div>
+        <div class="modal-header">
+          <span class="modal-kicker">COMBAT TELEMETRY REPORT</span>
+          <h2 id="endScreenTitle" class="modal-title gold-text">STAGE 3-2 CLEAR!</h2>
+          <p id="endScreenSubtitle" class="modal-subtitle">KUROGANE, THE BLOOD SHOGUN VANQUISHED</p>
+        </div>
+
+        <div class="stats-trio">
+          <div class="stat-pod">
+            <span class="stat-label">FINAL SCORE</span>
+            <span id="endStatScore" class="stat-value gold-text">000000</span>
+          </div>
+          <div class="stat-pod">
+            <span class="stat-label">MAX STREAK</span>
+            <span id="endStatCombo" class="stat-value cyan-text">0 HIT</span>
+          </div>
+          <div class="stat-pod">
+            <span class="stat-label">ELIMINATIONS</span>
+            <span id="endStatKills" class="stat-value crimson-text">0</span>
+          </div>
+        </div>
+
+        <!-- New High Score Registration -->
+        <div id="highScoreEntryBox" class="highscore-box hidden">
+          <label for="inputNinjaName" class="hs-prompt">NEW TOP-10 RECORD // ENTER CALLSIGN:</label>
+          <div class="hs-input-row">
+            <input
+              id="inputNinjaName"
+              class="cyber-input"
+              type="text"
+              maxlength="8"
+              placeholder="SHINOBI"
+              autocomplete="off"
+            />
+            <button id="btnSaveHighScore" class="mini-tech-btn gold-outline" type="button">
+              RECORD
+            </button>
+          </div>
+        </div>
+
+        <div id="highScoreSavedMsg" class="hs-saved-banner hidden">
+          RECORD LOGGED IN HALL OF SHINOBI
+        </div>
+
+        <div class="modal-footer-row triple-actions">
+          <button id="btnEndRetry" class="blade-btn blade-primary btn-compact" type="button">
+            <span class="btn-label">DEPLOY AGAIN</span>
+          </button>
+          <button id="btnEndLeaderboard" class="blade-btn btn-compact" type="button">
+            <span class="btn-label">RANKINGS</span>
+          </button>
+          <button id="btnEndMainMenu" class="blade-btn btn-compact" type="button">
+            <span class="btn-label">TITLE</span>
+          </button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Core Game Engine Scripts (Strict Dependency Order) -->
+  <script src="js/assets-data.js"></script>
+  <script src="js/assets.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/entities.js"></script>
+  <script src="js/level.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

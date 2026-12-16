@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+    <title>Subway Runner</title>
+    <link rel="stylesheet" type="text/css" href="style.css">
+
+    <!-- Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Bungee&amp;display=swap" rel="stylesheet">
+
+</head>
+
+<body>
+    <!-- Watermark -->
+    <div id="watermark" aria-hidden="true">2605110002 - Aditya Reswara Jiwani</div>
+
+    <div id="board" style="background-position:0px;">
+
+        <!-- HUD -->
+        <div id="header">
+            <div class="hud-left">
+                <h3>Score : <span id="score">0</span> m</h3>
+                <div class="hud-best">Rekor : <span id="hud_best">0</span> m</div>
+                <div class="hud-best">Level <span id="hud_level">1 - City</span></div>
+                <div id="hearts" class="hearts" aria-label="Darah"></div>
+            </div>
+            <button id="pause-btn" class="pause-btn" type="button" aria-label="Jeda (Esc / P)" title="Jeda (Esc / P)">
+                <span></span><span></span>
+            </button>
+            <h3>Coin : <span id="coin">0</span></h3>
+        </div>
+
+        <!-- AREA MAIN -->
+        <div id="area">
+            <div id="shadow"></div>
+            <div id="dino"></div>
+        </div>
+
+        <!-- Tombol meluncur (hanya tampil di layar sentuh) -->
+        <button id="slide-btn" class="slide-btn" type="button" aria-label="Meluncur (slide)">&darr; SLIDE</button>
+
+        <!-- Hitung mundur setelah lanjut dari jeda -->
+        <div id="countdown" aria-live="assertive"></div>
+    </div>
+
+    <!-- ===================== MENU UTAMA ===================== -->
+    <div id="menu-screen" class="menu-screen show">
+        <div class="menu-blur"></div>
+        <div id="menu-stage" class="menu-stage">
+            <img src="images/menu/menu.jpg" alt="Menu: Mulai, Pengaturan, Cara Main" draggable="false">
+            <h1 class="game-title">Subway Runner</h1>
+
+            <!-- Area klik transparan tepat di atas tombol pada gambar -->
+            <button id="btn-start" class="hotspot hs-start" type="button" aria-label="Mulai"></button>
+            <button id="btn-settings" class="hotspot hs-settings" type="button" aria-label="Pengaturan"></button>
+            <button id="btn-help" class="hotspot hs-help" type="button" aria-label="Cara Main"></button>
+
+            <div class="menu-stats" id="menu-stats">
+                Rekor <b id="menu_best">0</b> m &nbsp;&bull;&nbsp; Total Koin <b id="menu_coins">0</b>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================== LAYAR "LEVEL" (setelah MULAI) ===================== -->
+    <div id="level-intro-screen" class="menu-screen">
+        <div class="menu-blur" style="background-image:url('images/menu/level-intro.jpg')"></div>
+        <div class="menu-stage">
+            <img src="images/menu/level-intro.jpg" alt="Level" draggable="false">
+            <button id="btn-level-intro" class="hotspot hs-intro" type="button" aria-label="Pilih Level"></button>
+        </div>
+        <button class="btn btn-yellow back-btn" data-back="menu" type="button">&larr; Kembali</button>
+    </div>
+
+    <!-- ===================== PILIH LEVEL 1 - 5 ===================== -->
+    <div id="level-select-screen" class="menu-screen">
+        <div class="menu-blur" style="background-image:url('images/menu/level-select.jpg')"></div>
+        <div class="menu-stage">
+            <img src="images/menu/level-select.jpg" alt="Pilih level: City, Village, Desert, Beach, Jungle" draggable="false">
+            <button class="hotspot hs-lv1" data-level="0" type="button" aria-label="Level 1 - Map City"></button>
+            <button class="hotspot hs-lv2" data-level="1" type="button" aria-label="Level 2 - Map Village"></button>
+            <button class="hotspot hs-lv3" data-level="2" type="button" aria-label="Level 3 - Map Desert"></button>
+            <button class="hotspot hs-lv4" data-level="3" type="button" aria-label="Level 4 - Map Beach"></button>
+            <button class="hotspot hs-lv5" data-level="4" type="button" aria-label="Level 5 - Map Jungle"></button>
+        </div>
+        <button id="level-back" class="btn btn-yellow back-btn" type="button">&larr; Kembali</button>
+    </div>
+
+    <!-- ===================== PENGATURAN ===================== -->
+    <div id="settings-panel" class="overlay top" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+        <div class="panel panel-blue">
+            <h2 id="settings-title">Pengaturan</h2>
+
+            <div class="row">
+                <div class="row-head">
+                    <span class="row-label">Musik</span>
+                    <button id="music-toggle" class="switch" type="button" role="switch" aria-checked="true" aria-label="Musik"><i></i></button>
+                </div>
+                <div class="slider-line">
+                    <input id="music-vol" type="range" min="0" max="100" value="40" aria-label="Volume musik">
+                    <output id="music-vol-label">40%</output>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="row-head">
+                    <span class="row-label">Efek Suara</span>
+                    <button id="sfx-toggle" class="switch" type="button" role="switch" aria-checked="true" aria-label="Efek suara"><i></i></button>
+                </div>
+                <div class="slider-line">
+                    <input id="sfx-vol" type="range" min="0" max="100" value="80" aria-label="Volume efek suara">
+                    <output id="sfx-vol-label">80%</output>
+                </div>
+            </div>
+
+            <div class="row row-buttons">
+                <button id="fullscreen-btn" class="btn btn-purple small" type="button">Layar Penuh</button>
+                <button id="reset-record-btn" class="btn btn-red small" type="button">Hapus Rekor</button>
+            </div>
+
+            <button id="settings-close" class="btn btn-yellow wide" type="button">Selesai</button>
+        </div>
+    </div>
+
+    <!-- ===================== CARA MAIN ===================== -->
+    <div id="help-panel" class="overlay top" role="dialog" aria-modal="true" aria-labelledby="help-title">
+        <div class="panel panel-purple">
+            <h2 id="help-title">Cara Main</h2>
+
+            <ul class="help-list">
+                <li>
+                    <span class="keys"><kbd>Spasi</kbd><kbd>&uarr;</kbd><kbd>W</kbd></span>
+                    <span>atau <b>klik / sentuh layar</b> untuk melompat.</span>
+                </li>
+                <li>
+                    <span class="keys"><kbd>Tahan</kbd></span>
+                    <span>tombol lompat = lompat <b>lebih tinggi</b>. Tekan sebentar = lompat pendek.</span>
+                </li>
+                <li>
+                    <span class="keys"><kbd>&darr;</kbd><kbd>S</kbd></span>
+                    <span>untuk <b>meluncur (slide)</b>. Di udara = jatuh lebih cepat, lalu meluncur saat mendarat. Di HP: tombol <b>SLIDE</b> di pojok kanan bawah.</span>
+                </li>
+                <li>
+                    <span class="keys"><i class="icon-box"></i></span>
+                    <span>Ada <b>kotak mengambang</b> di atas tanah: <b>slide di bawahnya</b>! Makin tinggi level, kotaknya makin <b>lebar</b> dan <b>bertumpuk</b> (tidak bisa dilompati), kadang langsung disusul kotak di tanah.</span>
+                </li>
+                <li>
+                    <span class="keys"><kbd>Esc</kbd><kbd>P</kbd></span>
+                    <span>untuk menjeda game. <kbd>M</kbd> untuk membisukan musik.</span>
+                </li>
+                <li>
+                    <span class="keys"><i class="icon-box"></i></span>
+                    <span>Hindari <b>kotak</b>. Kamu punya <b>3 darah</b>; tiap menabrak berkurang 1, darah habis = game over.</span>
+                </li>
+                <li>
+                    <span class="keys"><kbd>&uarr;</kbd></span>
+                    <span>Lompat penuh ke <b>jalan mengambang</b> untuk menginjaknya. Di atasnya ada <b>koin ekstra</b>, tapi hati-hati ada <b>kotak</b> juga!</span>
+                </li>
+                <li>
+                    <span class="keys"><i class="icon-box"></i></span>
+                    <span>Jangan menabrak sisi <b>jalan mengambang</b> yang rendah: kamu <b>terdorong ke kiri</b>, dan kalau sampai tepi layar <b>2 darah hilang</b>. Lompat ke atasnya!</span>
+                </li>
+                <li>
+                    <span class="keys"><i class="icon-pogo"></i></span>
+                    <span>Ambil <b>item pogo</b> di tanah: kamu otomatis <b>melompat melengkung</b> dan mendarat di <b>jalan mengambang</b> di atas. Kalau tidak ada jalan di atasnya, kamu <b>melambung tinggi</b> melewati rintangan. Selama melayang kamu <b>kebal</b>!</span>
+                </li>
+                <li>
+                    <span class="keys"><i class="icon-coin"></i></span>
+                    <span>Kumpulkan <b>koin</b> yang mengikuti jalur lompatanmu. Tiap <b>30 koin</b> dalam satu permainan = <b>+1 darah</b>. Rekor dihitung <b>per level</b>.</span>
+                </li>
+                <li>
+                    <span class="keys"><kbd>+</kbd></span>
+                    <span>Makin jauh makin cepat. Pilih <b>Level 1-5</b> untuk mengganti peta (City, Village, Desert, Beach, Jungle). Makin tinggi level, rintangan makin sulit: lebih cepat, lebih rapat, dan muncul <b>kotak ganda / tiga</b>!</span>
+                </li>
+            </ul>
+
+            <button id="help-close" class="btn btn-yellow wide" type="button">Mengerti</button>
+        </div>
+    </div>
+
+    <!-- ===================== JEDA ===================== -->
+    <div id="pause-panel" class="overlay" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+        <div class="panel panel-blue narrow">
+            <h2 id="pause-title">Jeda</h2>
+            <button id="pause-resume" class="btn btn-yellow wide" type="button">Lanjut</button>
+            <button id="pause-settings" class="btn btn-blue wide" type="button">Pengaturan</button>
+            <button id="pause-menu" class="btn btn-red wide" type="button">Menu Utama</button>
+        </div>
+    </div>
+
+    <!-- ===================== GAME OVER ===================== -->
+    <div id="game-over" class="overlay" role="dialog" aria-modal="true" aria-label="Game Over">
+        <div id="over-wrap">
+            <div id="over-stage">
+                <img src="images/ui/game-over.webp" alt="Game Over" draggable="false">
+
+                <!-- Angka asli ditaruh di atas kotak skor & koin pada gambar -->
+                <div class="over-val over-score"><span id="final_score">0</span></div>
+                <div class="over-val over-coin"><span id="final_coin">0</span></div>
+                <div id="new-record" class="new-record">Rekor Baru!</div>
+
+                <!-- Area klik transparan tepat di atas tombol pada gambar -->
+                <button id="retry-button" class="hotspot hs-retry" type="button" aria-label="Ulangi"></button>
+                <button id="over-menu" class="hotspot hs-home" type="button" aria-label="Main Menu"></button>
+                <button id="revive-btn" class="hotspot hs-revive" type="button" aria-label="Hidupkan Kembali"></button>
+            </div>
+            <div class="over-info">
+                Rekor <b id="best_score">0</b> m &nbsp;&bull;&nbsp;
+                Hidupkan kembali <b id="revive_cost">50</b> koin (koinmu <b id="revive_have">0</b>)
+                <span id="revive_note"></span>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js" type="text/javascript"></script>
+</body>
+</html>

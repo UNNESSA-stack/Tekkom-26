@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Percival's Odyssey</title>
+
+    <!-- File tampilan (warna, ukuran, posisi) -->
+    <link rel="stylesheet" type="text/css" href="style.css">
+
+    <!-- Font bertema medieval dari Google Fonts (butuh internet; kalau offline otomatis pakai font serif cadangan):
+         Cinzel Decorative = judul, Cinzel = tombol & angka, EB Garamond = teks bacaan -->
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Cinzel+Decorative:wght@700;900&family=EB+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <!-- #board = papan utama game. Atribut data-state berisi status game: menu / playing / gameover.
+         CSS memakai atribut ini untuk menyembunyikan/menampilkan bagian tertentu. -->
+    <div id="board" data-state="menu">
+
+        <!-- Lapisan background (di belakang semuanya). bg-a & bg-b bergantian untuk transisi mulus antar
+             background biasa; bg-hell hanya terlihat (fade) selama bos ada. Diatur oleh script.js. -->
+        <div id="bg-a" class="bg-layer"></div>
+        <div id="bg-b" class="bg-layer"></div>
+        <div id="bg-hell"></div>
+
+        <!-- ================= HEADER (skor, kredit, koin) ================= -->
+        <div id="header">
+            <h3 class="hud-stat">Score : <span id="score">0</span> m</h3>
+            <!-- Tulisan credit (tetap, tidak bisa diganti dari dalam game) -->
+            <div id="credit"><span id="credit-text">Created by PCVL ft Claude</span></div>
+            <h3 class="hud-stat">Coin : <span id="coin">0</span></h3>
+        </div>
+
+        <!-- ================= BAR NYAWA PEMAIN (hati, diisi oleh script.js) ================= -->
+        <div id="hp-bar"></div>
+
+        <!-- ================= BAR HP BOS (muncul hanya saat bos ada) ================= -->
+        <div id="boss-bar" class="hidden">
+            <div id="boss-name">Nama Bos</div>
+            <div id="boss-track"><div id="boss-fill"></div></div>
+            <div id="boss-hp-text">7 / 7</div>
+        </div>
+
+        <!-- ================= TOMBOL AKSI & PERK DI LAYAR (diisi oleh script.js) ================= -->
+        <div id="perk-bar"></div>
+
+        <!-- ================= AREA PERMAINAN ================= -->
+        <div id="area">
+            <!-- Kesatria. #dino = kotak posisi & tabrakan (110 x 110).
+                 #sprite = gambar kesatria (strip frame, dipilih script.js).
+                 #aura = cahaya emas pelindung (muncul saat Jimat aktif) -->
+            <div id="dino">
+                <div id="sprite"></div>
+                <div id="aura"></div>
+            </div>
+            <!-- Bar tahanan Busur (muncul di atas kepala kesatria saat tombol serang ditahan) -->
+            <div id="charge-bar" class="hidden"><div id="charge-fill"></div></div>
+            <!-- Rintangan, bos, koin, tebasan, dan efek dibuat oleh script.js dan ditaruh di sini -->
+        </div>
+
+        <!-- ================= LAYAR MAIN MENU ================= -->
+        <div id="menu-screen" class="screen menu">
+            <h1 id="game-title">PERCIVAL'S ODYSSEY</h1>
+            <p class="subtitle">Endless Runner Medieval</p>
+
+            <div class="menu-buttons">
+                <button class="btn btn-play" id="btn-play">Main</button>
+                <button class="btn btn-setting" id="btn-setting">Setting</button>
+                <button class="btn btn-shop" id="btn-shop">Shop</button>
+                <button class="btn btn-quit" id="btn-quit">Keluar</button>
+            </div>
+
+            <p class="menu-info">Total Coin: <span id="menu-coin">0</span></p>
+            <p class="hint">Esc = Pause saat bermain. Petunjuk lengkap tombol ada di menu Setting</p>
+        </div>
+
+        <!-- ================= LAYAR SETTING ================= -->
+        <div id="settings-screen" class="screen centered hidden">
+            <div class="panel wide">
+                <h2>Setting</h2>
+                <div class="divider"></div>
+
+                <div class="scroll-area">
+                    <h4>Suara</h4>
+                    <label class="slider-row">
+                        <span>Sound Effect</span>
+                        <input type="range" id="slider-sfx" min="0" max="100" step="5">
+                        <span class="slider-value" id="value-sfx">70%</span>
+                    </label>
+                    <label class="slider-row">
+                        <span>Backsound</span>
+                        <input type="range" id="slider-music" min="0" max="100" step="5">
+                        <span class="slider-value" id="value-music">40%</span>
+                    </label>
+
+                    <!-- PETUNJUK BERMAIN: tombolnya tetap (tidak bisa diganti) -->
+                    <h4>Petunjuk Bermain</h4>
+                    <div class="guide">
+                        <div class="guide-row"><span class="keys"><kbd>Klik Kiri</kbd><kbd>Spasi</kbd><kbd>↑</kbd><kbd>W</kbd></span><span>Lompat</span></div>
+                        <div class="guide-row"><span class="keys"><kbd>Klik Kanan</kbd><kbd>F</kbd></span><span>Serang dengan senjata yang dipakai. Pedang/Scepter: proyektil langsung keluar (cooldown 1,5 detik). Busur: tahan lalu lepas, tahan 2 detik = 3 damage (cooldown 2 detik)</span></div>
+                        <div class="guide-row"><span class="keys"><kbd>S</kbd></span><span>Slide di tanah, atau turun cepat lalu slide jika di udara (skill, cooldown 1 detik)</span></div>
+                        <div class="guide-row"><span class="keys"><kbd>Spasi</kbd><kbd>Klik Kiri</kbd></span><span>Tekan lompat sekali lagi saat di udara = Double Jump (skill, cooldown 2 detik)</span></div>
+                        <div class="guide-row"><span class="keys"><kbd>E</kbd></span><span>Parry: tangkis musuh yang menyentuhmu dalam 0,35 detik (skill, cooldown 2 detik; parry berhasil = cooldown langsung ulang)</span></div>
+                        <div class="guide-row"><span class="keys"><kbd>C</kbd></span><span>Jimat: kebal 1 serangan</span></div>
+                        <div class="guide-row"><span class="keys"><kbd>V</kbd></span><span>Gelombang Kejut: hancurkan semua rintangan dan bola api di depan (bos tidak terpengaruh)</span></div>
+                        <div class="guide-row"><span class="keys"><kbd>B</kbd></span><span>Pisau Emas: lempar pisau yang memberi 5 damage</span></div>
+                        <div class="guide-row"><span class="keys"><kbd>N</kbd></span><span>Roti: pulihkan 1 darah yang hilang</span></div>
+                        <div class="guide-row"><span class="keys"><kbd>Esc</kbd></span><span>Pause: pilih Lanjutkan atau Kembali ke Menu</span></div>
+                        <div class="guide-row"><span class="keys"><kbd>R</kbd></span><span>Main lagi saat Game Over</span></div>
+                    </div>
+
+                    <h4>Aturan Singkat</h4>
+                    <ul class="rules">
+                        <li>Batu dan burung biasa punya 1 darah. Musuh elit (berpendar merah, ada bar kecil) punya 3 darah. Batu muncul dalam beberapa ukuran: kecil, pipih, runcing, besar, lebar, dan tinggi.</li>
+                        <li>Menabrak musuh mengurangi 1 darah kamu. Darah habis = Game Over.</li>
+                        <li>Tiap kelipatan skor 10.000 muncul bos (7 darah) yang bertahan 2.000 skor.</li>
+                        <li>Kalahkan bos sebelum kabur untuk mendapat +50 coin. Jika bos kabur, tidak dapat apa-apa.</li>
+                        <li>Bos berdiri di kanan layar; tembak dengan serangan senjata atau Pisau Emas (5 damage).</li>
+                        <li>Bola api bos tidak bisa dihancurkan serangan senjata atau pisau emas, hanya Gelombang Kejut (atau ditangkis dengan Parry). Bisa dihindari: bola api rendah dilompati, bola api tinggi jangan dilompati. Bos menyala ungu sebelum menembak.</li>
+                        <li>Burung peralihan (warna biru): mulai di atas atau di bawah, lalu muncul tanda ! dengan panah arah, kemudian pindah ke jalur lawannya. Tunggu tandanya, baru tentukan lompat atau tetap di tanah.</li>
+                        <li>Cooldown: serangan Pedang/Scepter 1,5 detik, Busur 2 detik, slide 1 detik, double jump 2 detik, parry 2 detik, tiap perk 5 detik (dihitung sendiri-sendiri).</li>
+                        <li>Saat bos muncul, latar berubah menjadi neraka (hell); setelah bos pergi atau kalah, latar kembali ke rangkaian biasa: kastil, salju, malam, gurun.</li>
+                        <li>Makin lama bermain, kecepatan makin tinggi sampai batas tertentu.</li>
+                        <li>Coin dipakai di Shop untuk power up, skill, dan perk.</li>
+                    </ul>
+                </div>
+
+                <button class="btn btn-back" id="btn-settings-back">Kembali</button>
+            </div>
+        </div>
+
+        <!-- ================= LAYAR SHOP ================= -->
+        <div id="shop-screen" class="screen centered hidden">
+            <div class="panel wide">
+                <h2>Shop</h2>
+                <div class="divider"></div>
+                <p class="shop-coins">Coin kamu: <b id="shop-coin">0</b></p>
+
+                <!-- Tab kategori: Power Up / Skill / Perk -->
+                <div class="tabs">
+                    <button class="tab active" data-tab="powerup">Power Up</button>
+                    <button class="tab" data-tab="skill">Skill</button>
+                    <button class="tab" data-tab="weapon">Senjata</button>
+                    <button class="tab" data-tab="perk">Perk</button>
+                </div>
+
+                <!-- Daftar item diisi otomatis oleh script.js (fungsi renderShop) -->
+                <div id="shop-list" class="scroll-area"></div>
+
+                <button class="btn btn-back" id="btn-shop-back">Kembali</button>
+            </div>
+        </div>
+
+        <!-- ================= LAYAR PAUSE (tombol Esc saat bermain) ================= -->
+        <div id="pause-screen" class="screen centered hidden">
+            <div class="panel">
+                <h2>Pause</h2>
+                <div class="divider"></div>
+                <p>Skor: <span id="pause-score">0</span> m &nbsp;|&nbsp; Coin didapat: <span id="pause-coin">0</span></p>
+                <button class="btn btn-play" id="btn-resume">Lanjutkan (Esc)</button>
+                <button class="btn btn-back" id="btn-pause-menu">Kembali ke Menu</button>
+                <p class="small-note">Coin yang sudah kamu kumpulkan tetap tersimpan.</p>
+            </div>
+        </div>
+
+        <!-- ================= LAYAR KELUAR ================= -->
+        <div id="quit-screen" class="screen centered hidden">
+            <div class="panel">
+                <h2>Terima kasih sudah bermain!</h2>
+                <div class="divider"></div>
+                <p>Browser tidak mengizinkan halaman menutup tab-nya sendiri. Silakan tutup tab atau jendela ini untuk keluar.</p>
+                <button class="btn btn-back" id="btn-quit-back">Kembali ke Menu</button>
+            </div>
+        </div>
+
+        <!-- ================= LAYAR GAME OVER ================= -->
+        <div id="game-over" class="screen centered hidden">
+            <div class="panel">
+                <h2>Game Over</h2>
+                <div class="divider"></div>
+                <p>Skor Kamu: <span id="final_score">0</span></p>
+                <p>Skor Terbaik: <span id="best_score">0</span></p>
+                <p>Coin didapat: <span id="final_coin">0</span></p>
+                <button class="btn btn-play" id="retry-button">Retry (R)</button>
+                <button class="btn btn-back" id="menu-button">Menu</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>

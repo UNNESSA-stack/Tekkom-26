@@ -1,0 +1,16 @@
+ +62dashhh
+1. sprites.js
+   Daftar gambar dan urutan frame animasi karakter utama OKY.
+
+2. characters.js
+   Data atlas dan frame animasi karakter tambahan. Angka pada setiap baris
+   menunjukkan posisi dan ukuran potongan gambar.
+
+3. catalog.js
+   Daftar latar kota, rintangan darat, rintangan udara, dan item. Data ini
+   mencakup alamat gambar, batas gambar, ukuran tampilan, dan informasi lain
+   yang dibutuhkan permainan.
+
+4. lighting.js
+   Koordinat jendela dan lampu kota untuk efek pencahayaan sore dan malam.
+

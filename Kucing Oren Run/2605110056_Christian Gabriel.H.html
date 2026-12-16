@@ -1,0 +1,795 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kucing Oren Run</title>
+<meta name="claude:search" content="Game endless runner di atas genteng: kucing oren berlari, melompati cerobong dan pot bunga, menunduk dari burung merpati, dan mengumpulkan ikan. Mirip game Dino Run / T-Rex Chrome dengan tema senja kota. Dimainkan dengan keyboard atau tombol sentuh.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Rubik:wght@400;500;700&display=swap">
+<style>
+/* Layout: satu panggung di tengah — judul, HUD, kanvas game, tombol sentuh. Satu tampilan senja (single-theme). */
+:root{
+  --bg:#1c1328;
+  --panel:#2b1d3d;
+  --line:#4a3463;
+  --fg:#f8ecdf;
+  --muted:#bba7c9;
+  --oren:#ff8a3d;
+  --ikan:#ffd166;
+  --danger:#ff5d73;
+  --font-display:"Silkscreen", ui-monospace, "Courier New", monospace;
+  --font-body:"Rubik", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme:dark;
+}
+[hidden]{display:none!important}
+html,body{background:var(--bg);color:var(--fg)}
+body{
+  font-family:var(--font-body);
+  padding-left:max(16px, env(safe-area-inset-left, 0px));
+  padding-right:max(16px, env(safe-area-inset-right, 0px));
+  padding-block:20px 32px;
+  -webkit-tap-highlight-color:transparent;
+}
+.wrap{max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-family:var(--font-display);font-weight:700;font-size:clamp(22px,5vw,34px);line-height:1;margin:0;letter-spacing:.02em;text-wrap:balance}
+h1 span{color:var(--oren)}
+.sub{margin:6px 0 0;color:var(--muted);font-size:14px}
+.hud{display:flex;gap:8px;flex-wrap:wrap}
+.chip{font-family:var(--font-display);font-size:13px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.chip b{font-weight:700}
+.chip.skor b{color:var(--fg)}
+.chip.koin b{color:var(--ikan)}
+.chip.best b{color:var(--oren)}
+.stage{position:relative;border-radius:14px;overflow:hidden;border:2px solid var(--line);background:#120c1c;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+canvas{display:block;width:100%;height:auto;aspect-ratio:8/3;max-width:100%;cursor:pointer;touch-action:none}
+.overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;background:rgba(18,10,28,.55);padding:12px}
+.overlay h2{font-family:var(--font-display);font-size:clamp(20px,5vw,34px);margin:0;letter-spacing:.03em}
+.overlay p{margin:0;color:var(--fg);font-size:clamp(13px,2.6vw,16px)}
+.overlay .big{font-family:var(--font-display);font-size:clamp(28px,7vw,48px);color:var(--ikan);font-variant-numeric:tabular-nums;line-height:1}
+.overlay .detail{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+.overlay h2.over{color:var(--danger)}
+.btn{font-family:var(--font-display);font-size:15px;background:var(--oren);color:#2a1206;border:0;border-radius:10px;padding:10px 18px;cursor:pointer;box-shadow:0 4px 0 #b8561c}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #b8561c}
+.btn:focus-visible,.pad button:focus-visible,.ghost:focus-visible{outline:3px solid var(--ikan);outline-offset:2px}
+.pad{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pad button{font-family:var(--font-display);font-size:16px;color:var(--fg);background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:16px 8px;cursor:pointer;touch-action:none}
+.pad button.on{background:var(--line)}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:13px}
+.foot kbd{font-family:var(--font-display);font-size:11px;background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:2px 6px;color:var(--fg)}
+.ghost{background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:8px;padding:6px 10px;font:inherit;cursor:pointer}
+@media (hover:hover) and (pointer:fine){.pad{display:none}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Kucing <span>Oren</span> Run</h1>
+      <p class="sub">Jelajahi kota, pantai, dan hutan hujan setiap 1.000 meter.</p>
+    </div>
+    <div class="hud" aria-live="off">
+      <div class="chip skor">Skor <b id="hudScore">0</b> m</div>
+      <div class="chip koin">Ikan <b id="hudFish">0</b></div>
+      <div class="chip best">Terbaik <b id="hudBest">0</b></div>
+      <div class="chip">Area <b id="hudBiome">Kota</b></div>
+    </div>
+  </header>
+
+  <div class="stage" id="stage">
+    <canvas id="game" width="800" height="300" aria-label="Arena game Kucing Oren Run"></canvas>
+
+    <div class="overlay" id="startScreen">
+      <h2>Siap lari?</h2>
+      <p>Lompat: Spasi / ↑ / ketuk layar &nbsp;·&nbsp; Nunduk: ↓</p>
+      <p class="detail">Santai saja — kumpulkan ikan dan hindari rintangan!</p>
+      <button class="btn" id="startBtn">Mulai</button>
+    </div>
+
+    <div class="overlay" id="overScreen" hidden>
+      <h2 class="over">Game Over</h2>
+      <p>Skor Kamu</p>
+      <div class="big" id="finalScore">0</div>
+      <div class="detail" id="finalDetail">0 m + 0 ikan × 10</div>
+      <div class="detail" id="newBest" hidden>Rekor baru!</div>
+      <button class="btn" id="retryBtn">Main Lagi</button>
+    </div>
+  </div>
+
+  <div class="pad">
+    <button id="padDuck" aria-label="Nunduk">▼ Nunduk</button>
+    <button id="padJump" aria-label="Lompat">▲ Lompat</button>
+  </div>
+
+  <div class="foot">
+    <span><kbd>Spasi</kbd> / <kbd>↑</kbd> lompat · <kbd>↓</kbd> nunduk · <kbd>P</kbd> jeda</span>
+    <button class="ghost" id="muteBtn" aria-pressed="false">Suara: nyala</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  // ====== Setup kanvas ======
+  const cv = document.getElementById('game');
+  const ctx = cv.getContext('2d');
+  const W = 800, H = 300, GROUND = 250;
+
+  function resize(){
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = W * dpr; cv.height = H * dpr;
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.imageSmoothingEnabled = false;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  // ====== Elemen UI ======
+  const $ = id => document.getElementById(id);
+  const hudScore = $('hudScore'), hudFish = $('hudFish'), hudBest = $('hudBest'), hudBiome = $('hudBiome');
+  const startScreen = $('startScreen'), overScreen = $('overScreen');
+  const finalScore = $('finalScore'), finalDetail = $('finalDetail'), newBest = $('newBest');
+
+  // ====== Penyimpanan skor terbaik ======
+  let best = 0;
+  try { best = parseInt(localStorage.getItem('kucingOrenBest') || '0', 10) || 0; } catch(e){}
+  hudBest.textContent = best;
+  function saveBest(v){ try { localStorage.setItem('kucingOrenBest', String(v)); } catch(e){} }
+
+  // ====== Suara (WebAudio, mulai setelah interaksi) ======
+  let audio = null, muted = false;
+  function beep(freq, dur, type='square', vol=0.06, slide=0){
+    if (muted) return;
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      if (audio.state === 'suspended') audio.resume();
+      const o = audio.createOscillator(), g = audio.createGain();
+      const now = audio.currentTime;
+      o.type = type; o.frequency.setValueAtTime(freq, now);
+      if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(40, freq + slide), now + dur);
+      g.gain.setValueAtTime(vol, now);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      o.connect(g).connect(audio.destination);
+      o.start(now); o.stop(now + dur);
+    } catch(e){}
+  }
+  const sfx = {
+    jump: () => beep(420, 0.12, 'square', 0.05, 300),
+    fish: () => { beep(880, 0.07, 'triangle', 0.07); setTimeout(()=>beep(1320,0.09,'triangle',0.07),60); },
+    hit:  () => beep(220, 0.35, 'sawtooth', 0.08, -160),
+    mile: () => { beep(660,0.08,'square',0.04); setTimeout(()=>beep(990,0.1,'square',0.04),90); }
+  };
+  $('muteBtn').addEventListener('click', e => {
+    muted = !muted;
+    e.currentTarget.textContent = 'Suara: ' + (muted ? 'mati' : 'nyala');
+    e.currentTarget.setAttribute('aria-pressed', String(muted));
+  });
+
+  // ====== Utilitas ======
+  const rand = (a,b) => a + Math.random()*(b-a);
+  const randi = (a,b) => Math.floor(rand(a,b+1));
+  const lerp = (a,b,t) => a + (b-a)*t;
+  function mix(c1, c2, t){
+    const a = parseInt(c1.slice(1),16), b = parseInt(c2.slice(1),16);
+    const r = Math.round(lerp(a>>16, b>>16, t)), g = Math.round(lerp((a>>8)&255,(b>>8)&255,t)), bl = Math.round(lerp(a&255,b&255,t));
+    return `rgb(${r},${g},${bl})`;
+  }
+  const hit = (a,b) => a.x < b.x+b.w && a.x+a.w > b.x && a.y < b.y+b.h && a.y+a.h > b.y;
+
+  // ====== Latar kota (dibuat sekali) ======
+  function makeSkyline(count, minH, maxH, minW, maxW){
+    const arr = []; let x = 0;
+    for (let i=0;i<count;i++){
+      const w = randi(minW,maxW), h = randi(minH,maxH);
+      const wins = [];
+      for (let wy = 8; wy < h-6; wy += 12) for (let wx = 5; wx < w-6; wx += 10) if (Math.random() < 0.45) wins.push([wx,wy]);
+      arr.push({x, w, h, wins, ant: Math.random()<0.25});
+      x += w + randi(2,10);
+    }
+    return {arr, total:x};
+  }
+  const farCity = makeSkyline(30, 40, 110, 30, 60);
+  const nearCity = makeSkyline(24, 60, 140, 40, 80);
+  const clouds = Array.from({length:6}, (_,i) => ({x: i*160 + rand(0,80), y: rand(20,90), s: rand(0.7,1.4)}));
+
+  // ====== State game ======
+  let state = 'ready'; // ready | play | over | pause
+  let speed, dist, fishCount, obstacles, fishes, particles, spawnIn, fishIn, t, shake, groundOff, lastMile, overAt;
+  const cat = { x: 80, y: GROUND, vy: 0, onGround: true, duck: false, anim: 0, blink: 0 };
+  const input = { jumpHeld: false, duckHeld: false, jumpQueued: false };
+
+  function reset(){
+    speed = 4.2; dist = 0; fishCount = 0; obstacles = []; fishes = []; particles = [];
+    spawnIn = 620; fishIn = 300; t = 0; shake = 0; groundOff = 0; lastMile = 0;
+    cat.y = GROUND; cat.vy = 0; cat.onGround = true; cat.duck = false; cat.anim = 0;
+    input.jumpQueued = false;
+    updateHud();
+  }
+
+  function meters(){ return Math.floor(dist / 12); }
+
+  // Biome berganti setiap 1.000 meter. Siklus siang-malam dimulai ulang
+  // di setiap biome agar warna malam selalu mengikuti lingkungan aktif.
+  const BIOMES = [
+    {name:'Kota', kind:'city'},
+    {name:'Pantai', kind:'beach'},
+    {name:'Hutan Hujan', kind:'rain'}
+  ];
+  function currentBiome(){
+    const m = meters();
+    return BIOMES[Math.floor(m / 1000) % BIOMES.length];
+  }
+  function biomeProgress(){
+    return (meters() % 1000) / 1000;
+  }
+  function updateHud(){
+    hudScore.textContent = meters();
+    hudFish.textContent = fishCount;
+    hudBest.textContent = best;
+    hudBiome.textContent = currentBiome().name;
+  }
+
+  function start(){
+    reset();
+    state = 'play';
+    startScreen.hidden = true; overScreen.hidden = true;
+    cv.focus?.();
+  }
+
+  function gameOver(){
+    state = 'over'; overAt = performance.now();
+    shake = 12; sfx.hit();
+    for (let i=0;i<18;i++) particles.push({x: cat.x+26, y: cat.y-20, vx: rand(-4,4), vy: rand(-6,-1), life: rand(30,55), c: Math.random()<.5 ? '#ff8a3d' : '#fff3e0', s: randi(2,4)});
+    const m = meters(), total = m + fishCount*10;
+    finalScore.textContent = total;
+    finalDetail.textContent = `${m} m + ${fishCount} ikan × 10`;
+    const isBest = total > best;
+    if (isBest){ best = total; saveBest(best); }
+    newBest.hidden = !isBest;
+    updateHud();
+    setTimeout(() => { if (state === 'over') { overScreen.hidden = false; $('retryBtn').focus(); } }, 450);
+  }
+
+  // ====== Spawn rintangan & ikan ======
+  function spawnObstacle(){
+    const m = meters();
+    const roll = Math.random();
+    if (m > 350 && roll < 0.20){
+      // Burung terbang rendah: pemain cukup menunduk untuk menghindarinya.
+      obstacles.push({type:'bird', x: W+30, y: GROUND-48, w: 36, h: 18, flap: rand(0,6)});
+      return;
+    }
+    if (roll < 0.62){
+      const h = Math.random() < 0.65 ? randi(30,40) : randi(42,48);
+      const w = h > 46 ? 28 : 24;
+      obstacles.push({type:'chimney', x: W+20, y: GROUND-h, w, h});
+    } else {
+      const n = m > 250 ? randi(1,2) : 1;
+      for (let i=0;i<n;i++){
+        const h = randi(26,34);
+        obstacles.push({type:'pot', x: W+20 + i*26, y: GROUND-h, w: 22, h, leaf: randi(0,2)});
+      }
+    }
+  }
+  function spawnFish(){
+    const n = randi(3,5);
+    const high = Math.random() < 0.5;
+    const baseY = high ? GROUND-118 : GROUND-36;
+    for (let i=0;i<n;i++){
+      const arc = high ? -Math.sin((i/(n-1))*Math.PI)*22 : 0;
+      fishes.push({x: W+20 + i*34, y: baseY + arc, w: 22, h: 14, ph: rand(0,6)});
+    }
+  }
+
+  // ====== Hitbox kucing ======
+  function catBox(){
+    return cat.duck && cat.onGround
+      ? {x: cat.x+6, y: cat.y-22, w: 40, h: 20}
+      : {x: cat.x+8, y: cat.y-34, w: 34, h: 32};
+  }
+
+  // ====== Update ======
+  function update(dt){
+    t += dt;
+    if (state !== 'play') {
+      // animasi idle di layar awal
+      if (state === 'ready') { cat.anim += 0.05*dt; groundOff = (groundOff + 1*dt) % 64; }
+      updateParticles(dt);
+      return;
+    }
+
+    // Kecepatan naik perlahan; batas atas dijaga agar tetap ramah pemula.
+    speed = Math.min(4.2 + meters()/260, 8.5);
+    dist += speed * dt;
+    groundOff = (groundOff + speed*dt) % 64;
+
+    // Lompat
+    cat.duck = input.duckHeld;
+    if (input.jumpQueued && cat.onGround){
+      cat.vy = -10.8; cat.onGround = false; sfx.jump();
+      for (let i=0;i<5;i++) particles.push({x: cat.x+18, y: GROUND, vx: rand(-2,0), vy: rand(-1.5,-0.3), life: rand(14,22), c:'#d9a38a', s: 3});
+    }
+    input.jumpQueued = false;
+    if (!cat.onGround){
+      let g = (input.jumpHeld && cat.vy < 0) ? 0.48 : 0.78;
+      if (input.duckHeld) g += 0.9; // turun lebih cepat saat menunduk
+      cat.vy += g*dt;
+      cat.y += cat.vy*dt;
+      if (cat.y >= GROUND){ cat.y = GROUND; cat.vy = 0; cat.onGround = true; }
+    }
+    cat.anim += (speed/28)*dt;
+    if (cat.blink > 0) cat.blink -= dt; else if (Math.random() < 0.006*dt) cat.blink = 8;
+
+    // Spawn
+    spawnIn -= speed*dt;
+    if (spawnIn <= 0){ spawnObstacle(); spawnIn = rand(470, 690) + speed*22; }
+    fishIn -= speed*dt;
+    if (fishIn <= 0){ spawnFish(); fishIn = rand(560, 920); }
+
+    // Gerakkan
+    const box = catBox();
+    for (const o of obstacles){
+      o.x -= (o.type === 'bird' ? speed*1.15 : speed)*dt;
+      if (o.type === 'bird') o.flap += 0.25*dt;
+      const shrink = 4;
+      if (hit(box, {x:o.x+shrink, y:o.y+shrink, w:o.w-shrink*2, h:o.h-shrink})) { gameOver(); return; }
+    }
+    obstacles = obstacles.filter(o => o.x + o.w > -40);
+
+    for (const f of fishes){
+      f.x -= speed*dt; f.ph += 0.1*dt;
+      if (!f.got && hit(box, {x:f.x, y:f.y + Math.sin(f.ph)*3, w:f.w, h:f.h})){
+        f.got = true; fishCount++; sfx.fish();
+        for (let i=0;i<8;i++) particles.push({x:f.x+11, y:f.y+7, vx: rand(-2.5,2.5), vy: rand(-3,1), life: rand(16,26), c:'#ffd166', s: 3});
+      }
+    }
+    fishes = fishes.filter(f => !f.got && f.x + f.w > -30);
+
+    const m = meters();
+    if (Math.floor(m/100) > lastMile){ lastMile = Math.floor(m/100); sfx.mile(); }
+
+    updateParticles(dt);
+    updateHud();
+  }
+  function updateParticles(dt){
+    for (const p of particles){ p.x += p.vx*dt; p.y += p.vy*dt; p.vy += 0.25*dt; p.life -= dt; }
+    particles = particles.filter(p => p.life > 0);
+    if (shake > 0) shake = Math.max(0, shake - 0.6*dt);
+  }
+
+  // ====== Gambar ======
+  function nightAmount(){
+    const p = biomeProgress();
+    // Siang di awal biome, malam di bagian tengah-akhir, lalu fajar.
+    if (p < 0.48) return 0;
+    if (p < 0.62) return (p - 0.48) / 0.14;
+    if (p < 0.88) return 1;
+    return 1 - (p - 0.88) / 0.12;
+  }
+
+  function drawSky(n, biome){
+    const palettes = {
+      city: ['#5b3a8c','#e8708a','#ffbe7a'],
+      beach:['#39a9d6','#70d6e8','#ffe0a3'],
+      rain: ['#426b78','#668d88','#a7b9a0']
+    };
+    const pal = palettes[biome.kind];
+    const g = ctx.createLinearGradient(0,0,0,GROUND);
+    g.addColorStop(0, mix(pal[0], '#080d22', n));
+    g.addColorStop(0.55, mix(pal[1], '#1d2945', n));
+    g.addColorStop(1, mix(pal[2], '#30334b', n));
+    ctx.fillStyle = g; ctx.fillRect(0,0,W,GROUND);
+
+    if (n > 0.05){
+      ctx.fillStyle = `rgba(255,245,220,${n*0.9})`;
+      for (let i=0;i<40;i++){
+        const sx = (i*97 + 13) % W, sy = (i*53 + 7) % 150;
+        const tw = (Math.sin(t*0.05 + i) + 1)/2;
+        ctx.fillRect(sx, sy, tw > 0.7 ? 2 : 1, tw > 0.7 ? 2 : 1);
+      }
+    }
+    const sunY = lerp(145, 62, n);
+    ctx.fillStyle = mix(biome.kind === 'beach' ? '#fff2a8' : '#ffe08a','#e7edff',n);
+    ctx.beginPath(); ctx.arc(620, sunY, lerp(34, 20, n), 0, Math.PI*2); ctx.fill();
+    if (n > 0.5){
+      ctx.fillStyle = '#080d22'; ctx.globalAlpha = (n-0.5)*2;
+      ctx.beginPath(); ctx.arc(630, sunY-6, 18, 0, Math.PI*2); ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+    ctx.fillStyle = mix(biome.kind === 'rain' ? '#a9c4bf' : '#ffd3c2', '#3a4263', n);
+    for (const c of clouds){
+      const cx = ((c.x - dist*0.08) % (W+200) + (W+200)) % (W+200) - 100;
+      const z = c.s;
+      ctx.fillRect(cx, c.y, 60*z, 10*z);
+      ctx.fillRect(cx+12*z, c.y-8*z, 30*z, 10*z);
+      ctx.fillRect(cx+28*z, c.y-4*z, 22*z, 6*z);
+    }
+    if (biome.kind === 'rain'){
+      // Awan hujan gelap, bahkan ketika malam.
+      ctx.fillStyle = `rgba(35,55,68,${0.28 + n*0.18})`;
+      for (let i=0;i<7;i++){
+        const x = (i*137 - dist*0.13) % (W+120);
+        ctx.fillRect((x+W+120)%(W+120)-50, 72+(i%3)*18, 74, 12);
+      }
+    }
+  }
+
+  function drawCity(layer, par, baseY, col, winCol, n){
+    const off = (dist*par) % layer.total;
+    for (let rep = 0; rep < 2; rep++){
+      for (const b of layer.arr){
+        const x = b.x - off + rep*layer.total;
+        if (x > W || x + b.w < 0) continue;
+        ctx.fillStyle = col;
+        ctx.fillRect(x, baseY - b.h, b.w, b.h);
+        if (b.ant) ctx.fillRect(x + b.w/2 - 1, baseY - b.h - 14, 2, 14);
+        if (n > 0.15){
+          ctx.fillStyle = winCol;
+          ctx.globalAlpha = Math.min(1, n*1.3);
+          for (const [wx,wy] of b.wins) ctx.fillRect(x+wx, baseY-b.h+wy, 4, 5);
+          ctx.globalAlpha = 1;
+        }
+      }
+    }
+  }
+
+  function drawBeach(n){
+    // Laut di kejauhan, garis ombak, pasir dan pohon kelapa.
+    ctx.fillStyle = mix('#39a9c8','#183d5b',n);
+    ctx.fillRect(0, 174, W, 76);
+    ctx.fillStyle = mix('#bcecf0','#526d82',n);
+    for (let i=0;i<9;i++){
+      const x = ((i*112 - dist*0.45) % (W+100) + W+100)%(W+100)-50;
+      const y = 188 + (i%3)*15;
+      ctx.fillRect(x, y, 42, 2);
+      ctx.fillRect(x+12, y+4, 25, 2);
+    }
+    // Siluet pulau kecil.
+    ctx.fillStyle = mix('#438b75','#263e4b',n);
+    ctx.fillRect(510, 160, 180, 15);
+    // Pohon kelapa pixel-art.
+    for (let i=0;i<4;i++){
+      const x = ((i*245 + 70 - dist*0.18) % (W+160) + W+160)%(W+160)-80;
+      ctx.strokeStyle = mix('#79533a','#443d45',n);
+      ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(x,178); ctx.lineTo(x+7,105); ctx.stroke();
+      ctx.fillStyle = mix('#267c50','#244a48',n);
+      for(let k=0;k<5;k++){
+        const ang = -Math.PI*0.9 + k*0.48;
+        ctx.beginPath(); ctx.ellipse(x+7+Math.cos(ang)*22,106+Math.sin(ang)*10,20,5,ang,0,Math.PI*2); ctx.fill();
+      }
+    }
+    ctx.fillStyle = mix('#f4d18a','#796b70',n);
+    ctx.fillRect(0, 218, W, H-218);
+    ctx.fillStyle = mix('#d9b36f','#655b65',n);
+    for(let x=-(groundOff%28);x<W;x+=28) ctx.fillRect(x,230+(x%3),15,2);
+  }
+
+  function drawRainforest(n){
+    // Lapisan bukit dan pepohonan lebat.
+    ctx.fillStyle = mix('#397b62','#172f3c',n);
+    ctx.beginPath(); ctx.moveTo(0,205);
+    for(let x=0;x<=W;x+=80) ctx.lineTo(x,155+Math.sin(x*0.02)*18);
+    ctx.lineTo(W,250); ctx.lineTo(0,250); ctx.closePath(); ctx.fill();
+    for(let i=0;i<13;i++){
+      const x=((i*73-dist*0.24)%(W+100)+W+100)%(W+100)-50;
+      const h=55+(i%4)*16;
+      ctx.fillStyle=mix(i%2?'#236b4d':'#2e8056','#173d42',n);
+      ctx.fillRect(x+14,GROUND-h,8,h);
+      for(let j=0;j<3;j++){
+        ctx.beginPath(); ctx.arc(x+18,GROUND-h+12+j*13,20-j*2,0,Math.PI*2); ctx.fill();
+      }
+    }
+    ctx.fillStyle=mix('#39734a','#1b3439',n);
+    ctx.fillRect(0,GROUND-8,W,H-GROUND+8);
+    // Pakis dan semak di tepi jalur.
+    for(let x=-(groundOff%48);x<W;x+=48){
+      ctx.fillStyle=mix('#65a85c','#31534b',n);
+      ctx.fillRect(x+5,GROUND-17,3,10);
+      ctx.fillRect(x,GROUND-20,10,3);
+      ctx.fillRect(x+10,GROUND-24,9,3);
+    }
+  }
+
+  function drawGround(n, biome){
+    if (biome.kind === 'city'){
+      ctx.fillStyle = mix('#b4532f','#342b3d',n);
+      ctx.fillRect(0,GROUND,W,H-GROUND);
+      ctx.fillStyle = mix('#8e3b22','#282437',n);
+      for(let row=0;row<4;row++){
+        const y=GROUND+8+row*12, shift=(row%2)*16;
+        for(let x=-64+shift-(groundOff%32);x<W+32;x+=32){
+          ctx.fillRect(x,y,30,2); ctx.fillRect(x+28,y-10,2,12);
+        }
+      }
+      ctx.fillStyle=mix('#7a2f1c','#241e31',n); ctx.fillRect(0,GROUND-1,W,5);
+      ctx.fillStyle=mix('#d9744a','#514052',n);
+      for(let x=-(groundOff%16);x<W;x+=16) ctx.fillRect(x,GROUND-1,10,2);
+    } else if (biome.kind === 'beach'){
+      ctx.fillStyle=mix('#e7c27d','#5e5863',n); ctx.fillRect(0,GROUND-2,W,H-GROUND+2);
+      ctx.fillStyle=mix('#c69c5e','#4a4a5c',n);
+      for(let x=-(groundOff%35);x<W;x+=35){ctx.fillRect(x,GROUND+12,22,2);ctx.fillRect(x+12,GROUND+32,12,2);}
+    } else {
+      ctx.fillStyle=mix('#536f42','#253c3e',n); ctx.fillRect(0,GROUND-2,W,H-GROUND+2);
+      ctx.fillStyle=mix('#304d35','#1a3037',n);
+      for(let x=-(groundOff%24);x<W;x+=24){ctx.fillRect(x,GROUND+8,18,3);ctx.fillRect(x+7,GROUND+24,10,2);}
+    }
+  }
+
+  function drawRain(n){
+    ctx.save();
+    ctx.strokeStyle = `rgba(190,220,235,${0.32+n*0.12})`;
+    ctx.lineWidth = 1.4;
+    for(let i=0;i<85;i++){
+      const x=(i*47 - dist*1.8 + t*2)%(W+40);
+      const y=(i*31 + t*8)%(H+20);
+      ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x-5,y+13); ctx.stroke();
+    }
+    ctx.restore();
+    // Genangan kecil di permukaan jalur.
+    ctx.fillStyle=`rgba(145,195,210,${0.16+n*0.08})`;
+    for(let x=20;x<W;x+=97) ctx.fillRect((x+dist*0.3)%W,GROUND+18+(x%3)*8,22,2);
+  }
+
+  function drawBiomeObstacle(o,n,biome){
+    if(biome.kind==='city'){
+      if(o.type==='chimney') drawChimney(o,n);
+      else if(o.type==='pot') drawPot(o,n);
+      else drawBird(o);
+      return;
+    }
+    if(o.type==='bird'){ drawBird(o); return; }
+    if(biome.kind==='beach'){
+      // Batu karang atau gundukan pasir menggantikan cerobong/pot.
+      ctx.fillStyle=mix(o.type==='chimney'?'#8b7864':'#d6a95f','#555565',n);
+      ctx.beginPath();
+      ctx.moveTo(o.x,o.y+o.h); ctx.lineTo(o.x+o.w*0.12,o.y+o.h*0.45);
+      ctx.lineTo(o.x+o.w*0.48,o.y); ctx.lineTo(o.x+o.w*0.86,o.y+o.h*0.35);
+      ctx.lineTo(o.x+o.w,o.y+o.h); ctx.closePath(); ctx.fill();
+      ctx.fillStyle='rgba(255,240,190,.35)'; ctx.fillRect(o.x+o.w*.35,o.y+o.h*.3,5,3);
+    } else {
+      // Tunggul dan jamur di hutan hujan.
+      if(o.type==='chimney'){
+        ctx.fillStyle=mix('#76503a','#493b3b',n); ctx.fillRect(o.x+4,o.y+5,o.w-8,o.h-5);
+        ctx.fillStyle=mix('#a9784c','#5b4b48',n); ctx.fillRect(o.x,o.y,o.w,9);
+        ctx.fillStyle='#4b8c53'; ctx.fillRect(o.x+5,o.y-4,5,5); ctx.fillRect(o.x+o.w-9,o.y-3,5,4);
+      } else {
+        ctx.fillStyle=mix('#e6a1b2','#825c80',n);
+        ctx.fillRect(o.x+2,o.y+8,o.w-4,8);
+        ctx.fillRect(o.x+6,o.y+3,o.w-12,6);
+        ctx.fillStyle=mix('#f0d7c7','#b9a8c4',n); ctx.fillRect(o.x+o.w/2-2,o.y+14,4,o.h-14);
+      }
+    }
+  }
+
+  function drawCat(){
+    const x = Math.round(cat.x), y = Math.round(cat.y);
+    const O = '#f2852e', D = '#c2561a', Wt = '#fff1df', K = '#1d1020', P = '#ff8fa3';
+    const f = Math.floor(cat.anim) % 2;
+    const sway = Math.round(Math.sin(t*0.18)*2);
+    if (cat.duck && cat.onGround){
+      // ekor rendah
+      ctx.fillStyle = O; ctx.fillRect(x-6, y-15+sway, 12, 4);
+      // badan pipih
+      ctx.fillRect(x+4, y-18, 34, 11);
+      ctx.fillStyle = D; ctx.fillRect(x+11,y-18,4,6); ctx.fillRect(x+19,y-18,4,7); ctx.fillRect(x+27,y-18,3,5);
+      ctx.fillStyle = Wt; ctx.fillRect(x+9, y-9, 24, 2);
+      // kaki
+      ctx.fillStyle = O;
+      const lo = f ? 2 : -2;
+      ctx.fillRect(x+7+lo, y-7, 4, 7); ctx.fillRect(x+14-lo, y-7, 4, 7);
+      ctx.fillRect(x+27+lo, y-7, 4, 7); ctx.fillRect(x+33-lo, y-7, 4, 7);
+      // kepala
+      ctx.fillStyle = O; ctx.fillRect(x+34, y-24, 18, 14);
+      ctx.fillRect(x+35, y-27, 6, 3); ctx.fillRect(x+45, y-27, 6, 3);
+      ctx.fillStyle = D; ctx.fillRect(x+41, y-24, 4, 3);
+      ctx.fillStyle = Wt; ctx.fillRect(x+44, y-17, 8, 6);
+      ctx.fillStyle = K; ctx.fillRect(x+46, y-21, 3, cat.blink > 0 ? 1 : 3);
+      ctx.fillStyle = P; ctx.fillRect(x+50, y-17, 2, 2);
+      return;
+    }
+    // ekor
+    ctx.fillStyle = O;
+    ctx.fillRect(x+1, y-34+sway, 4, 14);
+    ctx.fillRect(x+3, y-22, 6, 4);
+    ctx.fillStyle = D; ctx.fillRect(x+1, y-34+sway, 4, 3);
+    // badan
+    ctx.fillStyle = O; ctx.fillRect(x+6, y-25, 28, 14);
+    ctx.fillStyle = D; ctx.fillRect(x+12,y-25,4,8); ctx.fillRect(x+20,y-25,4,9); ctx.fillRect(x+28,y-25,3,7);
+    ctx.fillStyle = Wt; ctx.fillRect(x+10, y-14, 20, 3);
+    // kaki
+    ctx.fillStyle = O;
+    if (!cat.onGround){
+      ctx.fillRect(x+6, y-13, 8, 4); ctx.fillRect(x+11, y-11, 4, 5);
+      ctx.fillRect(x+28, y-13, 8, 4); ctx.fillRect(x+33, y-11, 4, 5);
+    } else {
+      const a = f ? 2 : -2;
+      ctx.fillRect(x+8+a, y-11, 4, 11); ctx.fillRect(x+14-a, y-11, 4, 11);
+      ctx.fillRect(x+25+a, y-11, 4, 11); ctx.fillRect(x+31-a, y-11, 4, 11);
+      ctx.fillStyle = Wt;
+      ctx.fillRect(x+8+a, y-2, 4, 2); ctx.fillRect(x+25+a, y-2, 4, 2);
+    }
+    // kepala
+    ctx.fillStyle = O; ctx.fillRect(x+28, y-37, 18, 15);
+    ctx.fillRect(x+29, y-41, 5, 4); ctx.fillRect(x+30, y-43, 3, 2);
+    ctx.fillRect(x+40, y-41, 5, 4); ctx.fillRect(x+41, y-43, 3, 2);
+    ctx.fillStyle = P; ctx.fillRect(x+30, y-40, 3, 2); ctx.fillRect(x+41, y-40, 3, 2);
+    ctx.fillStyle = D; ctx.fillRect(x+34, y-37, 5, 3); ctx.fillRect(x+28, y-31, 3, 2);
+    ctx.fillStyle = Wt; ctx.fillRect(x+38, y-29, 8, 6);
+    ctx.fillStyle = K; ctx.fillRect(x+40, y-34, 3, cat.blink > 0 ? 1 : 3);
+    ctx.fillStyle = P; ctx.fillRect(x+44, y-29, 2, 2);
+    // kumis
+    ctx.fillStyle = 'rgba(255,241,223,.8)';
+    ctx.fillRect(x+46, y-27, 5, 1); ctx.fillRect(x+46, y-25, 4, 1);
+  }
+
+  function drawChimney(o, n){
+    const brick = mix('#a8432f','#55262a',n), mortar = mix('#7a2c1f','#381619',n);
+    ctx.fillStyle = brick; ctx.fillRect(o.x, o.y+6, o.w, o.h-6);
+    ctx.fillStyle = mortar;
+    for (let yy = o.y+12, r = 0; yy < GROUND; yy += 7, r++){
+      ctx.fillRect(o.x, yy, o.w, 1);
+      for (let xx = o.x + (r%2 ? 6 : 0); xx < o.x+o.w; xx += 12) ctx.fillRect(xx, yy-6, 1, 6);
+    }
+    ctx.fillStyle = mix('#5b5160','#2a2436',n); ctx.fillRect(o.x-3, o.y, o.w+6, 7);
+    // asap
+    ctx.fillStyle = `rgba(230,220,235,${0.35 - n*0.2})`;
+    for (let i=0;i<3;i++){
+      const k = ((t*0.6 + i*12) % 36);
+      ctx.fillRect(o.x + o.w/2 - 4 + Math.sin((t+i*20)*0.08)*4 - k*0.3, o.y - 6 - k, 8 - i, 8 - i);
+    }
+  }
+  function drawPot(o, n){
+    // daun
+    ctx.fillStyle = mix('#3f9a55','#1f4d33',n);
+    const lx = o.x + o.w/2;
+    ctx.fillRect(lx-2, o.y, 4, 12);
+    if (o.leaf === 0){ ctx.fillRect(lx-9, o.y+3, 8, 4); ctx.fillRect(lx+1, o.y+1, 8, 4); }
+    else if (o.leaf === 1){ ctx.fillRect(lx-8, o.y+5, 16, 4); ctx.fillStyle = mix('#ff6f91','#7d3651',n); ctx.fillRect(lx-3, o.y-3, 6, 5); }
+    else { ctx.fillRect(lx-10, o.y+6, 6, 3); ctx.fillRect(lx+4, o.y+3, 6, 3); ctx.fillRect(lx-6, o.y+1, 4, 6); }
+    // pot
+    const py = o.y + 12;
+    ctx.fillStyle = mix('#d06a3c','#64302a',n);
+    ctx.fillRect(o.x-1, py, o.w+2, 5);
+    ctx.beginPath();
+    ctx.moveTo(o.x+1, py+5); ctx.lineTo(o.x+o.w-1, py+5); ctx.lineTo(o.x+o.w-4, GROUND); ctx.lineTo(o.x+4, GROUND); ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = mix('#a64f2a','#4a2321',n); ctx.fillRect(o.x+4, py+9, o.w-8, 2);
+  }
+  function drawBird(o){
+    const x = Math.round(o.x), y = Math.round(o.y);
+    const up = Math.sin(o.flap) > 0;
+    ctx.fillStyle = '#8f96a8'; ctx.fillRect(x+6, y+6, 22, 9);
+    ctx.fillStyle = '#6c7488'; ctx.fillRect(x, y+4, 10, 8);
+    ctx.fillStyle = '#4fb38a'; ctx.fillRect(x+6, y+7, 4, 5);
+    ctx.fillStyle = '#1d1020'; ctx.fillRect(x+3, y+6, 2, 2);
+    ctx.fillStyle = '#f0a04b'; ctx.fillRect(x-3, y+8, 3, 2);
+    ctx.fillStyle = '#5e6578'; ctx.fillRect(x+26, y+7, 8, 5);
+    ctx.fillStyle = '#a7aec0';
+    if (up){ ctx.fillRect(x+13, y-2, 12, 8); ctx.fillRect(x+17, y-6, 8, 4); }
+    else { ctx.fillRect(x+13, y+12, 12, 6); ctx.fillRect(x+17, y+17, 8, 3); }
+  }
+  function drawFish(f){
+    const x = Math.round(f.x), y = Math.round(f.y + Math.sin(f.ph)*3);
+    ctx.fillStyle = 'rgba(255,209,102,.25)'; ctx.fillRect(x-3, y-3, f.w+6, f.h+6);
+    ctx.fillStyle = '#ffd166'; ctx.fillRect(x+4, y+3, 14, 8); ctx.fillRect(x+6, y+1, 10, 12);
+    ctx.fillStyle = '#f4a53c'; ctx.fillRect(x, y+2, 4, 4); ctx.fillRect(x, y+8, 4, 4); ctx.fillRect(x+3, y+5, 3, 4);
+    ctx.fillStyle = '#1d1020'; ctx.fillRect(x+14, y+5, 2, 2);
+    ctx.fillStyle = '#fff3c4'; ctx.fillRect(x+8, y+4, 4, 1);
+  }
+
+  function draw(){
+    const n = nightAmount();
+    const biome = currentBiome();
+    ctx.save();
+    if (shake > 0) ctx.translate(rand(-shake,shake)*0.5, rand(-shake,shake)*0.5);
+    drawSky(n,biome);
+    if (biome.kind === 'city'){
+      drawCity(farCity,0.15,GROUND-20,mix('#9c5a8a','#20233f',n),'#ffe6a0',n);
+      drawCity(nearCity,0.35,GROUND,mix('#6b3a6e','#171b35',n),'#ffd166',n);
+    } else if (biome.kind === 'beach'){
+      drawBeach(n);
+    } else {
+      drawRainforest(n);
+    }
+    drawGround(n,biome);
+    if (biome.kind === 'rain') drawRain(n);
+    for (const f of fishes) drawFish(f);
+    for (const o of obstacles) drawBiomeObstacle(o,n,biome);
+
+    ctx.fillStyle='rgba(40,10,20,.3)';
+    const sh=Math.max(0.4,1-(GROUND-cat.y)/120);
+    ctx.fillRect(cat.x+8+(1-sh)*15,GROUND+1,34*sh,3);
+    if(state!=='over'||Math.floor(t/4)%2===0) drawCat();
+    for(const p of particles){ctx.fillStyle=p.c;ctx.fillRect(p.x,p.y,p.s,p.s);}
+
+    // Label biome dan penanda pergantian area.
+    ctx.fillStyle='rgba(18,10,28,.42)';
+    ctx.fillRect(12,12,180,28);
+    ctx.fillStyle='#fff1df';
+    ctx.font='700 13px Rubik, sans-serif';
+    ctx.textAlign='left';
+    ctx.fillText(`${biome.name} · ${Math.round(biomeProgress()*100)}%`,22,31);
+
+    if(state==='play' && meters()>0 && meters()%1000<4){
+      ctx.fillStyle='#fff1df'; ctx.font='700 22px Silkscreen, monospace';
+      ctx.textAlign='center'; ctx.fillText('AREA BARU!',W/2,76);
+    }
+    if(state==='pause'){
+      ctx.fillStyle='rgba(18,10,28,.55)';ctx.fillRect(0,0,W,H);
+      ctx.fillStyle='#fff1df';ctx.font='700 26px Silkscreen, monospace';ctx.textAlign='center';
+      ctx.fillText('JEDA',W/2,H/2-6);
+      ctx.font='400 14px Rubik, sans-serif';ctx.fillText('Tekan P atau ketuk untuk lanjut',W/2,H/2+20);
+    }
+    ctx.restore();
+  }
+
+  // ====== Loop ======
+  let last = performance.now();
+  function loop(now){
+    const dt = Math.min((now - last) / 16.667, 2); // batasi lonjakan saat tab sempat tertinggal
+    last = now;
+    update(dt);
+    draw();
+    requestAnimationFrame(loop);
+  }
+  reset();
+  requestAnimationFrame(loop);
+
+  // ====== Kontrol ======
+  function pressJump(){
+    if (state === 'ready') { start(); return; }
+    if (state === 'pause') { state = 'play'; return; }
+    if (state === 'over') { if (performance.now() - overAt > 500) start(); return; }
+    input.jumpHeld = true; input.jumpQueued = true;
+  }
+  function releaseJump(){ input.jumpHeld = false; }
+
+  document.addEventListener('keydown', e => {
+    const k = e.code;
+    if (k === 'Space' || k === 'ArrowUp' || k === 'KeyW'){
+      e.preventDefault();
+      if (e.repeat) return;
+      if (document.activeElement && document.activeElement.tagName === 'BUTTON' && state !== 'play') { document.activeElement.blur(); }
+      pressJump();
+    } else if (k === 'ArrowDown' || k === 'KeyS'){
+      e.preventDefault(); input.duckHeld = true;
+    } else if (k === 'KeyP' || k === 'Escape'){
+      if (state === 'play') state = 'pause'; else if (state === 'pause') state = 'play';
+    } else if (k === 'Enter' && state === 'over' && performance.now() - overAt > 500){
+      e.preventDefault(); start();
+    }
+  });
+  document.addEventListener('keyup', e => {
+    if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') releaseJump();
+    if (e.code === 'ArrowDown' || e.code === 'KeyS') input.duckHeld = false;
+  });
+  window.addEventListener('blur', () => { input.jumpHeld = false; input.duckHeld = false; });
+
+  // Ketuk kanvas = lompat, geser ke bawah = nunduk
+  let touchY = null;
+  cv.addEventListener('pointerdown', e => { e.preventDefault(); touchY = e.clientY; pressJump(); });
+  cv.addEventListener('pointermove', e => { if (touchY !== null && e.clientY - touchY > 25 && state === 'play') { input.duckHeld = true; input.jumpHeld = false; } });
+  const endTouch = () => { touchY = null; releaseJump(); input.duckHeld = false; };
+  cv.addEventListener('pointerup', endTouch);
+  cv.addEventListener('pointercancel', endTouch);
+  cv.addEventListener('pointerleave', endTouch);
+
+  function holdButton(el, down, up){
+    el.addEventListener('pointerdown', e => { e.preventDefault(); el.setPointerCapture?.(e.pointerId); el.classList.add('on'); down(); });
+    const off = () => { el.classList.remove('on'); up(); };
+    el.addEventListener('pointerup', off); el.addEventListener('pointercancel', off); el.addEventListener('pointerleave', off);
+    el.addEventListener('contextmenu', e => e.preventDefault());
+  }
+  holdButton($('padJump'), () => { if (state === 'ready' || state === 'over' || state === 'pause') pressJump(); else { input.jumpHeld = true; input.jumpQueued = true; } }, releaseJump);
+  holdButton($('padDuck'), () => { if (state === 'play') input.duckHeld = true; }, () => { input.duckHeld = false; });
+
+  $('startBtn').addEventListener('click', start);
+  $('retryBtn').addEventListener('click', start);
+
+  document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'play') state = 'pause'; });
+})();
+</script>
+</body>
+</html>

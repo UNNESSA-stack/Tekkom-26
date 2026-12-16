@@ -1,0 +1,28 @@
+============================================================
+BALLORIA — Run Beyond Glory
+Proyek Akhir Mata Kuliah Pengantar Pemrograman
+============================================================
+
+Nama          : [Isi Nama Lengkap]
+NIM           : 2605110028
+Mata Kuliah   : Pengantar Pemrograman
+
+------------------------------------------------------------
+CARA MENJALANKAN GAME
+------------------------------------------------------------
+1. Demo Online (Langsung Main di HP / Laptop):
+   https://balloria.netlify.app/
+
+2. Versi Offline (Tanpa Internet):
+   Ekstrak file ZIP ini, lalu klik dua kali file "index.html"
+   di browser modern (Google Chrome / Microsoft Edge / Firefox).
+
+------------------------------------------------------------
+DOKUMENTASI & STRUKTUR KODE
+------------------------------------------------------------
+Lihat file "README.md" untuk:
+- Fitur utama (3 Stadion Day/Night, 5 Karakter, 3 Mode, 8 Misi)
+- Penjelasan arsitektur 9 modul JavaScript murni (Vanilla JS)
+- Panduan presentasi & pemetaan materi Pengantar Pemrograman
+- Ringkasan hasil pengujian keseimbangan & responsivitas
+============================================================

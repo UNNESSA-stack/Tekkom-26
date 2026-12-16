@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>TOKYO TALES</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-screen="title">
+  <!-- Latar animasi Jepang Pixel (digambar oleh js/scenery.js) -->
+  <canvas id="menu-bg"></canvas>
+
+  <main id="app">
+
+    <!-- ========== 1. LAYAR AWAL (di tengah layar) ========== -->
+    <section id="screen-title" class="screen title">
+      <h1 class="brand"><span class="b1">TOKYOTALES</span><span class="b2">A World of Mini Adventures</span></h1>
+      <p class="tagline">Berlari dan terbang melintasi negeri sakura bersama Doraemon!</p>
+      <div class="menu-buttons">
+        <button class="btn btn-play" data-go="select">Main</button>
+        <button class="btn" data-go="characters">Karakter</button>
+        <button class="btn" data-go="settings">Pengaturan</button>
+        <button class="btn" data-go="howto">Cara main</button>
+      </div>
+      <p style="margin: 4px 0 0; font-size: 12px; opacity: .45; letter-spacing: 1px;">
+        game by Lia Ananda
+      </p>
+    </section>
+
+    <!-- ========== 2. PILIH GAME ========== -->
+    <section id="screen-select" class="screen" hidden>
+      <header class="top"><button class="btn btn-small" data-go="title">← Kembali</button><h2>Pilih game</h2></header>
+      <div id="select-grid" class="grid"></div>
+    </section>
+
+    <!-- ========== 3. PILIH KARAKTER ========== -->
+    <section id="screen-characters" class="screen" hidden>
+      <header class="top"><button class="btn btn-small" data-go="title">← Kembali</button><h2>Pilih karakter</h2></header>
+      <p class="note">Karakter yang dipilih dipakai di semua game. Pilih "Otomatis" untuk memakai karakter bawaan tiap game.</p>
+      <div id="character-grid" class="char-grid"></div>
+    </section>
+
+    <!-- ========== 4. PENGATURAN ========== -->
+    <section id="screen-settings" class="screen" hidden>
+      <header class="top"><button class="btn btn-small" data-go="title">← Kembali</button><h2>Pengaturan</h2></header>
+      <div class="panel">
+        <div class="row"><span>Suara</span><button id="sound-btn" class="btn btn-small"></button></div>
+        <div class="row"><span>Kecepatan game</span>
+          <div class="seg">
+            <button class="btn btn-small" data-diff="0">Santai</button>
+            <button class="btn btn-small" data-diff="1">Normal</button>
+            <button class="btn btn-small" data-diff="2">Ngebut</button>
+          </div>
+        </div>
+        <div class="row"><span>Tombol layar sentuh</span>
+          <div class="seg">
+            <button class="btn btn-small" data-touch="auto">Otomatis</button>
+            <button class="btn btn-small" data-touch="on">Nyala</button>
+            <button class="btn btn-small" data-touch="off">Mati</button>
+          </div>
+        </div>
+        <div class="row"><span>Warna lembut</span><button id="soft-btn" class="btn btn-small"></button></div>
+        <div class="row"><span>Layar penuh saat main</span><button id="fullscreen-btn" class="btn btn-small"></button></div>
+        <div class="row"><span>Skor tertinggi</span><button id="reset-btn" class="btn btn-small btn-danger">Hapus semua</button></div>
+      </div>
+    </section>
+
+    <!-- ========== 5. CARA MAIN ========== -->
+    <section id="screen-howto" class="screen" hidden>
+      <header class="top"><button class="btn btn-small" data-go="title">← Kembali</button><h2>Cara main</h2></header>
+      <div id="howto-list" class="panel"></div>
+    </section>
+
+    <!-- ========== 6. LAYAR BERMAIN ========== -->
+    <section id="screen-play" class="screen" hidden>
+      <header class="top">
+        <button id="back-btn" class="btn btn-small">← Pilih game</button>
+        <span id="hint" class="hint"></span>
+        <button id="full-btn" class="btn btn-small">⛶ Layar penuh</button>
+      </header>
+      <div id="hud">
+        <div class="pill">Score : <span id="score">0</span> m</div>
+        <div class="pill pill-lives" id="lives" title="Nyawa">❤️❤️❤️</div>
+        <div class="pill"><span id="coin-label">Dorayaki</span> : <span id="coins">0</span></div>
+      </div>
+      <div class="stage">
+        <div class="canvas-wrap">
+          <canvas id="canvas" width="640" height="360"></canvas>
+          <div id="game-over" hidden>
+            <h2>Game Over</h2>
+            <p>Skor Kamu: <b id="final-score">0</b> m</p>
+            <p id="new-best" hidden>Rekor baru!</p>
+            <div class="over-buttons">
+              <button id="retry-btn" class="btn btn-play btn-small">Retry</button>
+              <button id="menu-btn" class="btn btn-small">Pilih game</button>
+            </div>
+          </div>
+        </div>
+        <div id="touch-controls"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========== PERATURAN ========== -->
+  <div id="rules" class="modal" hidden role="dialog" aria-modal="true">
+    <div class="modal-panel">
+      <h2 id="rules-title"></h2>
+      <canvas id="rules-preview" width="640" height="360"></canvas>
+      <p id="rules-goal" class="goal"></p>
+      <ul id="rules-list"></ul>
+      <div class="modal-buttons">
+        <button id="rules-back" class="btn btn-small">Kembali</button>
+        <button id="rules-ok" class="btn btn-play">OK, Main!</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/core.js"></script>
+  <script src="js/effects2.js"></script>
+  <script src="js/characters2.js"></script>
+  <script src="js/scenery2.js"></script>
+  <script src="js/games/dino.js"></script>
+  <script src="js/games/flappy.js"></script>
+  <script src="js/main2.js"></script>
+  <script src="js/tampilan/layar-penuh.js"></script>
+  <script src="js/tampilan/warna.js"></script>
+  <script src="js/tampilan/font-tulisan.js"></script>
+  <script src="js/menu/tombol-menu.js"></script>
+  <script src="js/menu/cara-main.js"></script>
+  <script src="js/menu/tombol-cerah.js"></script>
+  <script src="js/menu/judul.js"></script>
+  <script src="js/dunia/rintangan.js"></script>
+  <script src="js/dunia/bayangan.js"></script>
+  <script src="js/dunia/matahari-bulan.js"></script>
+  <script src="js/dunia/latar.js"></script>
+  <script src="js/dunia/suasana.js"></script>
+  <script src="js/dunia/kembang-api.js"></script>
+  <script src="js/dunia/pasang.js"></script>
+  <script src="js/fitur/lompat.js"></script>
+  <script src="js/fitur/jeda.js"></script>
+  <script src="js/menu/maskot.js"></script>
+</body>
+</html>

@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#070826">
+  <title>COSMIC DASH</title>
+  <link rel="icon" href="assets/images/ui/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main id="stage">
+    <canvas id="game-canvas" aria-label="Area permainan Cosmic Dash"></canvas>
+  </main>
+  <div id="hurt-vignette"></div>
+
+  <!-- ================= HUD ================= -->
+  <div id="hud">
+    <div class="hud-left">
+      <div class="panel vitals">
+        <b id="hud-level">LV 1</b>
+        <div id="hud-hp"></div>
+      </div>
+      <div id="powerups"></div>
+    </div>
+
+    <div class="hud-center">
+      <div id="hud-score">0</div>
+      <div id="hud-distance">0 m</div>
+      <div id="hud-combo"></div>
+      <div id="boss-bar">
+        <div class="boss-label"><strong id="boss-name">BOSS</strong><span id="boss-hp"></span></div>
+        <div class="boss-track"><div id="boss-fill"></div><i></i><i></i></div>
+      </div>
+    </div>
+
+    <div class="hud-right">
+      <div class="panel" id="hud-coin-box"><i class="coin"></i><span id="hud-coins">0</span></div>
+      <button class="icon-btn" data-action="pause" aria-label="Pause">
+        <svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zm6 0h4v14h-4z"/></svg>
+      </button>
+    </div>
+
+    <button id="skill-btn" data-control="skill" aria-label="Gunakan skill">
+      <span class="skill-face"><span id="skill-letter"></span></span>
+      <span id="skill-state">SIAP</span>
+      <small id="skill-name">Skill</small>
+    </button>
+    <button class="touch-btn" id="btn-slide" data-control="slide">SLIDE</button>
+    <button class="touch-btn" id="btn-jump" data-control="jump">JUMP</button>
+  </div>
+
+  <div id="banner" role="status" aria-live="polite"></div>
+
+  <!-- ================= MAIN MENU ================= -->
+  <section class="screen active" id="screen-menu">
+    <div class="wallet">
+      <div class="panel"><i class="coin"></i><span data-coins>0</span></div>
+      <div class="panel record"><small>HIGH SCORE</small><span id="menu-highscore">0</span></div>
+      <div class="panel record"><small>TERJAUH</small><span id="menu-distance">0 m</span></div>
+    </div>
+    <div class="menu-column">
+      <img class="logo" src="assets/images/ui/logo.svg" alt="COSMIC DASH">
+      <nav class="menu-buttons">
+        <button class="btn primary" data-action="play">PLAY</button>
+        <button class="btn" data-action="open" data-screen="characters">CHARACTER</button>
+        <button class="btn" data-action="open" data-screen="shop">SHOP</button>
+        <button class="btn" data-action="open" data-screen="settings">SETTINGS</button>
+        <button class="btn" data-action="open" data-screen="howto">HOW TO PLAY</button>
+      </nav>
+      <p class="pilot">Pilot: <span id="menu-pilot"></span></p>
+    </div>
+  </section>
+
+  <!-- ================= CHARACTER ================= -->
+  <section class="screen page" id="screen-characters" inert>
+    <header>
+      <button class="btn small" data-action="back">‹ BACK</button>
+      <h2>CHARACTER</h2>
+      <div class="panel"><i class="coin"></i><span data-coins>0</span></div>
+    </header>
+    <div class="char-layout">
+      <div id="char-list"></div>
+      <div class="char-stage">
+        <canvas id="char-preview" width="300" height="270"></canvas>
+        <div class="anim-tabs">
+          <button data-action="anim" data-state="idle">Idle</button>
+          <button data-action="anim" data-state="run">Run</button>
+          <button data-action="anim" data-state="jump">Jump</button>
+          <button data-action="anim" data-state="slide">Slide</button>
+          <button data-action="anim" data-state="skill">Skill</button>
+          <button data-action="anim" data-state="hurt">Damage</button>
+        </div>
+      </div>
+      <div id="char-detail" class="panel-block">
+        <h3 id="char-name"></h3>
+        <p class="role" id="char-title"></p>
+        <p id="char-desc"></p>
+        <div id="char-stats"></div>
+        <div id="char-skill"></div>
+        <button class="btn primary" id="char-select" data-action="select">PILIH</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SHOP ================= -->
+  <section class="screen page" id="screen-shop" inert>
+    <header>
+      <button class="btn small" data-action="back">‹ BACK</button>
+      <h2>SHOP</h2>
+      <div class="panel"><i class="coin"></i><span data-coins>0</span></div>
+    </header>
+    <div class="tabs">
+      <button data-action="tab" data-tab="upgrades">Upgrade &amp; Item</button>
+      <button data-action="tab" data-tab="cosmetics">Kosmetik</button>
+    </div>
+    <div id="shop-list"></div>
+  </section>
+
+  <!-- ================= SETTINGS ================= -->
+  <section class="screen page" id="screen-settings" inert>
+    <header>
+      <button class="btn small" data-action="back">‹ BACK</button>
+      <h2>SETTINGS</h2>
+      <span></span>
+    </header>
+    <div class="settings panel-block">
+      <label>Volume musik <output id="val-music"></output><input type="range" id="opt-music" min="0" max="100" step="5"></label>
+      <label>Volume SFX <output id="val-sfx"></output><input type="range" id="opt-sfx" min="0" max="100" step="5"></label>
+      <label class="check"><input type="checkbox" id="opt-shake"> Screen shake saat benturan</label>
+      <div class="row">
+        <button class="btn small" data-action="mute"><span class="when-sound">MUTE</span><span class="when-muted">UNMUTE</span></button>
+        <button class="btn small" data-action="fullscreen">FULLSCREEN</button>
+        <button class="btn small danger" data-action="reset">RESET DATA</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= HOW TO PLAY ================= -->
+  <section class="screen page" id="screen-howto" inert>
+    <header>
+      <button class="btn small" data-action="back">‹ BACK</button>
+      <h2>HOW TO PLAY</h2>
+      <span></span>
+    </header>
+    <div class="howto">
+      <article class="panel-block">
+        <h3>Kontrol</h3>
+        <dl>
+          <dt><kbd>SPACE</kbd> <kbd>↑</kbd></dt><dd>Lompat (tahan untuk lebih tinggi)</dd>
+          <dt><kbd>↓</kbd></dt><dd>Slide; di udara = turun cepat</dd>
+          <dt><kbd>→</kbd></dt><dd>Skill karakter</dd>
+          <dt><kbd>P</kbd> <kbd>ESC</kbd></dt><dd>Pause</dd>
+          <dt><kbd>M</kbd></dt><dd>Mute / unmute</dd>
+          <dt>Mouse</dt><dd>Klik kiri lompat, klik kanan slide, klik ikon skill</dd>
+          <dt>Sentuh</dt><dd>Tombol JUMP, SLIDE, dan ikon skill (tap layar = lompat)</dd>
+        </dl>
+      </article>
+      <article class="panel-block">
+        <h3>Hindari</h3>
+        <p><b>Lompati</b> asteroid, alien di lantai, ranjau rendah, laser pendek, dan bongkahan meteor.</p>
+        <p><b>Slide</b> di bawah laser gantung, pari angkasa, ranjau tinggi, dan puing melayang.</p>
+        <h3>Power-up</h3>
+        <ul class="legend">
+          <li><img src="assets/images/items/powerup-magnet.svg" alt=""> Coin Magnet — menarik coin</li>
+          <li><img src="assets/images/items/powerup-shield.svg" alt=""> Energy Shield — tahan 1 tabrakan</li>
+          <li><img src="assets/images/items/powerup-boost.svg" alt=""> Speed Boost — jalur warp penuh coin</li>
+          <li><img src="assets/images/items/powerup-doublejump.svg" alt=""> Double Jump — lompat dua kali</li>
+          <li><img src="assets/images/items/powerup-invincible.svg" alt=""> Invincible — tabrak apa saja</li>
+        </ul>
+      </article>
+      <article class="panel-block">
+        <h3>Boss Battle</h3>
+        <p>Setiap <b>1.000 m</b> boss menghadang. Hindari serangannya, lalu ambil <img class="inline" src="assets/images/items/energy-core.svg" alt="Energy Core"> <b>Energy Core</b> untuk menembaknya. Skill juga melukai boss.</p>
+        <p>Peringatan <b>▲</b> berarti lompat, <b>▼</b> berarti slide.</p>
+        <h3>Combo</h3>
+        <p>Ambil coin dan lewati rintangan beruntun. Setiap 10 combo menaikkan pengali skor hingga ×5. Terkena damage menghapus combo.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- ================= PAUSE ================= -->
+  <section class="screen modal" id="screen-pause" inert>
+    <div class="panel-block dialog">
+      <h2>PAUSE</h2>
+      <button class="btn primary" data-action="resume">RESUME</button>
+      <button class="btn" data-action="restart">RESTART</button>
+      <button class="btn" data-action="open" data-screen="settings">SETTINGS</button>
+      <button class="btn" data-action="open" data-screen="howto">HOW TO PLAY</button>
+      <button class="btn" data-action="menu">MAIN MENU</button>
+    </div>
+  </section>
+
+  <!-- ================= GAME OVER ================= -->
+  <section class="screen modal" id="screen-over" inert>
+    <div class="panel-block dialog result">
+      <h2>GAME OVER</h2>
+      <p id="over-record">★ REKOR BARU ★</p>
+      <div class="big-score"><small>TOTAL SCORE</small><span id="over-score">0</span></div>
+      <div class="result-grid">
+        <div><small>Jarak</small><span id="over-distance">0 m</span></div>
+        <div><small>Coin didapat</small><span id="over-coins">0</span></div>
+        <div><small>Boss kalah</small><span id="over-bosses">0</span></div>
+        <div><small>Combo terbaik</small><span id="over-combo">0</span></div>
+        <div class="wide"><small>High score</small><span id="over-high">0</span></div>
+      </div>
+      <p id="over-note"></p>
+      <div class="row">
+        <button class="btn primary" data-action="retry">RETRY</button>
+        <button class="btn" data-action="menu">MAIN MENU</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tombol global -->
+  <div class="corner">
+    <button class="icon-btn" id="btn-mute" data-action="mute" aria-label="Mute">
+      <svg class="when-sound" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zm11.5-1a5 5 0 010 8v-2.2a3 3 0 000-3.6zm0-4a9 9 0 010 16v-2.1a7 7 0 000-11.8z"/></svg>
+      <svg class="when-muted" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zm11 .4L16.4 8l2.1 2.1L20.6 8 22 9.4 19.9 12l2.1 2.6-1.4 1.4-2.1-2.1-2.1 2.1-1.4-1.4 2.1-2.6z"/></svg>
+    </button>
+    <button class="icon-btn" data-action="fullscreen" aria-label="Fullscreen">
+      <svg viewBox="0 0 24 24"><path d="M4 4h6v2H6v4H4zm10 0h6v6h-2V6h-4zM4 14h2v4h4v2H4zm14 0h2v6h-6v-2h4z"/></svg>
+    </button>
+  </div>
+
+  <div id="wipe"></div>
+  <div id="loading"><span>Menyiapkan hyperdrive…</span></div>
+  <noscript>COSMIC DASH membutuhkan JavaScript.</noscript>
+
+  <!-- Urutan pemuatan penting -->
+  <script src="js/effects.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/characters.js"></script>
+  <script src="js/player.js"></script>
+  <script src="js/obstacles.js"></script>
+  <script src="js/boss.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

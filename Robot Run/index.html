@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Robot Run</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="game">
+    <header class="hud">
+      <h1>Skor: <span id="score">0</span> m</h1>
+      <p>Rekor: <span id="best">0</span> m</p>
+      <p>Koin: <span id="coins">0</span></p>
+      <p>Nyawa: <span id="lives">♥♥♥</span></p>
+      <button id="muteBtn" type="button" class="mute">Suara: ON</button>
+    </header>
+
+    <div class="stage">
+      <canvas id="canvas" width="800" height="300"></canvas>
+
+      <div id="overlay" class="overlay">
+        <h2 id="overlayTitle">Robot Run</h2>
+        <p id="overlayText">Hindari bug dan drone, kumpulkan koin sejauh mungkin.</p>
+        <button id="btn" type="button">Mulai</button>
+      </div>
+    </div>
+
+    <p class="hint">Spasi / ↑ = lompat &nbsp;|&nbsp; ↓ = merunduk &nbsp;|&nbsp; M = suara on/off &nbsp;|&nbsp; HP: ketuk layar = lompat</p>
+    <p class="hint">Power-up: baterai hijau = perisai 5 detik &nbsp;|&nbsp; magnet merah = tarik koin &nbsp;|&nbsp; ♥ = tambah nyawa</p>
+    <p class="credit">Dibuat oleh: JAZILATUL KAMILA - 2605110045</p>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

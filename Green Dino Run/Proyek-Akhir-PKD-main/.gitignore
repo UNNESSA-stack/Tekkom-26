@@ -1,0 +1,14 @@
+node_modules/
+functions/node_modules/
+dist/
+.firebase/
+.playwright-mcp/
+firebase-debug.log
+firebase-debug.*.log
+.env
+.env.*
+!.env.example
+*service-account*.json
+serviceAccount*.json
+*-firebase-adminsdk-*.json
+*.pem

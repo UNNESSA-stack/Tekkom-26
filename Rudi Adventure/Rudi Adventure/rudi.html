@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Rudi Endless Runner</title>
+    <link rel="stylesheet" href="rudi.css" />
+</head>
+<body>
+    <div id="game-wrapper">
+        <!-- Layer Background (Transisi diatur oleh JS) -->
+        <div id="bg-layer-a" class="bg-layer"></div>
+        <div id="bg-layer-b" class="bg-layer bg-hidden"></div>
+
+    <!-- Area Arena Game -->
+    <div id="playfield">
+        <!-- Karakter Rudi (Animasi frame via CSS @keyframes) -->
+        <div id="rudi" class="sprite rudi-run" aria-label="Rudi"></div>
+
+        <!-- Container Obstacle & Koin -->
+        <div id="entities-layer"></div>
+    </div>
+
+    <!-- HUD Score & Koin -->
+    <div id="hud" class="hidden">
+        <div class="hud-item">
+            <span class="hud-label">SCORE</span>
+            <span id="scoreValue">00000</span>
+        </div>
+        <div class="hud-item">
+            <span class="hud-label">BEST</span>
+            <span id="highScoreValue">00000</span>
+        </div>
+        <div class="hud-item">
+            <span class="hud-label">COIN</span>
+            <span id="coinValue">0</span>
+        </div>
+    <button id="muteBtn" type="button" title="Toggle Sound">🔊</button>
+    </div>
+
+    <!-- Menu Utama (Sebelum Game Dimulai) -->
+    <div id="startMenu" class="overlay">
+        <div class="menu-card">
+            <p class="badge">ENDLESS RUNNER</p>
+            <h1>RUDI ADVENTURE</h1>
+            <p class="subtitle">
+            Lompat, mengguling, dan tebas rintangan melewati 4 musim!
+            </p>
+
+            <div class="controls-guide">
+                <div><kbd>W</kbd> / <kbd>↑</kbd> / <kbd>Space</kbd> : Lompat</div>
+                <div><kbd>S</kbd> / <kbd>↓</kbd> : Mengguling / Nunduk</div>
+                <div><kbd>J</kbd> / <kbd>F</kbd> / <kbd>Klik Kiri</kbd> : Serang</div>
+            </div>
+
+            <button id="startBtn" class="primary-btn" type="button">START GAME</button>
+        </div>
+    </div>
+
+    <!-- Menu Game Over / Retry -->
+    <div id="gameOverMenu" class="overlay hidden">
+        <div class="menu-card">
+            <p class="badge danger">GAME OVER</p>
+            <h2>RUDI TUMBANG!</h2>
+
+            <div class="stats-summary">
+            <div class="stat-box">
+                <span>SCORE</span>
+                <strong id="finalScore">0</strong>
+        </div>
+        <div class="stat-box">
+            <span>COIN</span>
+            <strong id="finalCoins">0</strong>
+        </div>
+        <div class="stat-box">
+            <span>BEST</span>
+            <strong id="finalBest">0</strong>
+        </div>
+        </div>
+
+            <button id="retryBtn" class="primary-btn" type="button">RETRY GAME</button>
+        </div>
+    </div>
+</div>
+
+<script src="rudi.js"></script>
+</body>
+</html>

@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Pixel Quest — Platformer</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      background: #0d0f1a;
+      overflow: hidden;
+      font-family: 'Courier New', monospace;
+      user-select: none;
+    }
+
+    #game-wrap {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    canvas {
+      display: block;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      background: #5b8fd6;
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      background: rgba(8, 10, 20, 0.82);
+      backdrop-filter: blur(3px);
+      color: #e8ecf5;
+      text-align: center;
+      padding: 24px;
+      z-index: 10;
+    }
+
+    .overlay.hidden {
+      display: none;
+    }
+
+    .title {
+      font-size: clamp(32px, 7vw, 72px);
+      letter-spacing: 4px;
+      color: #ffd23f;
+      text-shadow: 4px 4px 0 #a8322f, 0 0 24px rgba(255, 210, 63, 0.4);
+    }
+
+    .title.danger {
+      color: #ff5252;
+      text-shadow: 4px 4px 0 #5a0f0f, 0 0 24px rgba(255, 82, 82, 0.5);
+    }
+
+    .title.success {
+      color: #58e08e;
+      text-shadow: 4px 4px 0 #1d5b36, 0 0 24px rgba(88, 224, 142, 0.5);
+    }
+
+    .subtitle {
+      font-size: clamp(14px, 2.4vw, 20px);
+      color: #cfd8e3;
+    }
+
+    .hint {
+      font-size: clamp(11px, 1.6vw, 14px);
+      color: #8a94a6;
+      max-width: 560px;
+    }
+
+    .btn {
+      min-width: 200px;
+      padding: 14px 28px;
+      font-family: inherit;
+      font-size: clamp(16px, 2.4vw, 22px);
+      font-weight: bold;
+      letter-spacing: 2px;
+      color: #fff;
+      background: #2ecc71;
+      border: 4px solid #1d8a4c;
+      border-bottom-width: 8px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: transform 0.08s, filter 0.15s;
+    }
+
+    .btn:hover {
+      filter: brightness(1.15);
+    }
+
+    .btn:active {
+      transform: translateY(4px);
+      border-bottom-width: 4px;
+    }
+
+    .btn-secondary {
+      background: #4a5568;
+      border-color: #2d3748;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="game-wrap">
+    <canvas id="game"></canvas>
+
+    <div id="menu" class="overlay">
+      <h1 class="title">PIXEL QUEST</h1>
+      <p class="subtitle">Tekan <b>Enter</b> atau klik PLAY</p>
+      <button class="btn" id="btn-play">PLAY</button>
+      <p class="hint">← → / A D gerak · ↑ / W / Space lompat · Esc pause</p>
+      <p class="hint">Highscore: <span id="menu-highscore">0</span></p>
+    </div>
+
+    <div id="pause" class="overlay hidden">
+      <h2 class="title">PAUSED</h2>
+      <button class="btn" id="btn-resume">RESUME</button>
+      <button class="btn btn-secondary" id="btn-quit">QUIT TO MENU</button>
+    </div>
+
+    <div id="gameover" class="overlay hidden">
+      <h2 class="title danger">GAME OVER</h2>
+      <p class="subtitle">Skor: <span id="go-score">0</span></p>
+      <p class="subtitle">Highscore: <span id="go-highscore">0</span></p>
+      <button class="btn" id="btn-restart-go">RESTART</button>
+      <button class="btn btn-secondary" id="btn-menu-go">MENU</button>
+    </div>
+
+    <div id="win" class="overlay hidden">
+      <h2 class="title success">YOU WIN!</h2>
+      <p class="subtitle">Skor akhir: <span id="win-score">0</span></p>
+      <button class="btn" id="btn-restart-win">MAIN LAGI</button>
+      <button class="btn btn-secondary" id="btn-menu-win">MENU</button>
+    </div>
+  </div>
+
+  <script>
+    // =====================================================================
+    // PIXEL QUEST — semua dalam satu file
+    // =====================================================================
+    (() => {
+      'use strict';
+
+      // ================= PALET & SVG BUILDER =================
+      const P = {skin: '#f2c29b', hair: '#3b2b20', shirt: '#3a7bd5', pants: '#2a4a8a', shoe: '#1a1a2e', eye: '#111'};
+      const EN = {body: '#d9534f', dark: '#a8322f', eye: '#fff', pupil: '#111', horn: '#ffd23f'};
+      const CO = {coin: '#ffd23f', coinDark: '#c9a015'};
+      const TI = {grass: '#4caf50', dirt: '#8d6e63', dirtDark: '#6d4c41', stone: '#9e9e9e', spike: '#cfd8dc'};
+
+      const svgStr = (w, h, body) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" shape-rendering="crispEdges">${body}</svg>`;
+      const R = (x, y, w, h, f) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}"/>`;
+
+      function playerFrame(o = {}) {
+        const {legL = 0, legR = 0, armL = 0, armR = 0, blink = false, mouth = false, tint = null} = o;
+        const b = [];
+        b.push(R(10, 24, 5, 6 + legL, P.pants));
+        b.push(R(17, 24, 5, 6 + legR, P.pants));
+        b.push(R(9, 29 + legL, 6, 3, P.shoe));
+        b.push(R(17, 29 + legR, 6, 3, P.shoe));
+        b.push(R(9, 14, 14, 11, P.shirt));
+        b.push(R(6, 15 + armL, 4, 8, P.shirt));
+        b.push(R(22, 15 + armR, 4, 8, P.shirt));
+        b.push(R(6, 22 + armL, 4, 3, P.skin));
+        b.push(R(22, 22 + armR, 4, 3, P.skin));
+        b.push(R(9, 3, 14, 12, P.skin));
+        b.push(R(9, 2, 14, 4, P.hair));
+        b.push(R(8, 3, 2, 6, P.hair));
+        b.push(R(22, 3, 2, 6, P.hair));
+        if (!blink) {b.push(R(12, 8, 2, 3, P.eye)); b.push(R(18, 8, 2, 3, P.eye));}
+        else {b.push(R(12, 10, 2, 1, P.eye)); b.push(R(18, 10, 2, 1, P.eye));}
+        if (mouth) b.push(R(14, 12, 4, 1, P.eye));
+        let out = svgStr(32, 32, b.join(''));
+        if (tint) out = out.replace('</svg>', `<rect width="32" height="32" fill="${tint}" opacity="0.4"/></svg>`);
+        return out;
+      }
+      function enemyFrame(o = {}) {
+        const {legL = 0, legR = 0, tint = null} = o;
+        const b = [];
+        b.push(R(8, 26, 6, 4 + legL, EN.dark));
+        b.push(R(18, 26, 6, 4 + legR, EN.dark));
+        b.push(R(6, 10, 20, 17, EN.body));
+        b.push(R(6, 10, 20, 3, EN.dark));
+        b.push(R(7, 4, 4, 6, EN.horn));
+        b.push(R(21, 4, 4, 6, EN.horn));
+        b.push(R(10, 15, 5, 5, EN.eye));
+        b.push(R(17, 15, 5, 5, EN.eye));
+        b.push(R(12, 17, 2, 2, EN.pupil));
+        b.push(R(19, 17, 2, 2, EN.pupil));
+        b.push(R(12, 22, 8, 2, EN.dark));
+        let out = svgStr(32, 32, b.join(''));
+        if (tint) out = out.replace('</svg>', `<rect width="32" height="32" fill="${tint}" opacity="0.5"/></svg>`);
+        return out;
+      }
+      function groundTile(v) {
+        const b = [];
+        b.push(R(0, 0, 32, 32, TI.dirt));
+        b.push(R(0, 0, 32, 8, TI.grass));
+        const s = v === 0 ? [[6, 14], [18, 20], [24, 12]] : [[10, 16], [22, 14], [6, 22]];
+        s.forEach(([x, y]) => b.push(R(x, y, 4, 4, TI.dirtDark)));
+        return svgStr(32, 32, b.join(''));
+      }
+
+      // Data SVG (path -> string). Nanti diubah jadi Image.
+      const SVG_DEFS = {
+        'player/idle_0.svg': playerFrame({}),
+        'player/idle_1.svg': playerFrame({blink: true}),
+        'player/run_0.svg': playerFrame({legL: 2, legR: -1, armL: -1, armR: 1}),
+        'player/run_1.svg': playerFrame({legL: -1, legR: 2, armL: 1, armR: -1}),
+        'player/run_2.svg': playerFrame({legL: 2, legR: -1, armL: -1, armR: 1, mouth: true}),
+        'player/run_3.svg': playerFrame({legL: -1, legR: 2, armL: 1, armR: -1, mouth: true}),
+        'player/jump.svg': playerFrame({legL: -2, legR: -2, armL: -3, armR: -3}),
+        'player/hit.svg': playerFrame({tint: '#ff0000', mouth: true}),
+
+        'enemy/walk_0.svg': enemyFrame({}),
+        'enemy/walk_1.svg': enemyFrame({legL: 2, legR: -1}),
+        'enemy/hit.svg': enemyFrame({tint: '#ffffff'}),
+
+        'background/sky.svg': svgStr(64, 64,
+          `<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b8fd6"/><stop offset="1" stop-color="#a7d3f0"/></linearGradient></defs><rect width="64" height="64" fill="url(#g)"/>`),
+        'background/cloud.svg': svgStr(64, 32, R(8, 12, 48, 12, '#fff') + R(16, 6, 20, 10, '#fff') + R(30, 8, 16, 8, '#fff')),
+        'background/hill.svg': svgStr(128, 64, `<polygon points="0,64 64,10 128,64" fill="#3f7a3f"/>`),
+        'background/tile_ground_0.svg': groundTile(0),
+        'background/tile_ground_1.svg': groundTile(1),
+        'background/tile_platform.svg': svgStr(32, 32,
+          R(0, 0, 32, 32, TI.stone) + R(0, 0, 32, 4, '#b0b0b0') + R(2, 10, 8, 6, '#7a7a7a') + R(16, 18, 10, 6, '#7a7a7a')),
+        'background/spike.svg': svgStr(32, 32,
+          `<polygon points="2,32 8,8 14,32" fill="${TI.spike}"/><polygon points="12,32 18,4 24,32" fill="${TI.spike}"/><polygon points="22,32 28,12 32,32" fill="${TI.spike}"/><rect x="0" y="28" width="32" height="4" fill="#607d8b"/>`),
+        'background/flag.svg': svgStr(32, 64,
+          R(4, 4, 4, 60, '#795548') + `<polygon points="8,6 30,14 8,22" fill="#e74c3c"/>` + R(2, 60, 12, 4, '#5d4037')),
+
+        'powerup/coin_0.svg': svgStr(24, 24,
+          `<circle cx="12" cy="12" r="10" fill="${CO.coin}"/><circle cx="12" cy="12" r="10" fill="none" stroke="${CO.coinDark}" stroke-width="2"/>` + R(10, 7, 4, 10, '#fff8d0')),
+        'powerup/coin_1.svg': svgStr(24, 24,
+          `<ellipse cx="12" cy="12" rx="4" ry="10" fill="${CO.coin}"/><ellipse cx="12" cy="12" rx="4" ry="10" fill="none" stroke="${CO.coinDark}" stroke-width="2"/>`),
+        'powerup/heal.svg': svgStr(24, 24, `<circle cx="12" cy="12" r="10" fill="#e74c3c"/>` + R(10, 6, 4, 12, '#fff') + R(6, 10, 12, 4, '#fff')),
+        'powerup/star.svg': svgStr(24, 24,
+          `<polygon points="12,1 15,9 23,9 16,14 19,23 12,18 5,23 8,14 1,9 9,9" fill="#ffd23f" stroke="#c9a015" stroke-width="1"/>`),
+
+        'ui/heart_full.svg': svgStr(24, 24,
+          `<path d="M12 21s-8-5-8-11a4 4 0 018-1 4 4 0 018 1c0 6-8 11-8 11z" fill="#e74c3c"/>`),
+        'ui/heart_empty.svg': svgStr(24, 24,
+          `<path d="M12 21s-8-5-8-11a4 4 0 018-1 4 4 0 018 1c0 6-8 11-8 11z" fill="#4a4a4a"/>`),
+      };
+
+      // ================= IMAGE CACHE =================
+      const IMG = {};
+      function makeImg(path, svg) {
+        return new Promise((resolve) => {
+          const img = new Image();
+          img.onload = () => {IMG[path] = img; resolve();};
+          img.onerror = () => {console.warn('gagal', path); resolve();};
+          img.src = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svg)));
+        });
+      }
+      function frameImg(path, frame) {
+        // path berupa array path
+        const p = Array.isArray(path) ? path[frame % path.length] : path;
+        return IMG[p];
+      }
+
+      // helper yang mendefinisikan path grup
+      const A = {
+        player: {
+          idle: ['player/idle_0.svg', 'player/idle_1.svg'],
+          run: ['player/run_0.svg', 'player/run_1.svg', 'player/run_2.svg', 'player/run_3.svg'],
+          jump: 'player/jump.svg', hit: 'player/hit.svg'
+        },
+        enemy: {walk: ['enemy/walk_0.svg', 'enemy/walk_1.svg'], hit: 'enemy/hit.svg'},
+        bg: {
+          sky: 'background/sky.svg', cloud: 'background/cloud.svg', hill: 'background/hill.svg',
+          ground: ['background/tile_ground_0.svg', 'background/tile_ground_1.svg'],
+          platform: 'background/tile_platform.svg', spike: 'background/spike.svg', flag: 'background/flag.svg'
+        },
+        powerup: {coin: ['powerup/coin_0.svg', 'powerup/coin_1.svg'], heal: 'powerup/heal.svg', star: 'powerup/star.svg'},
+        ui: {heartFull: 'ui/heart_full.svg', heartEmpty: 'ui/heart_empty.svg'},
+      };
+
+      // ================= AUDIO (procedural) =================
+      const AudioEngine = (() => {
+        let ctx = null;
+        function init() {if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();}
+        function beep(freq, dur, type = 'square', vol = 0.15, slideTo = null) {
+          if (!ctx) return;
+          const t = ctx.currentTime;
+          const osc = ctx.createOscillator(); const g = ctx.createGain();
+          osc.type = type; osc.frequency.setValueAtTime(freq, t);
+          if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+          g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+          osc.connect(g).connect(ctx.destination); osc.start(t); osc.stop(t + dur);
+        }
+        function noise(dur = 0.15, vol = 0.2) {
+          if (!ctx) return;
+          const t = ctx.currentTime;
+          const size = ctx.sampleRate * dur;
+          const buf = ctx.createBuffer(1, size, ctx.sampleRate);
+          const d = buf.getChannelData(0);
+          for (let i = 0; i < size; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / size);
+          const src = ctx.createBufferSource(); src.buffer = buf;
+          const g = ctx.createGain(); g.gain.value = vol;
+          src.connect(g).connect(ctx.destination); src.start(t);
+        }
+        return {
+          init,
+          play(name) {
+            init();
+            switch (name) {
+              case 'jump': beep(500, 0.12, 'square', 0.15, 900); break;
+              case 'coin': beep(880, 0.08, 'triangle', 0.15); setTimeout(() => beep(1320, 0.08, 'triangle', 0.15), 60); break;
+              case 'hit': noise(0.2, 0.25); beep(220, 0.2, 'sawtooth', 0.12, 80); break;
+              case 'powerup': beep(660, 0.1, 'square', 0.15); setTimeout(() => beep(990, 0.12, 'square', 0.15), 90); setTimeout(() => beep(1320, 0.14, 'square', 0.15), 180); break;
+              case 'win': [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => beep(f, 0.18, 'square', 0.16), i * 130)); break;
+            }
+          }
+        };
+      })();
+
+      // ================= LEVEL =================
+      const TILE = 32;
+      const LEVEL_MAP = [
+        [
+          '..............................................',
+          '..............................................',
+          '..............................................',
+          '..................=====.........C.C.C.........',
+          '...........C.C...........................F....',
+          '.........=====...........E.............###....',
+          '...P..C...........^^......###.C........###....',
+          '#################################....#########',
+        ],
+        [
+          '..............................................',
+          '...........................C.C.C..............',
+          '......................E.........F.............',
+          '.............=====...........######...........',
+          '....P.C..H..............^^....######...........',
+          '#########...........##########################',
+          '#########...........##########################',
+          '#########...........##########################',
+        ],
+        [
+          '..............................................',
+          '...................C.C.C.C.........F..........',
+          '.........E.E.......=====.........###..........',
+          '..P.S.........^^...........E......###..........',
+          '#######.......####.........###....###..........',
+          '#######.......####.........###....###..........',
+          '#######.......####.........###....###..........',
+          '#######.......####.........###....###..........',
+        ],
+      ];
+
+      class Level {
+        constructor(index) {
+          this.index = index % LEVEL_MAP.length;
+          this.map = LEVEL_MAP[this.index];
+          this.height = this.map.length;
+          this.width = this.map[0].length;
+          this.solids = []; this.hazards = []; this.coins = []; this.powerups = [];
+          this.enemySpawns = []; this.flag = null;
+          this.playerStart = {x: TILE, y: TILE};
+          this.decorTiles = [];
+          this.parse();
+        }
+        parse() {
+          for (let r = 0; r < this.height; r++) for (let c = 0; c < this.width; c++) {
+            const ch = this.map[r][c];
+            const x = c * TILE, y = r * TILE;
+            if (ch === '#') {this.solids.push({x, y, w: TILE, h: TILE}); this.decorTiles.push({x, y, type: 'ground', variant: (c + r) % 2});}
+            else if (ch === '=') {this.solids.push({x, y, w: TILE, h: TILE / 2}); this.decorTiles.push({x, y, type: 'platform'});}
+            else if (ch === '^') this.hazards.push({x: x + 4, y: y + 16, w: TILE - 8, h: TILE - 16});
+            else if (ch === 'C') this.coins.push({x: x + 4, y: y + 4, w: 24, h: 24, taken: false});
+            else if (ch === 'H') this.powerups.push({x: x + 4, y: y + 4, w: 24, h: 24, kind: 'heal', taken: false});
+            else if (ch === 'S') this.powerups.push({x: x + 4, y: y + 4, w: 24, h: 24, kind: 'star', taken: false});
+            else if (ch === 'E') this.enemySpawns.push({x, y});
+            else if (ch === 'P') this.playerStart = {x, y: y - 4};
+            else if (ch === 'F') this.flag = {x, y, w: TILE, h: TILE * 2};
+          }
+        }
+        get pixelWidth() {return this.width * TILE;}
+        get pixelHeight() {return this.height * TILE;}
+      }
+
+      // ================= PLAYER =================
+      class Player {
+        constructor(x, y) {
+          this.x = x; this.y = y; this.w = 28; this.h = 32;
+          this.vx = 0; this.vy = 0; this.onGround = false; this.facing = 1;
+          this.state = 'idle'; this.frame = 0; this.frameTime = 0;
+          this.speed = 200; this.jumpPower = 430; this.gravity = 1300; this.maxFall = 700;
+          this.invincible = 0; this.alive = true;
+          this.lives = 3; this.maxLives = 3;
+        }
+        update(dt, input, level, onCollide) {
+          const left = input.left, right = input.right;
+          if (left && !right) {this.vx = -this.speed; this.facing = -1;}
+          else if (right && !left) {this.vx = this.speed; this.facing = 1;}
+          else this.vx = 0;
+
+          if (input.jumpPressed && this.onGround) {
+            this.vy = -this.jumpPower; this.onGround = false; AudioEngine.play('jump');
+          }
+          this.vy += this.gravity * dt;
+          if (this.vy > this.maxFall) this.vy = this.maxFall;
+
+          this.x += this.vx * dt; this.resolve(level, 'x');
+          this.y += this.vy * dt; this.onGround = false; this.resolve(level, 'y');
+
+          if (!this.onGround) this.state = 'jump';
+          else if (Math.abs(this.vx) > 1) this.state = 'run';
+          else this.state = 'idle';
+
+          this.frameTime += dt;
+          const fps = this.state === 'run' ? 0.12 : 0.35;
+          if (this.frameTime >= fps) {this.frameTime = 0; this.frame++;}
+          if (this.invincible > 0) this.invincible -= dt;
+
+          for (const c of level.coins) if (!c.taken && this.intersects(c)) {
+            c.taken = true; AudioEngine.play('coin'); onCollide('coin');
+          }
+          for (const p of level.powerups) if (!p.taken && this.intersects(p)) {
+            p.taken = true; onCollide(p.kind);
+          }
+          for (const h of level.hazards) if (this.intersects(h) && this.invincible <= 0) {
+            onCollide('hazard'); break;
+          }
+        }
+        resolve(level, axis) {
+          for (const s of level.solids) {
+            if (!this.intersects(s)) continue;
+            if (axis === 'x') {
+              if (this.vx > 0) this.x = s.x - this.w;
+              else if (this.vx < 0) this.x = s.x + s.w;
+              this.vx = 0;
+            } else {
+              if (this.vy > 0) {this.y = s.y - this.h; this.vy = 0; this.onGround = true;}
+              else if (this.vy < 0) {this.y = s.y + s.h; this.vy = 0;}
+            }
+          }
+        }
+        intersects(s) {
+          return this.x < s.x + s.w && this.x + this.w > s.x && this.y < s.y + s.h && this.y + this.h > s.y;
+        }
+        hit() {
+          if (this.invincible > 0) return false;
+          this.invincible = 1.5; AudioEngine.play('hit'); return true;
+        }
+        draw(ctx, camX, camY) {
+          if (this.invincible > 0 && Math.floor(this.invincible * 20) % 2 === 0) return;
+          let img;
+          if (this.state === 'jump') img = frameImg(A.player.jump, 0);
+          else if (this.state === 'run') img = frameImg(A.player.run, this.frame);
+          else img = frameImg(A.player.idle, this.frame);
+          if (!img) return;
+          ctx.save();
+          ctx.translate(this.x - camX + this.w / 2, this.y - camY);
+          ctx.scale(this.facing, 1);
+          ctx.drawImage(img, -16, 0, 32, 32);
+          ctx.restore();
+        }
+      }
+
+      // ================= ENEMY =================
+      class Enemy {
+        constructor(x, y, range = 96) {
+          this.startX = x; this.x = x; this.y = y; this.w = 28; this.h = 32;
+          this.range = range; this.dir = 1; this.speed = 60; this.frame = 0; this.frameTime = 0; this.alive = true;
+        }
+        update(dt, level) {
+          if (!this.alive) return;
+          this.x += this.dir * this.speed * dt;
+          if (this.x > this.startX + this.range) {this.x = this.startX + this.range; this.dir = -1;}
+          if (this.x < this.startX - this.range) {this.x = this.startX - this.range; this.dir = 1;}
+          const fx = this.dir > 0 ? this.x + this.w + 2 : this.x - 2;
+          const fy = this.y + this.h + 4;
+          const ground = level.solids.some(s => fx >= s.x && fx <= s.x + s.w && fy >= s.y && fy <= s.y + s.h);
+          if (!ground) this.dir *= -1;
+          this.frameTime += dt;
+          if (this.frameTime >= 0.25) {this.frameTime = 0; this.frame++;}
+        }
+        intersects(r) {
+          return this.x < r.x + r.w && this.x + this.w > r.x && this.y < r.y + r.h && this.y + this.h > r.y;
+        }
+        draw(ctx, camX, camY) {
+          if (!this.alive) return;
+          const img = frameImg(A.enemy.walk, this.frame);
+          if (!img) return;
+          ctx.save();
+          ctx.translate(this.x - camX + this.w / 2, this.y - camY);
+          ctx.scale(this.dir, 1);
+          ctx.drawImage(img, -16, 0, 32, 32);
+          ctx.restore();
+        }
+      }
+
+      // ================= GAME =================
+      const canvas = document.getElementById('game');
+      const ctx = canvas.getContext('2d');
+      ctx.imageSmoothingEnabled = false;
+      const BASE_W = 960, BASE_H = 540;
+      let VW = BASE_W, VH = BASE_H;
+
+      function resize() {
+        const w = window.innerWidth, h = window.innerHeight;
+        const scale = Math.min(w / BASE_W, h / BASE_H);
+        canvas.width = BASE_W; canvas.height = BASE_H;
+        canvas.style.width = Math.floor(BASE_W * scale) + 'px';
+        canvas.style.height = Math.floor(BASE_H * scale) + 'px';
+        ctx.imageSmoothingEnabled = false;
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      const STATE = {MENU: 'menu', PLAY: 'play', PAUSE: 'pause', OVER: 'over', WIN: 'win'};
+      let state = STATE.MENU;
+      let player = null, level = null, enemies = [], camX = 0, camY = 0, score = 0, levelIndex = 0;
+      let highscore = parseInt(localStorage.getItem('pq_highscore') || '0', 10);
+
+      document.getElementById('menu-highscore').textContent = highscore;
+
+      const input = {left: false, right: false, jump: false, jumpPressed: false};
+
+      function startLevel(index) {
+        levelIndex = index;
+        level = new Level(levelIndex);
+        enemies = level.enemySpawns.map(s => new Enemy(s.x, s.y - 4, 100));
+        camX = 0; camY = 0;
+        if (!player) {
+          player = new Player(level.playerStart.x, level.playerStart.y);
+          score = 0;
+        } else {
+          player.x = level.playerStart.x; player.y = level.playerStart.y;
+          player.vx = player.vy = 0; player.invincible = 0;
+        }
+      }
+      function resetGame() {player = null; score = 0; levelIndex = 0; startLevel(0);}
+
+      function onCollide(kind) {
+        switch (kind) {
+          case 'coin': score += 50; break;
+          case 'heal':
+            if (player.lives < player.maxLives) {player.lives++; AudioEngine.play('powerup');}
+            else score += 100; break;
+          case 'star': player.invincible = 6; AudioEngine.play('powerup'); score += 100; break;
+          case 'hazard':
+            if (player.hit()) {
+              player.lives--;
+              player.x = level.playerStart.x; player.y = level.playerStart.y;
+              player.vx = player.vy = 0;
+              if (player.lives <= 0) gameOver();
+            }
+            break;
+        }
+      }
+      function checkWin() {
+        if (!level.flag) return;
+        if (player.intersects({x: level.flag.x, y: level.flag.y, w: level.flag.w, h: level.flag.h})) {
+          AudioEngine.play('win');
+          score += 200 + levelIndex * 100;
+          if (levelIndex + 1 < LEVEL_MAP.length) startLevel(levelIndex + 1);
+          else winGame();
+        }
+      }
+      function saveHigh() {
+        if (score > highscore) {highscore = score; localStorage.setItem('pq_highscore', highscore);}
+        document.getElementById('menu-highscore').textContent = highscore;
+      }
+      function gameOver() {
+        state = STATE.OVER; saveHigh();
+        document.getElementById('go-score').textContent = score;
+        document.getElementById('go-highscore').textContent = highscore;
+        document.getElementById('gameover').classList.remove('hidden');
+      }
+      function winGame() {
+        state = STATE.WIN; saveHigh();
+        document.getElementById('win-score').textContent = score;
+        document.getElementById('win').classList.remove('hidden');
+      }
+
+      // Keyboard
+      window.addEventListener('keydown', (e) => {
+        const k = e.key.toLowerCase();
+        if (k === 'arrowleft' || k === 'a') input.left = true;
+        if (k === 'arrowright' || k === 'd') input.right = true;
+        if (k === 'arrowup' || k === 'w' || k === ' ') {
+          if (!input.jump) input.jumpPressed = true;
+          input.jump = true; e.preventDefault();
+        }
+        if (k === 'escape' && state === STATE.PLAY) {state = STATE.PAUSE; document.getElementById('pause').classList.remove('hidden');}
+        else if (k === 'escape' && state === STATE.PAUSE) {state = STATE.PLAY; document.getElementById('pause').classList.add('hidden');}
+        if (k === 'enter' && state === STATE.MENU) startGame();
+      });
+      window.addEventListener('keyup', (e) => {
+        const k = e.key.toLowerCase();
+        if (k === 'arrowleft' || k === 'a') input.left = false;
+        if (k === 'arrowright' || k === 'd') input.right = false;
+        if (k === 'arrowup' || k === 'w' || k === ' ') input.jump = false;
+      });
+
+      function startGame() {
+        AudioEngine.init();
+        ['menu', 'gameover', 'win', 'pause'].forEach(id => document.getElementById(id).classList.add('hidden'));
+        resetGame(); state = STATE.PLAY;
+      }
+      document.getElementById('btn-play').onclick = startGame;
+      document.getElementById('btn-resume').onclick = () => {state = STATE.PLAY; document.getElementById('pause').classList.add('hidden');};
+      document.getElementById('btn-quit').onclick = () => {
+        state = STATE.MENU;
+        ['pause', 'gameover', 'win'].forEach(id => document.getElementById(id).classList.add('hidden'));
+        document.getElementById('menu').classList.remove('hidden');
+      };
+      document.getElementById('btn-restart-go').onclick = startGame;
+      document.getElementById('btn-menu-go').onclick = () => {
+        state = STATE.MENU;
+        ['gameover', 'win', 'pause'].forEach(id => document.getElementById(id).classList.add('hidden'));
+        document.getElementById('menu').classList.remove('hidden');
+      };
+      document.getElementById('btn-restart-win').onclick = startGame;
+      document.getElementById('btn-menu-win').onclick = () => {
+        state = STATE.MENU;
+        ['gameover', 'win', 'pause'].forEach(id => document.getElementById(id).classList.add('hidden'));
+        document.getElementById('menu').classList.remove('hidden');
+      };
+
+      // Background & render
+      function drawBackground() {
+        const sky = IMG[A.bg.sky];
+        if (sky) {
+          const pat = ctx.createPattern(sky, 'repeat');
+          ctx.fillStyle = pat; ctx.fillRect(0, 0, VW, VH);
+        } else {ctx.fillStyle = '#5b8fd6'; ctx.fillRect(0, 0, VW, VH);}
+        const cloud = IMG[A.bg.cloud];
+        if (cloud) {
+          const off = (camX * 0.25) % 300;
+          for (let i = -1; i < Math.ceil(VW / 300) + 1; i++) ctx.drawImage(cloud, i * 300 - off, 60, 120, 60);
+        }
+        const hill = IMG[A.bg.hill];
+        if (hill) {
+          const off = (camX * 0.5) % 256;
+          for (let i = -1; i < Math.ceil(VW / 256) + 1; i++) ctx.drawImage(hill, i * 256 - off, VH - 260, 256, 128);
+        }
+      }
+      function drawLevel() {
+        for (const t of level.decorTiles) {
+          let img;
+          if (t.type === 'ground') img = IMG[A.bg.ground[t.variant]];
+          else img = IMG[A.bg.platform];
+          if (img) ctx.drawImage(img, t.x - camX, t.y - camY, 32, 32);
+        }
+        const spike = IMG[A.bg.spike];
+        if (spike) for (const h of level.hazards) ctx.drawImage(spike, h.x - 4 - camX, h.y - 16 - camY, 32, 32);
+
+        const coinImg = frameImg(A.powerup.coin, Math.floor(performance.now() / 150));
+        if (coinImg) for (const c of level.coins) if (!c.taken) ctx.drawImage(coinImg, c.x - camX, c.y - camY, 24, 24);
+
+        for (const p of level.powerups) {
+          if (p.taken) continue;
+          const img = p.kind === 'heal' ? IMG[A.powerup.heal] : IMG[A.powerup.star];
+          if (img) ctx.drawImage(img, p.x - camX, p.y - camY, 24, 24);
+        }
+        const flag = IMG[A.bg.flag];
+        if (flag && level.flag) ctx.drawImage(flag, level.flag.x - camX, level.flag.y - camY, 32, 64);
+      }
+      function drawHUD() {
+        for (let i = 0; i < player.maxLives; i++) {
+          const img = i < player.lives ? IMG[A.ui.heartFull] : IMG[A.ui.heartEmpty];
+          if (img) ctx.drawImage(img, 12 + i * 28, 12, 24, 24);
+        }
+        ctx.font = 'bold 20px "Courier New", monospace';
+        ctx.fillStyle = 'rgba(0,0,0,0.45)';
+        ctx.fillRect(VW - 260, 8, 252, 32);
+        ctx.fillStyle = '#ffd23f';
+        ctx.textAlign = 'right';
+        ctx.fillText(`SCORE ${String(score).padStart(6, '0')}`, VW - 20, 32);
+        ctx.fillStyle = '#e8ecf5';
+        ctx.font = 'bold 14px "Courier New", monospace';
+        ctx.fillText(`LEVEL ${levelIndex + 1}`, VW - 20, 56);
+        ctx.fillStyle = '#8a94a6';
+        ctx.fillText(`HI ${String(highscore).padStart(6, '0')}`, VW - 20, 74);
+        ctx.textAlign = 'left';
+      }
+
+      // Loop
+      let last = performance.now();
+      function loop(now) {
+        const dt = Math.min((now - last) / 1000, 0.05);
+        last = now;
+        if (state === STATE.PLAY) {
+          player.update(dt, input, level, onCollide);
+          input.jumpPressed = false;
+          for (const e of enemies) {
+            e.update(dt, level);
+            if (e.intersects(player) && player.invincible <= 0) {
+              if (player.hit()) {
+                player.lives--;
+                player.x = level.playerStart.x; player.y = level.playerStart.y;
+                player.vx = player.vy = 0;
+                if (player.lives <= 0) gameOver();
+              }
+            }
+          }
+          checkWin();
+          const tx = player.x + player.w / 2 - VW / 2;
+          const ty = player.y + player.h / 2 - VH / 2;
+          camX += (tx - camX) * Math.min(1, dt * 8);
+          camY += (ty - camY) * Math.min(1, dt * 8);
+          camX = Math.max(0, Math.min(camX, Math.max(0, level.pixelWidth - VW)));
+          camY = Math.max(0, Math.min(camY, Math.max(0, level.pixelHeight - VH)));
+        }
+        drawBackground();
+        if (level) {
+          drawLevel();
+          for (const e of enemies) e.draw(ctx, camX, camY);
+          if (player) player.draw(ctx, camX, camY);
+          drawHUD();
+        }
+        requestAnimationFrame(loop);
+      }
+
+      // ================= PRELOAD =================
+      (async () => {
+        // Loading screen
+        ctx.fillStyle = '#0d0f1a'; ctx.fillRect(0, 0, VW, VH);
+        ctx.fillStyle = '#ffd23f'; ctx.font = 'bold 24px "Courier New", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('LOADING...', VW / 2, VH / 2);
+        await Promise.all(Object.entries(SVG_DEFS).map(([p, s]) => makeImg(p, s)));
+        requestAnimationFrame(loop);
+      })();
+
+    })();
+  </script>
+</body>
+
+</html>

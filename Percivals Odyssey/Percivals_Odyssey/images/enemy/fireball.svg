@@ -1,0 +1,10 @@
+<!-- ASET MUSUH: Bola Api bos (menghadap KIRI, ekor api di kanan). Tampil 56 x 56 px.
+     Tidak bisa dihancurkan tebasan / pisau emas, hanya Gelombang Kejut. Placeholder, bebas diganti. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <path d="M64,32 Q50,18 40,22 Q46,32 40,42 Q50,46 64,32 Z" fill="#7a1fd1" opacity="0.85"/>
+  <path d="M58,32 Q48,24 38,26 Q42,32 38,38 Q48,40 58,32 Z" fill="#ff6a1a"/>
+  <circle cx="26" cy="32" r="20" fill="#5a109e" stroke="#c77dff" stroke-width="2"/>
+  <circle cx="26" cy="32" r="15" fill="#ff5a14"/>
+  <circle cx="24" cy="31" r="9" fill="#ffc93c"/>
+  <circle cx="22" cy="29" r="4" fill="#fff6c8"/>
+</svg>

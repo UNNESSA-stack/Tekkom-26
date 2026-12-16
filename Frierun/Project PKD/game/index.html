@@ -1,0 +1,54 @@
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Frierun</title>
+    <link rel="stylesheet" type="text/css" href="style.css">
+
+    <!-- Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400..700&family=DotGothic16&display=swap" rel="stylesheet">
+</head>
+
+<body onclick="jump()">
+    <div id="board" style="background-position:0px;">
+        <div id="header">
+            <div id="score-card" class="card">
+                <span class="label" data-i18n="hud.score">Skor</span>
+                <div class="value"><span id="score">0</span><small>m</small></div>
+            </div>
+
+            <div class="card">
+                <div class="hearts" id="hearts"></div>
+                <div class="divider"></div>
+                <div class="coin-box">
+                    <div class="coin-icon"></div>
+                    <div class="value" id="coin">0</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="area">
+            <div id="dino"></div>
+        </div>
+
+        <div id="damage-flash"></div>
+        <div id="credit">gokgok</div>
+
+        <div id="game-over" class="px-panel">
+            <h2 data-i18n="go.title">Game Over</h2>
+            <div class="stats">
+                <div class="stat"><span class="label" data-i18n="go.score">Skor</span><span class="value" id="final_score">0</span></div>
+                <div class="stat"><span class="label" data-i18n="go.coins">Koin</span><span class="value" id="final_coin">0</span></div>
+            </div>
+            <button id="retry-button" class="px-btn" onclick="retryGame()" data-i18n="go.retry">Retry</button>
+        </div>
+    </div>
+
+    <!-- scale.js (skala dunia / resolusi virtual) dimuat PALING AWAL -->
+    <script src="scale.js" type="text/javascript"></script>
+    <!-- lobby.js = i18n + keybind + sfx UI + inventory potion + lobby/shop/pengaturan (dimuat sebelum script.js) -->
+    <script src="lobby.js" type="text/javascript"></script>
+    <!-- script.js = game utama + potion/Zoltrak + parry + boss naga + nameless beast + battle mode -->
+    <script src="script.js" type="text/javascript"></script>
+</body>
+</html>

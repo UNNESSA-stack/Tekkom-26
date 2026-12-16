@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="290" viewBox="0 -30 420 290">
+<g fill="#1d1236">
+<rect x="20" y="120" width="380" height="140"/>
+<rect x="40" y="70" width="60" height="190"/><path d="M34 70 H106 L70 20 Z"/>
+<rect x="320" y="60" width="60" height="200"/><path d="M314 60 H386 L350 8 Z"/>
+<rect x="170" y="30" width="80" height="230"/><path d="M160 30 H260 L210 -20 Z" transform="translate(0 20)"/>
+<path d="M20 120 v-14 h14 v14 h14 v-14 h14 v14 h14 v-14 h14 v14 h14 v-14 h14 v14 h14 v-14 h14 v14 h14 v-14 h14 v14 h14 v-14 h14 v14 h14 v-14 h14 v14 h14 v-14 h14 v14 Z"/>
+</g>
+<g fill="#ffb347" opacity=".85"><rect x="64" y="100" width="8" height="16" rx="4"/><rect x="344" y="90" width="8" height="16" rx="4"/><rect x="206" y="70" width="8" height="18" rx="4"/><rect x="206" y="130" width="8" height="18" rx="4"/><rect x="120" y="160" width="8" height="16" rx="4"/><rect x="290" y="160" width="8" height="16" rx="4"/></g>
+<path d="M70 20 V-10" stroke="#1d1236" stroke-width="3"/><path d="M350 8 V-20" stroke="#1d1236" stroke-width="3"/>
+<path d="M210 0 V-30 L238 -22 L210 -14" fill="#b3122b" transform="translate(0 28)"/>
+</svg>

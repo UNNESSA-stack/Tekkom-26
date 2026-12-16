@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+    <title>WNI RUN - Lawan Raja Tikus</title>
+    <link rel="stylesheet" type="text/css" href="style.css">
+
+    <!-- Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&amp;family=VT323&amp;display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div id="board">
+        <!-- Dunia game digambar di canvas -->
+        <canvas id="stage"></canvas>
+
+        <!-- HUD saat bermain -->
+        <div id="hud" class="hidden">
+            <div class="hud-chip" id="hud-dist">
+                <span class="hud-label">JARAK</span>
+                <span><b id="score">0</b> m</span>
+            </div>
+            <div class="hud-chip" id="hud-hp" aria-label="Nyawa"></div>
+            <div class="hud-chip" id="hud-money">
+                <img id="hud-coin" alt="" width="36" height="36">
+                <span id="coin">Rp 0</span>
+            </div>
+            <button id="btn-shop" class="icon-btn" aria-label="Toko" title="Toko (B)">🛒</button>
+            <button id="btn-pause" class="icon-btn" aria-label="Jeda" title="Jeda (P / Esc)">❚❚</button>
+            <div id="power-bar"></div>
+            <div id="item-bar" aria-label="Tas item">
+                <button type="button" class="item-slot empty" data-id="ayam" title="Ayam Goreng: pulihkan 1 HP (tekan 1)"><img src="images/items/ayam.png" alt=""><b class="is-count">0</b><kbd>1</kbd></button>
+                <button type="button" class="item-slot empty" data-id="magnet" title="Magnet Dompet (tekan 2)"><img src="images/items/magnet.png" alt=""><b class="is-count">0</b><kbd>2</kbd></button>
+                <button type="button" class="item-slot empty" data-id="kopi" title="Kopi Semangat (tekan 3)"><img src="images/items/kopi.png" alt=""><b class="is-count">0</b><kbd>3</kbd></button>
+                <button type="button" class="item-slot empty" data-id="apar" title="APAR Terbang (tekan 4)"><img src="images/items/apar.png" alt=""><b class="is-count">0</b><kbd>4</kbd></button>
+            </div>
+        </div>
+
+        <!-- Bar HP boss -->
+        <div id="boss-keys" class="hidden" aria-hidden="true">
+            <span class="bk"><kbd>E</kbd> Serang</span>
+            <span class="bk"><kbd>F</kbd> Lindung</span>
+            <span class="bk"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Gerak</span>
+        </div>
+        <div id="boss-bar" class="hidden" aria-live="polite">
+            <img id="boss-portrait" src="images/ui/face-raja-1.webp" alt="" width="46" height="46">
+            <div class="boss-main">
+                <span id="boss-name">RAJA TIKUS</span>
+                <div class="boss-track"><i id="boss-hp"></i></div>
+            </div>
+        </div>
+
+        <!-- Notifikasi (judul lagu, petunjuk) -->
+        <div id="place-toast" class="place-toast" aria-live="polite"></div>
+        <div id="toast" class="toast" role="status" aria-live="polite"></div>
+        <div id="achv-toasts" aria-live="polite"></div>
+
+        <!-- Tombol menunduk untuk layar sentuh -->
+        <div id="touch-controls" class="hidden">
+            <button id="btn-duck" class="duck-btn" aria-label="Menunduk">▼</button>
+        </div>
+
+        <!-- Kontrol sentuh lawan boss: jalan & serang -->
+        <div id="boss-controls" class="hidden">
+            <button id="btn-left" class="duck-btn walk-btn" aria-label="Lari ke kiri">◀</button>
+            <button id="btn-right" class="duck-btn walk-btn" aria-label="Lari ke kanan">▶</button>
+            <button id="btn-guard" class="duck-btn guard-btn" aria-label="Berlindung">🛡</button>
+            <button id="btn-throw" class="duck-btn atk-btn" aria-label="Lempar emas">🪙</button>
+        </div>
+
+        <!-- MAIN MENU -->
+        <section id="menu" class="screen">
+            <div class="menu-card">
+                <p class="eyebrow">Perjuangan Rakyat Biasa</p>
+                <h1 class="logo">WNI<span> RUN</span></h1>
+                <p class="tagline">Kumpulkan <b>Rupiah</b>, lawan <b>Raja Tikus</b>!</p>
+
+                <div class="menu-buttons">
+                    <button class="btn btn-primary" id="btn-play">▶ MAIN</button>
+                    <button class="btn" id="btn-mode">🎮 MODE: <span id="mode-label">STORY</span></button>
+                    <div class="menu-row">
+                        <button class="btn" id="btn-menu-shop">🛒 TOKO</button>
+                        <button class="btn" id="btn-achv">🏆 PENCAPAIAN</button>
+                    </div>
+                    <button class="btn" id="btn-settings">⚙ PENGATURAN</button>
+                </div>
+
+                <p class="music-hint" id="music-hint">♪ Klik atau tekan tombol apa saja untuk menyalakan musik</p>
+
+                <div class="stats" id="menu-stats">
+                    <div><span>Rekor Jarak</span><b id="st-dist">0 m</b></div>
+                    <div><span>Rekor Uang</span><b id="st-money">Rp 0</b></div>
+                    <div><span>Dompet Total</span><b id="st-wallet">Rp 0</b></div>
+                </div>
+            </div>
+            <button class="btn btn-help" id="btn-howto" aria-label="Cara main" title="Cara main">?</button>
+            <button class="btn btn-skin hidden" id="btn-skin" aria-label="Ganti skin karakter">★ SKIN</button>
+           
+        </section>
+
+        <!-- PILIH SKIN -->
+        <section id="skin" class="screen hidden">
+            <div class="panel">
+                <h2>★ Pilih Skin</h2>
+                <div class="choice-grid" id="set-character"></div>
+                <div class="panel-actions">
+                    <button class="btn btn-primary" id="btn-skin-back">✔ SELESAI</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- MODE PERMAINAN -->
+        <section id="mode" class="screen hidden">
+            <div class="panel">
+                <h2>🎮 Mode Permainan</h2>
+                <div class="mode-list" id="set-mode">
+                    <button type="button" class="mode-card" data-mode="story">
+                        <b>Story Mode</b>
+                        <small>Perjalanan di hutan yang terbakar. Setelah Raja Tikus Garuda kalah, api padam dan latar menjadi cerah. Menu pun berlatar kebakaran.</small>
+                    </button>
+                    <button type="button" class="mode-card" data-mode="endless">
+                        <b>Permainan Tak Terbatas</b>
+                        <small>Main sepuasnya tanpa alur cerita. Kamu bebas memilih latar kebakaran atau cerah, dan menu mengikuti pilihanmu.</small>
+                    </button>
+                </div>
+                <div class="row col">
+                    <label>Tingkat Kesulitan</label>
+                    <div class="segmented" id="set-difficulty">
+                        <button data-v="santai">Santai</button>
+                        <button data-v="normal">Normal</button>
+                        <button data-v="sulit">Sulit</button>
+                    </div>
+                </div>
+
+                <div class="row col hidden" id="row-endless-bg">
+                    <label>Latar Belakang</label>
+                    <div class="segmented" id="set-endless-bg">
+                        <button data-v="burn">🔥 Kebakaran</button>
+                        <button data-v="bright">☀ Cerah</button>
+                    </div>
+                </div>
+                <div class="panel-actions">
+                    <button class="btn btn-primary" id="btn-mode-back">✔ SELESAI</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- PENGATURAN -->
+        <section id="settings" class="screen hidden">
+            <div class="panel">
+                <h2>⚙ Pengaturan</h2>
+
+                <div class="row">
+                    <label for="set-music">Musik latar</label>
+                    <div class="range-wrap">
+                        <label class="switch"><input type="checkbox" id="set-music"><span class="slider"></span></label>
+                        <input type="range" id="set-music-volume" min="0" max="100" step="5" aria-label="Volume musik"><b id="set-music-volume-val">60%</b>
+                    </div>
+                </div>
+                <div class="row">
+                    <label for="set-sound">Efek suara</label>
+                    <div class="range-wrap">
+                        <label class="switch"><input type="checkbox" id="set-sound"><span class="slider"></span></label>
+                        <input type="range" id="set-volume" min="0" max="100" step="5" aria-label="Volume efek"><b id="set-volume-val">80%</b>
+                    </div>
+                </div>
+
+                <div class="row col">
+                    <label>Latar Belakang</label>
+                    <div class="segmented wrap" id="set-bg"></div>
+                </div>
+
+                <div class="row">
+                    <label for="set-shake">Getar layar saat tabrakan</label>
+                    <label class="switch"><input type="checkbox" id="set-shake"><span class="slider"></span></label>
+                </div>
+
+                <div class="panel-actions">
+                    <button class="btn btn-danger small" id="btn-reset">Hapus Rekor &amp; Dompet</button>
+                    <button class="btn btn-primary" id="btn-settings-back">✔ SELESAI</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- CARA MAIN -->
+        <section id="howto" class="screen hidden">
+            <div class="panel">
+                <h2>? Cara Main</h2>
+                <ul class="howto-list">
+                    <li><kbd>Spasi</kbd> / <kbd>↑</kbd> / klik / ketuk layar untuk <b>melompat</b>. Tahan lebih lama = lompat lebih tinggi.</li>
+                    <li>Tekan lompat <b>sekali lagi di udara</b> untuk <b>double jump</b> (dengan salto).</li>
+                    <li>Tahan <kbd>↓</kbd> / <kbd>S</kbd> (di layar sentuh: tombol ▼) untuk <b>menunduk</b>. Di udara, menahannya membuat kamu jatuh lebih cepat.</li>
+                    <li>Kamu punya <b>3 HP</b> (♥). Setiap menabrak rintangan HP berkurang 1 dan kamu kebal sebentar. HP habis = kalah.</li>
+                    <li><b>Pak Tua</b> menghadangmu di tengah perjalanan sebelum boss. Pilih <b>Lanjut</b> atau <b>Tidak</b> (kembali ke menu awal).</li>
+                    <li><b>Toko:</b> tekan <kbd>B</kbd> atau tombol 🛒 saat bermain. Item yang dibeli masuk ke <b>tas</b> (4 slot di pojok kanan atas) dan <b>dipakai manual</b>: tekan <kbd>1</kbd> Ayam, <kbd>2</kbd> Magnet, <kbd>3</kbd> Kopi, <kbd>4</kbd> APAR (atau ketuk slotnya). Item yang kamu temukan di jalan tetap terpakai otomatis.</li>
+                    <li><b>Toko di menu utama</b> menjual bekal yang dibayar dari Dompet Total dan masuk ke tas saat perjalanan dimulai (dipakai manual). <b>Pencapaian</b> segera hadir.</li>
+                    <li><b>Boss Raja Tikus Garuda</b> muncul di latar <b>Istana Merdeka</b>. Dunia berhenti dan kamu bergerak manual: <kbd>A</kbd> <kbd>D</kbd> lari, <kbd>W</kbd> lompat, <kbd>S</kbd> slide, <kbd>E</kbd> <b>lempar emas batangan</b> (−Rp 10.000, damage 2; sambil melompat damage 3; lintasannya melengkung, jangan terlalu jauh dari boss). Uang perjalanan dipakai dulu, kekurangannya diambil dari <b>dompet total</b>. <b>Kalau keduanya habis</b>, <kbd>E</kbd> berubah jadi <b>pukulan jarak dekat</b> (damage 1, jangkauan pendek — dekati boss; uang Rp 50.000 dari jurus 4 bisa kamu ambil untuk isi ulang), <kbd>F</kbd> / <kbd>Shift</kbd> tahan untuk <b>berlindung</b> dari proyektil boss (tebasan sayap & gelombang api). Hujan emas & pilar tidak bisa ditahan — hindari!</li>
+                    <li>Tombol <kbd>P</kbd> atau <kbd>Esc</kbd> untuk jeda. Kumpulkan uang Rupiah, uang kertas lebih langka dan bernilai besar!</li>
+                </ul>
+                <h3 class="sub">Rintangan</h3>
+                <div class="money-grid" id="obs-guide"></div>
+                <h3 class="sub">Item Kekuatan</h3>
+                <div class="money-grid" id="power-guide"></div>
+                <h3 class="sub">Nilai Uang</h3>
+                <div class="money-grid" id="money-guide"></div>
+                <div class="panel-actions">
+                    <button class="btn btn-primary" id="btn-howto-back">✔ MENGERTI</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- JEDA -->
+        <!-- Percakapan dengan Pak Tua (di tengah permainan, sebelum boss pertama) -->
+        <section id="elder-talk" class="hidden" aria-label="Percakapan dengan Pak Tua">
+            <div class="dlg-box top" id="elder-box" role="dialog" aria-live="polite">
+                <div class="dlg-face"><img id="et-face" src="images/ui/face-paktua.webp" alt=""></div>
+                <div class="dlg-body">
+                    <b class="dlg-name" id="et-name">Pak Tua</b>
+                    <p id="et-text"></p>
+                    <div class="dlg-choices hidden" id="et-choices"></div>
+                </div>
+                <i class="dlg-next hidden" id="et-next">▼</i>
+            </div>
+        </section>
+
+        <!-- Surat pembuka + percakapan karakter (muncul sebelum game dimulai dari menu) -->
+        <section id="intro" class="screen hidden" aria-label="Surat pembuka">
+            <button class="btn btn-ghost small" id="btn-intro-skip">LEWATI ▶▶</button>
+            <div class="scroll" id="intro-scroll">
+                <img class="scroll-img" src="images/ui/scroll.webp" alt="" draggable="false">
+                <div class="scroll-text">
+                    <h2>SURAT UNTUK SANG PENYINTAS</h2>
+                    <p>Negeri Indonesia hancur setelah Malam Keretakan, saat Pejabat mengkhianati tugasnya dan merusak Inti Mahkota sumber energi sang Garuda demi menguasai kekuatannya. Peristiwa itu melumpuhkan kota, memicu lahirnya monster bayangan “Raja Tikus”, membuat para penjaga kehilangan kendali, dan mengubur kebenaran di balik kehancuran tersebut. Sebagai salah satu penyintas, kamu harus menembus wilayah-wilayah yang kacau, mengungkap penyebab sebenarnya di balik bencana ini, dan mengalahkan Raja Tikus di benteng terdalamnya untuk mengembalikan kedamaian Indonesia.</p>
+                </div>
+            </div>
+            <button class="btn btn-primary" id="btn-letter-next">LANJUT ▶</button>
+            <div class="dlg-box hidden" id="intro-dialog" role="dialog" aria-live="polite">
+                <div class="dlg-face"><img id="dlg-face" src="images/ui/face-rakyat.webp" alt=""></div>
+                <div class="dlg-body">
+                    <b class="dlg-name" id="dlg-name">Rakyat Biasa</b>
+                    <p id="dlg-text"></p>
+                </div>
+                <i class="dlg-next" id="dlg-next">▼</i>
+            </div>
+        </section>
+
+        <!-- TOKO (dalam perjalanan) -->
+        <section id="shop" class="screen hidden" aria-label="Toko">
+            <div class="panel narrow shop-panel">
+                <h2 id="shop-title">🛒 TOKO</h2>
+                <p class="shop-money"><span id="shop-label">Uangmu:</span> <b id="shop-money">Rp 0</b></p>
+                <div id="shop-list"></div>
+                <p class="shop-note" id="shop-msg"></p>
+                <p class="shop-note" id="shop-hint">Item langsung terpakai saat dibeli. Tekan <kbd>1</kbd>–<kbd>4</kbd> untuk membeli, <kbd>B</kbd> menutup.</p>
+                <button class="btn btn-primary" id="btn-shop-close">▶ TUTUP TOKO</button>
+            </div>
+        </section>
+
+        <!-- PENCAPAIAN (kosong dulu) -->
+        <section id="achv" class="screen hidden" aria-label="Pencapaian">
+            <div class="panel narrow">
+                <h2>🏆 PENCAPAIAN</h2>
+                <div id="achv-list"></div>
+                <div class="panel-actions">
+                    <button class="btn btn-primary" id="btn-achv-back">◀ KEMBALI</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="pause" class="screen hidden">
+            <div class="panel narrow">
+                <h2>Jeda</h2>
+                <div class="menu-buttons">
+                    <button class="btn btn-primary" id="btn-resume">▶ LANJUTKAN</button>
+                    <button class="btn" id="btn-pause-settings">⚙ PENGATURAN</button>
+                    <button class="btn btn-ghost" id="btn-pause-menu">⌂ MENU UTAMA</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- GAME OVER -->
+        <section id="game-over" class="screen hidden">
+            <div class="panel narrow">
+                <h2 id="over-title">Kamu Kalah</h2>
+                <div class="over-stats">
+                    <div><span>Jarak</span><b><span id="final_score">0</span> m</b><i id="badge-dist" class="badge hidden">REKOR BARU!</i></div>
+                    <div><span>Uang Didapat</span><b id="final_money">Rp 0</b><i id="badge-money" class="badge hidden">REKOR BARU!</i></div>
+                    <div><span>Dompet Total</span><b id="final_wallet">Rp 0</b></div>
+                </div>
+                <div class="menu-buttons">
+                    <button class="btn btn-primary" id="retry-button">PANTANG MENYERAHHH!!!</button>
+                    <button class="btn btn-ghost" id="btn-over-menu">⌂ MENU UTAMA</button>
+                </div>
+            </div>
+        </section>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>

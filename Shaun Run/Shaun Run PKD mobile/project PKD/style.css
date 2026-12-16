@@ -1,0 +1,800 @@
+/* =========================================================
+   Shaun the Sheep Run — tampilan responsif (HP & desktop)
+   Semua ukuran memakai --s (skala) yang diatur script.js
+   sesuai ukuran layar, jadi game pas di portrait maupun landscape.
+   ========================================================= */
+
+:root {
+    --s: 1;
+    --ground: clamp(72px, 20dvh, 170px);
+    --ink: #2c3e50;
+    --cream: #fffdf7;
+    --green: #5da130;
+    --green-dark: #3e701c;
+    --red: #e74c3c;
+    --gold: #f1c40f;
+    --font: 'Bungee', 'Arial Rounded MT Bold', 'Trebuchet MS', system-ui, sans-serif;
+    --safe-t: env(safe-area-inset-top, 0px);
+    --safe-r: env(safe-area-inset-right, 0px);
+    --safe-b: env(safe-area-inset-bottom, 0px);
+    --safe-l: env(safe-area-inset-left, 0px);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: var(--font);
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+    touch-action: none;
+    background: #6ec6ff;
+}
+
+#board {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    background: linear-gradient(180deg, #4fb4f5 0%, #8fd3ff 45%, #d6f0ff 100%);
+}
+
+/* ---------- Langit malam ---------- */
+#night,
+#stars {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.8s ease;
+}
+
+#night {
+    background: linear-gradient(180deg, #0f1c3f 0%, #1f3470 60%, #34508f 100%);
+}
+
+#stars {
+    background-image:
+        radial-gradient(2px 2px at 12% 18%, #fff, transparent 60%),
+        radial-gradient(2px 2px at 28% 42%, #fff, transparent 60%),
+        radial-gradient(1.5px 1.5px at 40% 12%, #fff, transparent 60%),
+        radial-gradient(2px 2px at 55% 30%, #fff, transparent 60%),
+        radial-gradient(1.5px 1.5px at 68% 16%, #fff, transparent 60%),
+        radial-gradient(2px 2px at 80% 44%, #fff, transparent 60%),
+        radial-gradient(1.5px 1.5px at 92% 24%, #fff, transparent 60%),
+        radial-gradient(1.5px 1.5px at 6% 52%, #fff, transparent 60%),
+        radial-gradient(2px 2px at 74% 8%, #fff, transparent 60%);
+}
+
+.is-over #night,
+.is-over #stars {
+    opacity: 1;
+}
+
+/* Semua lapisan pemandangan menggelap saat malam */
+.layer,
+.cloud {
+    transition: filter 0.8s ease, opacity 0.8s ease;
+}
+
+.is-over .layer {
+    filter: brightness(0.45) saturate(0.8);
+}
+
+.is-over .cloud {
+    opacity: 0.18;
+}
+
+/* ---------- Matahari / Bulan ---------- */
+.sun {
+    position: absolute;
+    top: calc(var(--safe-t) + 18dvh);
+    right: 12%;
+    width: calc(70px * var(--s));
+    height: calc(70px * var(--s));
+    background: radial-gradient(circle at 35% 35%, #fff6a8, #ffd32a 70%);
+    border-radius: 50%;
+    box-shadow: 0 0 0 calc(10px * var(--s)) rgba(255, 221, 89, 0.25),
+        0 0 calc(50px * var(--s)) calc(10px * var(--s)) rgba(255, 221, 89, 0.6);
+    animation: sunPulse 4s ease-in-out infinite alternate;
+    transition: background 0.6s, box-shadow 0.6s;
+}
+
+.is-over .sun {
+    background: radial-gradient(circle at 35% 35%, #ffffff, #dfe6f5 75%);
+    box-shadow: 0 0 0 calc(8px * var(--s)) rgba(255, 255, 255, 0.12),
+        0 0 calc(40px * var(--s)) rgba(255, 255, 255, 0.5);
+    animation: none;
+}
+
+@keyframes sunPulse {
+    from { transform: scale(1); }
+    to { transform: scale(1.06); }
+}
+
+/* ---------- Awan ---------- */
+.cloud {
+    position: absolute;
+    left: 0;
+    background: #fff;
+    border-radius: 50px;
+    opacity: 0.92;
+    will-change: transform;
+}
+
+.cloud::before,
+.cloud::after {
+    content: '';
+    position: absolute;
+    background: #fff;
+    border-radius: 50%;
+}
+
+.cloud-1 {
+    width: calc(110px * var(--s));
+    height: calc(36px * var(--s));
+    top: calc(var(--safe-t) + 20dvh);
+    animation: floatCloud 34s linear infinite;
+}
+.cloud-1::before { width: 46%; aspect-ratio: 1; top: -65%; left: 14%; }
+.cloud-1::after { width: 34%; aspect-ratio: 1; top: -42%; right: 16%; }
+
+.cloud-2 {
+    width: calc(140px * var(--s));
+    height: calc(44px * var(--s));
+    top: calc(var(--safe-t) + 31dvh);
+    animation: floatCloud 48s linear infinite;
+    animation-delay: -18s;
+}
+.cloud-2::before { width: 44%; aspect-ratio: 1; top: -68%; left: 16%; }
+.cloud-2::after { width: 32%; aspect-ratio: 1; top: -45%; right: 18%; }
+
+.cloud-3 {
+    width: calc(90px * var(--s));
+    height: calc(30px * var(--s));
+    top: calc(var(--safe-t) + 12dvh);
+    animation: floatCloud 60s linear infinite;
+    animation-delay: -40s;
+    opacity: 0.7;
+}
+.cloud-3::before { width: 46%; aspect-ratio: 1; top: -62%; left: 14%; }
+.cloud-3::after { width: 34%; aspect-ratio: 1; top: -40%; right: 16%; }
+
+@keyframes floatCloud {
+    from { transform: translateX(105vw); }
+    to { transform: translateX(-30vw); }
+}
+
+/* ---------- Bukit (parallax, digeser lewat JS) ---------- */
+.hills {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    background-repeat: repeat-x;
+    background-position: 0 100%;
+}
+
+.hills-far {
+    bottom: calc(var(--ground) - 2px);
+    height: calc(170px * var(--s));
+    background-size: calc(700px * var(--s)) 100%;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 120' preserveAspectRatio='none'%3E%3Cpath d='M0,120 L0,78 Q75,18 150,78 T300,78 T450,78 T600,78 L600,120Z' fill='%2394dc6a'/%3E%3C/svg%3E");
+}
+
+.hills-near {
+    bottom: calc(var(--ground) - 2px);
+    height: calc(110px * var(--s));
+    background-size: calc(520px * var(--s)) 100%;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 120' preserveAspectRatio='none'%3E%3Cpath d='M0,120 L0,70 Q75,10 150,70 T300,70 T450,70 T600,70 L600,120Z' fill='%2374c043'/%3E%3C/svg%3E");
+}
+
+/* ---------- Lumbung ---------- */
+.barn {
+    position: absolute;
+    left: 0;
+    bottom: calc(var(--ground) + 10px * var(--s));
+    width: calc(110px * var(--s));
+    height: calc(75px * var(--s));
+    background: linear-gradient(180deg, #d04a39, #c0392b);
+    border: calc(3px * var(--s)) solid #78281f;
+    will-change: transform;
+}
+
+.barn::before {
+    /* garis papan kayu */
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.12) 0 2px, transparent 2px calc(12px * var(--s)));
+}
+
+.barn-roof {
+    position: absolute;
+    top: calc(-38px * var(--s) - 3px * var(--s));
+    left: calc(-10px * var(--s) - 3px * var(--s));
+    width: 0;
+    height: 0;
+    border-left: calc(62px * var(--s)) solid transparent;
+    border-right: calc(62px * var(--s)) solid transparent;
+    border-bottom: calc(38px * var(--s)) solid #922b21;
+}
+
+.barn-door {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: calc(36px * var(--s));
+    height: calc(44px * var(--s));
+    background: #641e16;
+    border: calc(2px * var(--s)) solid #f5b7b1;
+}
+
+.barn-door::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(45deg, transparent 46%, #f5b7b1 46% 54%, transparent 54%),
+        linear-gradient(-45deg, transparent 46%, #f5b7b1 46% 54%, transparent 54%);
+}
+
+/* ---------- Pagar & Tanah ---------- */
+#fence {
+    --p: calc(65px * var(--s));
+    position: absolute;
+    left: 0;
+    bottom: calc(var(--ground) - 4px);
+    width: 100%;
+    height: calc(34px * var(--s));
+    background-image: linear-gradient(90deg, #b5651d calc(12px * var(--s)), transparent 0);
+    background-size: var(--p) 100%;
+    background-repeat: repeat-x;
+    border-top: calc(6px * var(--s)) solid #8b4513;
+    border-bottom: calc(6px * var(--s)) solid #8b4513;
+    z-index: 3;
+}
+
+#ground {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: var(--ground);
+    background:
+        linear-gradient(180deg, #6dbb3a 0, #5da130 22%, #488222 22%, #488222 calc(22% + 4px), #6d4c41 calc(22% + 4px), #5d4037 100%);
+    border-top: 5px solid var(--green-dark);
+    z-index: 4;
+}
+
+#ground::after {
+    /* bintik tanah */
+    content: '';
+    position: absolute;
+    inset: 30% 0 0 0;
+    background-image: radial-gradient(circle, rgba(0, 0, 0, 0.18) 2px, transparent 3px);
+    background-size: 38px 24px;
+    opacity: 0.6;
+}
+
+/* ---------- Area Bermain ---------- */
+#area {
+    position: absolute;
+    left: 0;
+    bottom: calc(var(--ground) - 8px * var(--s));
+    width: 100%;
+    height: calc(260px * var(--s));
+    z-index: 10;
+    pointer-events: none;
+}
+
+#dino {
+    --y: 0;
+    --sx: 1;
+    --sy: 1;
+    --rot: 0deg;
+    position: absolute;
+    left: max(calc(50px + var(--safe-l)), 14%);
+    bottom: calc(-2px * var(--s));
+    width: calc(80px * var(--s));
+    height: calc(72px * var(--s));
+    z-index: 12;
+    transform-origin: 50% 90%;
+    transform: translateY(calc(var(--y) * -1px)) scale(var(--sx), var(--sy)) rotate(var(--rot));
+    filter: drop-shadow(0 6px 3px rgba(0, 0, 0, 0.18));
+}
+
+#dino svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    overflow: visible;
+}
+
+/* Bayangan di tanah, mengecil saat melompat */
+#dino::after {
+    content: '';
+    position: absolute;
+    left: 10%;
+    right: 10%;
+    bottom: calc(-4px * var(--s) - var(--y) * 1px);
+    height: calc(8px * var(--s));
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.25);
+    transform: translateY(calc(var(--y) * 1px)) scaleX(calc(1 - var(--y) / 600));
+    z-index: -1;
+    filter: blur(2px);
+}
+
+/* Lari */
+#dino .leg,
+#dino .wool-body {
+    transform-box: fill-box;
+    transform-origin: 50% 0;
+}
+
+.running .leg-front {
+    animation: runLeg 0.22s infinite alternate ease-in-out;
+}
+
+.running .leg-back {
+    animation: runLeg 0.22s infinite alternate-reverse ease-in-out;
+}
+
+.running .wool-body {
+    transform-origin: 50% 100%;
+    animation: bounceWool 0.22s infinite alternate;
+}
+
+.airborne .leg {
+    animation: none !important;
+}
+
+@keyframes runLeg {
+    from { transform: rotate(-24deg); }
+    to { transform: rotate(24deg); }
+}
+
+@keyframes bounceWool {
+    from { transform: translateY(0); }
+    to { transform: translateY(-2.5px); }
+}
+
+/* Kalah */
+#dino.dead-shaun {
+    --rot: 90deg;
+    --y: 34;
+    filter: grayscale(40%) drop-shadow(0 6px 3px rgba(0, 0, 0, 0.18));
+    transition: transform 0.4s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+/* ---------- Rintangan & Koin ---------- */
+.obstacle,
+.coin-item {
+    position: absolute;
+    left: 0;
+    will-change: transform;
+}
+
+.obstacle {
+    bottom: 0;
+    z-index: 11;
+    filter: drop-shadow(2px 5px 3px rgba(0, 0, 0, 0.22));
+}
+
+.hay-bale {
+    width: calc(50px * var(--s));
+    height: calc(44px * var(--s));
+    background-color: #f1c40f;
+    border: calc(3px * var(--s)) solid #b7950b;
+    border-radius: calc(9px * var(--s));
+    background-image:
+        repeating-linear-gradient(45deg, rgba(211, 84, 0, 0.25) 0 5px, transparent 5px 10px);
+    box-shadow: inset 0 calc(-6px * var(--s)) 0 #d4ac0d;
+}
+
+.hay-bale::before {
+    /* tali jerami */
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: calc(5px * var(--s));
+    transform: translateX(-50%);
+    background: #8a5a2b;
+    opacity: 0.8;
+}
+
+.milk-can {
+    width: calc(36px * var(--s));
+    height: calc(54px * var(--s));
+    background: linear-gradient(90deg, #aeb6bb, #f4f6f7 45%, #8f9ca0);
+    border: calc(3px * var(--s)) solid var(--ink);
+    border-radius: calc(9px * var(--s)) calc(9px * var(--s)) calc(4px * var(--s)) calc(4px * var(--s));
+}
+
+.milk-can::before {
+    content: '';
+    position: absolute;
+    top: calc(-9px * var(--s));
+    left: 50%;
+    transform: translateX(-50%);
+    width: 62%;
+    height: calc(7px * var(--s));
+    background: #7f8c8d;
+    border: calc(2px * var(--s)) solid var(--ink);
+    border-radius: calc(4px * var(--s));
+}
+
+.milk-can::after {
+    /* label biru */
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 38%;
+    height: 26%;
+    background: #3b82f6;
+    opacity: 0.85;
+}
+
+.coin-item {
+    width: calc(30px * var(--s));
+    height: calc(30px * var(--s));
+    background: radial-gradient(circle at 30% 30%, #fff68f, #f1c40f 70%);
+    border: calc(3px * var(--s)) solid #b9770e;
+    border-radius: 50%;
+    z-index: 11;
+    box-shadow: 0 0 10px rgba(241, 196, 15, 0.9), inset 0 2px 4px rgba(255, 255, 255, 0.8);
+}
+
+.coin-item::after {
+    content: '$';
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-size: calc(14px * var(--s));
+    color: #7e5109;
+    animation: coinSpin 0.7s ease-in-out infinite alternate;
+}
+
+@keyframes coinSpin {
+    from { transform: scaleX(1); }
+    to { transform: scaleX(0.35); }
+}
+
+.coin-popup {
+    position: absolute;
+    color: var(--gold);
+    font-size: calc(18px * var(--s));
+    text-shadow: 2px 2px 0 #000, -1px -1px 0 #000;
+    pointer-events: none;
+    animation: floatUp 0.7s ease-out forwards;
+    z-index: 25;
+}
+
+@keyframes floatUp {
+    from { opacity: 1; transform: translateY(0) scale(1); }
+    to { opacity: 0; transform: translateY(calc(-44px * var(--s))) scale(1.3); }
+}
+
+/* ---------- HUD ---------- */
+#header {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    padding: calc(10px + var(--safe-t)) calc(12px + var(--safe-r)) 0 calc(12px + var(--safe-l));
+    z-index: 20;
+    pointer-events: none;
+}
+
+.chips,
+.btns {
+    display: flex;
+    gap: 8px;
+}
+
+.chip {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 64px;
+    padding: 5px 12px 6px;
+    background: rgba(255, 255, 255, 0.86);
+    border: 3px solid var(--ink);
+    border-radius: 14px;
+    color: var(--ink);
+    box-shadow: 0 3px 0 rgba(44, 62, 80, 0.35);
+}
+
+.chip .lbl {
+    font-size: 9px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    opacity: 0.65;
+    line-height: 1.1;
+}
+
+.chip .val {
+    font-size: clamp(16px, 4.6vw, 24px);
+    line-height: 1.15;
+    white-space: nowrap;
+}
+
+.chip-coin .val::before {
+    content: '';
+    display: inline-block;
+    width: 0.7em;
+    height: 0.7em;
+    margin-right: 6px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #fff68f, #f1c40f);
+    border: 2px solid #b9770e;
+    vertical-align: -1px;
+}
+
+.icon-btn {
+    pointer-events: auto;
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    background: rgba(255, 255, 255, 0.86);
+    border: 3px solid var(--ink);
+    border-radius: 14px;
+    color: var(--ink);
+    cursor: pointer;
+    box-shadow: 0 3px 0 rgba(44, 62, 80, 0.35);
+    transition: transform 0.1s;
+}
+
+.icon-btn:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 rgba(44, 62, 80, 0.35);
+}
+
+.icon-btn .mute-x { display: none; }
+.icon-btn.muted .wave { display: none; }
+.icon-btn.muted .mute-x { display: block; }
+
+/* ---------- Overlay / Kartu ---------- */
+.overlay {
+    position: absolute;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: calc(16px + var(--safe-t)) calc(16px + var(--safe-r)) calc(16px + var(--safe-b)) calc(16px + var(--safe-l));
+    background: rgba(15, 28, 63, 0.35);
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+    z-index: 30;
+}
+
+.overlay.show {
+    display: flex;
+}
+
+.card {
+    width: min(100%, 360px);
+    max-height: 100%;
+    overflow: auto;
+    padding: 24px 28px 26px;
+    text-align: center;
+    background: var(--cream);
+    border: 5px solid var(--ink);
+    border-radius: 24px;
+    box-shadow: 0 8px 0 rgba(44, 62, 80, 0.4), 0 20px 40px rgba(0, 0, 0, 0.3);
+    animation: popIn 0.35s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+.card.small {
+    width: min(100%, 280px);
+}
+
+@keyframes popIn {
+    from { opacity: 0; transform: scale(0.8) translateY(14px); }
+    to { opacity: 1; transform: none; }
+}
+
+.eyebrow {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--green);
+}
+
+.card h1 {
+    margin: 6px 0 10px;
+    font-size: clamp(44px, 14vw, 64px);
+    line-height: 0.95;
+    color: var(--ink);
+    text-shadow: 3px 3px 0 #fff, 5px 5px 0 var(--gold);
+}
+
+.card h2 {
+    font-size: clamp(28px, 8vw, 36px);
+    color: var(--red);
+    margin-bottom: 12px;
+}
+
+.pause-title,
+#pause-screen h2 {
+    color: var(--ink);
+}
+
+.sub {
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--ink);
+    opacity: 0.8;
+    margin-bottom: 18px;
+}
+
+.hint {
+    margin-top: 14px;
+    font-size: 11px;
+    color: var(--ink);
+    opacity: 0.6;
+}
+
+.hint-key { display: none; }
+@media (hover: hover) and (pointer: fine) {
+    .hint-touch { display: none; }
+    .hint-key { display: inline; }
+}
+
+.badge {
+    display: none;
+    margin: 0 auto 12px;
+    width: fit-content;
+    padding: 4px 14px;
+    background: var(--gold);
+    border: 3px solid #b9770e;
+    border-radius: 999px;
+    font-size: 13px;
+    color: #7e5109;
+    animation: wobble 0.8s ease-in-out infinite alternate;
+}
+
+.badge.show { display: block; }
+
+@keyframes wobble {
+    from { transform: rotate(-3deg) scale(1); }
+    to { transform: rotate(3deg) scale(1.06); }
+}
+
+.stats {
+    display: flex;
+    gap: 10px;
+    margin: 4px 0 20px;
+}
+
+.stats > div {
+    flex: 1;
+    padding: 10px 6px;
+    background: #fff;
+    border: 3px solid var(--ink);
+    border-radius: 14px;
+    color: var(--ink);
+}
+
+.stats .lbl {
+    display: block;
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    opacity: 0.6;
+    margin-bottom: 2px;
+}
+
+.stats b {
+    font-weight: normal;
+    font-size: clamp(20px, 6vw, 26px);
+}
+
+.btn {
+    width: 100%;
+    padding: 14px 24px;
+    font-size: 20px;
+    letter-spacing: 1px;
+    color: #fff;
+    background: linear-gradient(180deg, #74c043, var(--green));
+    border: 4px solid var(--ink);
+    border-radius: 16px;
+    cursor: pointer;
+    text-shadow: 0 2px 0 rgba(0, 0, 0, 0.25);
+    box-shadow: 0 6px 0 var(--green-dark), 0 8px 12px rgba(0, 0, 0, 0.2);
+    transition: transform 0.08s, box-shadow 0.08s;
+}
+
+.btn:hover { filter: brightness(1.05); }
+
+.btn:active {
+    transform: translateY(4px);
+    box-shadow: 0 2px 0 var(--green-dark);
+}
+
+/* ---------- Layar pendek (HP landscape) ---------- */
+@media (max-height: 460px) {
+    .card { padding: 14px 22px 16px; width: min(100%, 420px); }
+    .card h1 { font-size: 40px; margin: 2px 0 6px; }
+    .card h1 br { display: none; }
+    .card h2 { font-size: 26px; margin-bottom: 8px; }
+    .sub { margin-bottom: 10px; font-size: 12px; }
+    .hint { margin-top: 8px; }
+    .stats { margin-bottom: 12px; }
+    .btn { padding: 10px 20px; font-size: 17px; }
+    .chip { padding: 3px 10px 4px; min-width: 56px; }
+    .chip .val { font-size: 16px; }
+    .icon-btn { width: 38px; height: 38px; }
+}
+
+@media (max-width: 400px) {
+    .chips { gap: 5px; }
+    .chip { min-width: 0; padding: 4px 9px 5px; }
+    .icon-btn { width: 40px; height: 40px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cloud, .sun, .badge { animation: none; }
+}
+/* --- Tambahan Anjing Pengejar & Rintangan Lubang --- */
+#chaser-dog {
+    position: absolute;
+    bottom: 0px;
+    left: 24px;
+    z-index: 9;
+    transition: left 0.35s ease, transform 0.3s ease;
+    filter: drop-shadow(2px 5px 3px rgba(0, 0, 0, 0.2));
+}
+
+#chaser-dog.chasing .dog-leg-front {
+    animation: dogRunA 0.25s infinite alternate;
+}
+
+#chaser-dog.chasing .dog-leg-back {
+    animation: dogRunB 0.25s infinite alternate;
+}
+
+#chaser-dog.caught {
+    left: 68px;
+}
+
+@keyframes dogRunA {
+    0% { transform: rotate(-28deg); }
+    100% { transform: rotate(28deg); }
+}
+
+@keyframes dogRunB {
+    0% { transform: rotate(28deg); }
+    100% { transform: rotate(-28deg); }
+}
+
+.pit-hole {
+    position: absolute;
+    width: 66px;
+    height: 22px;
+    background: radial-gradient(ellipse at center, #1e272e 35%, #3d2b1f 80%, transparent 100%);
+    border-radius: 50%;
+    z-index: 7;
+    box-shadow: inset 0 4px 6px rgba(0, 0, 0, 0.8);
+}

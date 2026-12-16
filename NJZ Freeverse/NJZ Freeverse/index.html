@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>Sky Runner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="game"></canvas>
+  <div id="file-protocol-warning" hidden>
+   <div>
+  <strong>Game error gunakan link alternatif.</strong><br>
+  <a href="https://celebrated-gumdrop-28feb1.netlify.app/">https://celebrated-gumdrop-28feb1.netlify.app/</a>
+</div>
+
+  <style>
+    #file-protocol-warning {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      place-items: center;
+      align-content: center;
+      box-sizing: border-box;
+      padding: 24px;
+      text-align: center;
+      color: #fff;
+      background: #222;
+      line-height: 1.8;
+    }
+  </style>
+  <script>
+    if (location.protocol === 'file:') {
+      document.getElementById('file-protocol-warning').hidden = false;
+      document.getElementById('file-protocol-warning').style.display = 'grid';
+function displayFailureNotice(err) {
+		console.error(err);
+		while (statusNotice.lastChild) {
+			statusNotice.removeChild(statusNotice.lastChild);
+		}
+		statusNotice.appendChild(document.createTextNode('Game error. Untuk membuka game, gunakan link alternatif: '));
+		const alternativeLink = document.createElement('a');
+		alternativeLink.href = 'https://celebrated-gumdrop-28feb1.netlify.app/';
+		alternativeLink.textContent = 'https://celebrated-gumdrop-28feb1.netlify.app/';
+		alternativeLink.target = '_blank';
+		alternativeLink.rel = 'noopener noreferrer';
+		statusNotice.appendChild(alternativeLink);
+		setStatusMode('notice');
+		initializing = false;
+	}
+
+
+    }
+  </script>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

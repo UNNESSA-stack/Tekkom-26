@@ -1,0 +1,263 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+    height: 100%;
+    background: #04223f;
+    font-family: "Fredoka", sans-serif;
+    color: #fff;
+    overflow: hidden;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+}
+
+body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-bottom: 34px;
+}
+
+#game-wrap {
+    position: relative;
+    width: min(100vw, calc((100vh - 34px) * 2));
+    aspect-ratio: 2 / 1;
+    background: #0a4a7a;
+    border: 3px solid #063970;
+    border-radius: 12px;
+    overflow: hidden;
+    container-type: inline-size;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+
+#game-canvas { width: 100%; height: 100%; display: block; }
+
+/* HUD */
+#hud {
+    position: absolute;
+    top: 2.2cqw;
+    left: 2.5cqw;
+    right: 2.5cqw;
+    display: flex;
+    justify-content: space-between;
+    font-family: "Silkscreen", monospace;
+    font-size: clamp(11px, 2.6cqw, 24px);
+    color: #fff;
+    text-shadow: 2px 2px 0 #063970, -1px -1px 0 #063970, 1px -1px 0 #063970, -1px 1px 0 #063970;
+    pointer-events: none;
+    z-index: 5;
+}
+
+#hud-coin { color: #FFD93D; }
+
+/* Zone notification */
+#zone-toast {
+    position: absolute;
+    top: 16%;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 0.8cqw 3cqw;
+    background: rgba(6, 57, 112, 0.85);
+    border: 3px solid #FFD93D;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: clamp(14px, 3cqw, 28px);
+    color: #FFD93D;
+    pointer-events: none;
+    z-index: 6;
+    transition: opacity 0.35s ease;
+    white-space: nowrap;
+}
+
+.hidden { display: none !important; }
+#zone-toast.fade { opacity: 0; }
+
+/* Overlays */
+.overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1cqw;
+    padding: 1.5cqw 2cqw;
+    background: radial-gradient(circle at center, rgba(4, 34, 63, 0.52) 0%, rgba(2, 21, 41, 0.78) 100%);
+    backdrop-filter: blur(2px);
+}
+
+.title {
+    font-weight: 700;
+    font-size: clamp(24px, 5.8cqw, 56px);
+    line-height: 1.05;
+    color: #FFD93D;
+    -webkit-text-stroke: 0.45cqw #063970;
+    paint-order: stroke fill;
+    text-shadow: 0 0.5cqw 0 #063970;
+    text-align: center;
+}
+
+.title.small { font-size: clamp(22px, 5cqw, 48px); }
+
+.subtitle, .hint {
+    font-size: clamp(11px, 1.7cqw, 17px);
+    text-align: center;
+    text-shadow: 1px 1px 0 #063970;
+}
+
+.subtitle { margin-bottom: 0.3cqw; }
+.hint { opacity: 0.9; font-size: clamp(9px, 1.35cqw, 13px); }
+
+/* Character cards */
+#char-list {
+    display: flex;
+    gap: 1.6cqw;
+    justify-content: center;
+    margin: 0.2cqw 0;
+}
+
+.char-card {
+    width: 12.2cqw;
+    padding: 0.5cqw 0.6cqw 0.7cqw;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25cqw;
+    background: linear-gradient(180deg, #ffffff 0%, #eef7ff 100%);
+    color: #063970;
+    border: 0.35cqw solid #8fb8d8;
+    border-radius: 14px;
+    font-family: "Fredoka", sans-serif;
+    font-weight: 600;
+    font-size: clamp(10px, 1.5cqw, 16px);
+    box-shadow: 0 0.4cqw 0 rgba(6, 57, 112, 0.45);
+    cursor: pointer;
+    transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.char-card canvas {
+    width: 88%;
+    aspect-ratio: 1 / 1.05;
+    display: block;
+}
+
+.char-card:hover {
+    transform: translateY(-3px);
+    border-color: #ffe66d;
+}
+
+.char-card:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+
+.char-card.active {
+    background: linear-gradient(180deg, #fffdf0 0%, #fff3b0 100%);
+    border-color: #FFD700;
+    transform: translateY(-4px) scale(1.04);
+    box-shadow: 0 0.5cqw 0 #b8860b, 0 0 16px rgba(255, 215, 0, 0.85);
+}
+
+/* Buttons */
+.btn {
+    font-family: "Fredoka", sans-serif;
+    font-weight: 700;
+    font-size: clamp(14px, 2.5cqw, 25px);
+    color: #fff;
+    padding: 0.7cqw 4cqw;
+    border: 0.3cqw solid #063970;
+    border-radius: 999px;
+    cursor: pointer;
+    text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.35);
+    box-shadow: 0 0.5cqw 0 #063970;
+    transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s;
+}
+
+.btn:hover:not(:disabled) { filter: brightness(1.08); }
+.btn:active:not(:disabled) { transform: translateY(0.4cqw); box-shadow: 0 0.1cqw 0 #063970; }
+.btn:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.btn:disabled { background: #7f8c8d !important; cursor: not-allowed; opacity: 0.8; }
+
+.btn-play { background: #2ECC71; }
+.btn-retry { background: #FFC107; color: #4a3500; text-shadow: none; }
+.btn-change { background: #3498DB; }
+
+/* Game over modal */
+.modal {
+    min-width: 34cqw;
+    padding: 2.4cqw 3cqw;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.8cqw;
+    background: rgba(6, 57, 112, 0.95);
+    border: 0.4cqw solid #FFD93D;
+    border-radius: 20px;
+    animation: pop 0.25s ease-out;
+}
+
+.result { font-size: clamp(13px, 2.2cqw, 22px); }
+.result b { font-family: "Silkscreen", monospace; color: #FFD93D; font-weight: 700; }
+.modal-actions { display: flex; gap: 1.5cqw; margin-top: 1cqw; }
+.modal-actions .btn { padding: 0.7cqw 2.4cqw; font-size: clamp(12px, 2cqw, 20px); }
+
+@keyframes pop {
+    from { transform: scale(0.8); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+
+/* Watermark */
+#watermark {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 8px;
+    background: #021529;
+    color: #cfe3f5;
+    font-size: clamp(9px, 1.5vw, 13px);
+    text-align: center;
+    z-index: 999;
+    pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+}
+
+/* Menyamakan semua font angka dengan gaya kartun Fredoka */
+.stat-value,
+.score-value,
+.coin-value,
+.hud-value,
+#score,
+#coins,
+#high-score,
+#best-score,
+#final-score,
+#final-coins,
+#final-best,
+#hud-score,
+#hud-coins,
+#hud-best,
+span[id*="score"],
+span[id*="coin"],
+span[id*="best"],
+span[id*="jarak"],
+span[id*="koin"],
+span[id*="rekor"] {
+    font-family: 'Fredoka', sans-serif !important;
+    font-weight: 700 !important;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.5px;
+}
+#gameover .result b,
+#go-score,
+#go-coin,
+#go-best {
+    font-family: 'Fredoka', sans-serif !important;
+    font-weight: 700 !important;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.5px;
+}

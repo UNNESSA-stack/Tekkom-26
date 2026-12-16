@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Wuthering Waves: Echo Run</title>
+    <link rel="stylesheet" type="text/css" href="style.css">
+
+    <!-- Empty favicon: stops the browser asking for /favicon.ico (a 404 in the console when served from a web server) -->
+    <link rel="icon" href="data:,">
+
+    <!-- Font (falls back to Arial Black when offline) -->
+    <link href="https://fonts.googleapis.com/css2?family=Bungee&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <!-- data-state = the game State (menu / selecting / playing / paused / gameover). CSS shows the right screen from it.
+         data-modal  = which modal is open on top of the menu (howto / settings), if any. -->
+    <div id="board" data-state="menu">
+
+        <!-- Scenery: two stacked layers let the background cross-fade when it changes.
+             script.js fills each one with mirrored tiles, so the scrolling has no visible seam. -->
+        <div id="bg-a" class="bg-layer"></div>
+        <div id="bg-b" class="bg-layer"></div>
+
+        <!-- Atmosphere, back to front: low mist (scrolls slower than the world), then the floor shade
+             (ground line + dark floor + edge vignette), then drifting dust -->
+        <div id="mist"></div>
+        <div id="shade"></div>
+        <div id="particles"></div>
+
+        <!-- HUD. Score and shards are visible while playing; the Pause button only while PLAYING. -->
+        <div id="header">
+            <div class="hud-left">
+                <h3>Score : <span id="score">0</span> m</h3>
+                <h4>Best Score : <span id="best">0</span> m</h4>
+            </div>
+            <h5>
+                Created by Septian Eko Prasetyo, S.Pd., M.Eng. | Modified by Ahmad Fauzann - 5302421036
+                <br>Echo Run edition by Muhammad Wisnu Pradana - 2605110025
+            </h5>
+            <div class="hud-right">
+                <h3>Echo Shards : <span id="shard">0</span></h3>
+                <button id="pause-button" type="button" aria-label="Pause game" title="Pause (Esc)">
+                    <span class="pause-icon" aria-hidden="true"></span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Phase 10: power-up indicators (top middle, under the credits). Pure CSS art, filled in by script.js.
+             The Shield chip shows while a Shield is held; the Magnet chip holds a purple bar that shrinks over 8 s. -->
+        <div id="powerup-hud" aria-hidden="true">
+            <div id="shield-chip" class="pu-chip powerup-shield">
+                <span class="pu-icon"></span>
+                <span class="pu-label">Shield</span>
+            </div>
+            <div id="magnet-chip" class="pu-chip powerup-magnet">
+                <span class="pu-icon"></span>
+                <span class="pu-label">Magnet</span>
+                <span class="pu-bar"><i id="magnet-fill"></i></span>
+            </div>
+        </div>
+
+        <!-- All moving objects (player, obstacles, shards, power-ups, effects) live here.
+             Phase 10: the two rings sit over the player; script.js moves them with the player. -->
+        <div id="area">
+            <div id="player"></div>
+            <div id="shield-aura" class="aura"></div>
+            <div id="magnet-aura" class="aura"></div>
+        </div>
+
+        <!-- A few small, faint dust specks that drift in FRONT of the action (nearest parallax layer) -->
+        <div id="particles-front"></div>
+
+        <!-- ================= SCREENS =================
+             Every .screen fades in / out with opacity + visibility; its .pane slides up a little.
+             Only the screen that belongs to the current data-state is visible and clickable. -->
+
+        <!-- MENU state -->
+        <section id="menu-screen" class="screen" aria-labelledby="game-logo">
+            <div id="menu-pane" class="pane menu-pane">
+                <h1 id="game-logo" class="logo">
+                    <span class="logo-top">Wuthering Waves<span class="sr-only">:</span></span>
+                    <span class="logo-main" data-text="Echo Run"><span class="logo-fill">Echo Run</span></span>
+                </h1>
+
+                <nav class="menu-buttons" aria-label="Main menu">
+                    <button id="play-button" class="btn btn-primary" type="button">Play</button>
+                    <button id="howto-button" class="btn" type="button" aria-haspopup="dialog">How to Play</button>
+                    <button id="settings-button" class="btn" type="button" aria-haspopup="dialog">Settings</button>
+                </nav>
+
+                <p class="menu-best">Best Score <b><span id="menu-best">0</span> m</b></p>
+            </div>
+        </section>
+
+        <!-- SELECTING state: character selection (Phase 2) + a Back button -->
+        <div id="select-screen" class="screen" role="dialog" aria-labelledby="select-title">
+            <button id="back-button" class="btn-back" type="button">Back</button>
+
+            <h2 id="select-title">Choose Your Resonator</h2>
+
+            <div id="select-cards" role="radiogroup" aria-label="Character">
+                <button type="button" class="char-card" data-char="aemeath" role="radio" aria-checked="false">
+                    <span class="card-art"><img src="images/characters/aemeath_full.png" alt="Aemeath, full-body art" draggable="false"></span>
+                    <span class="card-info">
+                        <img class="card-portrait" src="images/characters/aemeath_portrait.jpg" alt="" draggable="false">
+                        <span class="card-name">Aemeath</span>
+                    </span>
+                    <span class="card-tag">Selected</span>
+                </button>
+
+                <button type="button" class="char-card" data-char="phoebe" role="radio" aria-checked="false">
+                    <span class="card-art"><img src="images/characters/phoebe_full.png" alt="Phoebe, full-body art" draggable="false"></span>
+                    <span class="card-info">
+                        <img class="card-portrait" src="images/characters/phoebe_portrait.jpg" alt="" draggable="false">
+                        <span class="card-name">Phoebe</span>
+                    </span>
+                    <span class="card-tag">Selected</span>
+                </button>
+            </div>
+
+            <button id="select-button" type="button">Select Character</button>
+            <p id="select-hint">Tap a card, or use &larr; &rarr; to switch &middot; Enter to confirm &middot; Esc to go back</p>
+        </div>
+
+        <!-- PAUSED state -->
+        <section id="pause-screen" class="screen" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+            <div class="pane panel panel-narrow">
+                <h2 id="pause-title" class="panel-title">Paused</h2>
+                <div class="panel-buttons">
+                    <button id="resume-button" class="btn btn-primary" type="button">Resume</button>
+                    <button id="restart-button" class="btn" type="button">Restart</button>
+                    <button id="pause-menu-button" class="btn" type="button">Main Menu</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- GAME_OVER state -->
+        <section id="game-over" class="screen" role="alertdialog" aria-modal="true" aria-labelledby="game-over-title">
+            <div class="pane panel">
+                <h2 id="game-over-title" class="panel-title is-danger">Game Over</h2>
+                <p class="new-best">New Best Score!</p>
+
+                <div class="stat-main">
+                    <span class="stat-label">Final Score</span>
+                    <span class="stat-value"><b id="final-score">0</b> m</span>
+                </div>
+
+                <dl class="stat-row">
+                    <div>
+                        <dt>Best Score</dt>
+                        <dd><span id="final-best">0</span> m</dd>
+                    </div>
+                    <div>
+                        <dt>Echo Shards</dt>
+                        <dd id="final-shards">0</dd>
+                    </div>
+                </dl>
+
+                <div class="panel-buttons">
+                    <button id="retry-button" class="btn btn-primary" type="button">Retry</button>
+                    <button id="gameover-menu-button" class="btn" type="button">Main Menu</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= MODALS (open on top of the menu) ================= -->
+        <section id="howto-modal" class="screen modal" role="dialog" aria-modal="true" aria-labelledby="howto-title">
+            <div class="pane panel">
+                <h2 id="howto-title" class="panel-title">How to Play</h2>
+                <ul class="howto-list">
+                    <li>
+                        <span class="howto-term">Jump</span>
+                        <span class="howto-text"><kbd>Space</kbd> <kbd>W</kbd> or <kbd>&uarr;</kbd>, or tap / click the screen. Clear blocks, crystals, debris, Tacet Rifts and low drones.</span>
+                    </li>
+                    <li>
+                        <span class="howto-term">Duck</span>
+                        <span class="howto-text">Hold <kbd>&darr;</kbd> or <kbd>S</kbd> to slide under high Echo Drones.</span>
+                    </li>
+                    <li>
+                        <span class="howto-term">Collect</span>
+                        <span class="howto-text">Run through Echo Shards to collect them. Your total is shown after every run.</span>
+                    </li>
+                    <li>
+                        <span class="howto-term">Pause</span>
+                        <span class="howto-text">Press <kbd>Esc</kbd> or <kbd>P</kbd>, or use the button at the top right.</span>
+                    </li>
+                </ul>
+                <div class="panel-buttons">
+                    <button id="howto-close" class="btn btn-primary" type="button" data-autofocus>Got it</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="settings-modal" class="screen modal" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+            <div class="pane panel">
+                <h2 id="settings-title" class="panel-title">Settings</h2>
+                <ul class="option-list">
+                    <li class="option">
+                        <span class="option-text">
+                            <span class="option-name" id="opt-lowfx-label">Low FX</span>
+                            <span class="option-desc">Turns off particles and mist. Helps slow devices.</span>
+                        </span>
+                        <button id="opt-lowfx" class="switch" type="button" role="switch" aria-checked="false" aria-labelledby="opt-lowfx-label" data-autofocus></button>
+                    </li>
+                    <li class="option">
+                        <span class="option-text">
+                            <span class="option-name" id="opt-mute-label">Mute audio</span>
+                            <span class="option-desc">Turns off all music and sound effects.</span>
+                        </span>
+                        <button id="opt-mute" class="switch" type="button" role="switch" aria-checked="false" aria-labelledby="opt-mute-label"></button>
+                    </li>
+                    <li class="option">
+                        <span class="option-text">
+                            <span class="option-name" id="opt-vol-label">Volume</span>
+                            <span class="option-desc">Master volume.</span>
+                        </span>
+                        <span class="option-control">
+                            <input id="vol-slider" class="slider" type="range" min="0" max="1" step="0.1" value="0.5" aria-labelledby="opt-vol-label">
+                            <output id="vol-value" for="vol-slider">50%</output>
+                        </span>
+                    </li>
+                </ul>
+                <div class="panel-buttons">
+                    <button id="settings-close" class="btn btn-primary" type="button">Done</button>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>

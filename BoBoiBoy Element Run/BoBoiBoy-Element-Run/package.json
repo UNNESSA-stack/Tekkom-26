@@ -1,0 +1,13 @@
+{
+  "name": "boboiboy-element-run",
+  "version": "2.0.10",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "check": "node --check js/main.js && node --check js/difficulty.js && node --check js/level.js && node --check js/game.js && node --check js/render.js && node --check js/audio.js && node --check js/browser.js && node scripts/build.mjs --check"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

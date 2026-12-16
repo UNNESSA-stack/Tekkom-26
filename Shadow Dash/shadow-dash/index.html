@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Shadow Dash</title>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="wrap">
+  <div id="stage">
+    <canvas id="c" width="900" height="400"></canvas>
+    <div id="start" class="screen">
+      <h1>SHADOW DASH</h1>
+      <p>Jump &#8593; / Space &middot; Double jump: press again<br>Duck &#8595; &middot; Collect hearts and shields<br>Slash <b>Z</b> (katana) &middot; Throw <b>X</b> (shuriken) &middot; <b>C</b> (kunai)<br>A boss waits at the end of every biome &ndash; defeat it!</p>
+      <p>High score: <span id="hs0">0</span></p>
+      <p>Coins: <b id="bk0">0</b></p>
+      <div class="row"><button id="go">Start running</button><button id="shopBtn0" class="alt">Shop</button></div>
+    </div>
+    <div id="shop" class="screen hidden">
+      <h2 class="shoph">Shop</h2>
+      <p>Coins: <b id="bk2">0</b></p>
+      <div id="shopGrid"></div>
+      <button id="shopClose" class="alt">Close</button>
+    </div>
+    <button id="pauseBtn" title="Pause (P)" aria-label="Pause" style="display:none">&#10074;&#10074;</button>
+    <button id="mute" title="Music on/off (M)" aria-label="Music on/off">&#9835;</button>
+    <div id="pause" class="screen hidden">
+      <h2 style="color:#ffc93c">Paused</h2>
+      <p>Jump &#8593; / Space &middot; Duck &#8595; &middot; Slash Z &middot; Shuriken X &middot; Kunai C<br>Press P, Esc or Enter to resume</p>
+      <div class="row"><button id="resume">Resume</button><button id="quit" class="alt">Give up</button></div>
+    </div>
+    <div id="over" class="screen hidden">
+      <h2>You were caught</h2>
+      <p>Score: <b id="fs">0</b> &nbsp; Best: <b id="hs1">0</b></p>
+      <p id="nh" class="new hidden">New high score!</p>
+      <p id="stats" class="stats"></p>
+      <p>Coins this run: <b id="rc">0</b> &nbsp; Total: <b id="bk1">0</b></p>
+      <div class="row"><button id="again">Play again</button><button id="shopBtn1" class="alt">Shop</button></div>
+    </div>
+  </div>
+  <div id="pad"><button id="bDuck">Duck</button><button id="bKat">Slash</button><button id="bShu">Shuriken</button><button id="bKun">Kunai</button><button id="bJump">Jump</button></div>
+</div>
+<script src="sprite.js"></script>
+<script src="boss-sprites.js"></script>
+<script src="backgrounds.js"></script>
+<script src="music.js"></script>
+<script src="sfx.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

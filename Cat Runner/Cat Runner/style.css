@@ -1,0 +1,560 @@
+h2, h3 {    
+    font-family: 'Bungee', sans-serif;
+    font-size: xx-large;
+    color: white;
+    -webkit-text-stroke: 1px rgb(0, 0, 0);    
+    margin-inline: 40px;
+}
+
+h5 {
+    font-family: Roboto, sans-serif;
+    font-size: x-small;
+    color: rgb(0, 0, 0);    
+    margin-inline: 40px;
+}
+
+#header{
+    display: flex;
+    justify-content: space-between;
+}
+
+
+#board {
+    background-image: url('images/background_cat.png');
+    background-repeat: repeat-x;
+    background-position: 0px bottom;
+    background-size: auto 100%;
+
+    position: absolute;
+    top: 0;
+    left: 0;
+
+    width: 100%;
+    height: 100vh;
+
+    overflow: hidden;
+    transition: background-image 1s ease-in-out;
+}
+
+
+#area {
+    width: 100vw;      
+    height: 100%;          
+}
+
+
+/* ANIMASI LARI */
+
+@keyframes lari {
+    0% {
+        background-image: url('models/TINY CAT SPRITE/02_Run/__Cat_Run_000.png');
+    }
+
+    10% {
+        background-image: url('models/TINY CAT SPRITE/02_Run/__Cat_Run_001.png');
+    }
+
+    20% {
+        background-image: url('models/TINY CAT SPRITE/02_Run/__Cat_Run_002.png');
+    }
+
+    30% {
+        background-image: url('models/TINY CAT SPRITE/02_Run/__Cat_Run_003.png');
+    }
+
+    40% {
+        background-image: url('models/TINY CAT SPRITE/02_Run/__Cat_Run_004.png');
+    }
+
+    50% {
+        background-image: url('models/TINY CAT SPRITE/02_Run/__Cat_Run_005.png');
+    }
+
+    60% {
+        background-image: url('models/TINY CAT SPRITE/02_Run/__Cat_Run_006.png');
+    }
+
+    70% {
+        background-image: url('models/TINY CAT SPRITE/02_Run/__Cat_Run_007.png');
+    }
+
+    80% {
+        background-image: url('models/TINY CAT SPRITE/02_Run/__Cat_Run_008.png');
+    }
+
+    90% {
+        background-image: url('models/TINY CAT SPRITE/02_Run/__Cat_Run_009.png');
+    }
+
+    100% {
+        background-image: url('models/TINY CAT SPRITE/02_Run/__Cat_Run_000.png');
+    }
+}
+
+
+
+/* ANIMASI KUCING MATI */
+@keyframes kucing_mati {
+
+    0% {
+        background-image: url('models/TINY CAT SPRITE/05_Dead/__Cat_Dead_000.png');
+    }
+
+    14% {
+        background-image: url('models/TINY CAT SPRITE/05_Dead/__Cat_Dead_001.png');
+    }
+
+    28% {
+        background-image: url('models/TINY CAT SPRITE/05_Dead/__Cat_Dead_002.png');
+    }
+
+    42% {
+        background-image: url('models/TINY CAT SPRITE/05_Dead/__Cat_Dead_003.png');
+    }
+
+    57% {
+        background-image: url('models/TINY CAT SPRITE/05_Dead/__Cat_Dead_004.png');
+    }
+
+    71% {
+        background-image: url('models/TINY CAT SPRITE/05_Dead/__Cat_Dead_005.png');
+    }
+
+    85% {
+        background-image: url('models/TINY CAT SPRITE/05_Dead/__Cat_Dead_006.png');
+    }
+
+    100% {
+        background-image: url('models/TINY CAT SPRITE/05_Dead/__Cat_Dead_007.png');
+    }
+}
+
+
+
+/* KUCING KETIKA GAME OVER */
+#dino.dead {
+    animation: kucing_mati 0.8s steps(1) forwards !important;
+    transition: none !important;
+
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+}
+
+
+
+/* ANIMASI LOMPAT KUCING */
+@keyframes kucing_lompat {
+
+    /* FASE NAIK */
+    0% {
+        background-image: url('models/TINY CAT SPRITE/03_Jump/01_Up/__Cat_JumpUp_000.png');
+    }
+
+    10% {
+        background-image: url('models/TINY CAT SPRITE/03_Jump/01_Up/__Cat_JumpUp_001.png');
+    }
+
+    20% {
+        background-image: url('models/TINY CAT SPRITE/03_Jump/01_Up/__Cat_JumpUp_002.png');
+    }
+
+    30% {
+        background-image: url('models/TINY CAT SPRITE/03_Jump/01_Up/__Cat_JumpUp_003.png');
+    }
+
+    40% {
+        background-image: url('models/TINY CAT SPRITE/03_Jump/01_Up/__Cat_JumpUp_004.png');
+    }
+
+    /* FASE TURUN */
+    50% {
+        background-image: url('models/TINY CAT SPRITE/03_Jump/02_Fall/__Cat_JumpFall_000.png');
+    }
+
+    60% {
+        background-image: url('models/TINY CAT SPRITE/03_Jump/02_Fall/__Cat_JumpFall_001.png');
+    }
+
+    70% {
+        background-image: url('models/TINY CAT SPRITE/03_Jump/02_Fall/__Cat_JumpFall_002.png');
+    }
+
+    80% {
+        background-image: url('models/TINY CAT SPRITE/03_Jump/02_Fall/__Cat_JumpFall_003.png');
+    }
+
+    90%, 100% {
+        background-image: url('models/TINY CAT SPRITE/03_Jump/02_Fall/__Cat_JumpFall_004.png');
+    }
+}
+
+
+
+/* DINO */
+#dino {
+    transform: scaleX(-1);
+
+    --jump-duration: 0.85s;
+    --run-duration: 0.29s;
+
+    width: 110px;
+    height: 104px;
+
+    background-image: url('models/TINY CAT SPRITE/02_Run/__Cat_Run_000.png');
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+
+    position: absolute;
+    margin-bottom: 125px;
+    margin-left: 50px;
+
+    animation: lari var(--run-duration) infinite;
+    transition: margin-bottom var(--jump-duration) ease;
+
+    bottom: 0;
+}
+
+/* VARIASI WARNA KARAKTER */
+
+#dino.cat-black {
+    filter: grayscale(1) brightness(0.35) contrast(1.2);
+}
+
+#dino.cat-white {
+    filter: grayscale(1) brightness(1.7) contrast(0.65);
+}
+
+/* ANIMASI KUCING SAAT MELOMPAT */
+#dino.freeze {
+    animation: kucing_lompat
+        calc(var(--jump-duration) + var(--jump-duration))
+        steps(1) forwards;
+
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+}
+
+/* END KARAKTER KUCING */
+
+/* END DINO */
+
+
+/* OBSTACLE - PETI KAYU */
+.box {
+    width: 60px;
+    height: 60px;
+
+    margin-bottom: 125px;
+    position: absolute;
+
+    background-image: url('images/1.png');
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+}
+
+.box.freeze {
+    animation: none;
+}
+
+/* END OBSTACLE */
+
+/* END BOX */
+
+
+
+.coin_sprite {
+    width: 40px;
+    height: 40px;
+    position: absolute;
+
+    background-image: url('images/star coin rotate/star coin rotate 1.png');
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+
+    animation: coinRotate 0.7s steps(1) infinite;
+}
+
+@keyframes coinRotate {
+    0% {
+        background-image: url('images/star coin rotate/star coin rotate 1.png');
+    }
+
+    16.66% {
+        background-image: url('images/star coin rotate/star coin rotate 2.png');
+    }
+
+    33.33% {
+        background-image: url('images/star coin rotate/star coin rotate 3.png');
+    }
+
+    50% {
+        background-image: url('images/star coin rotate/star coin rotate 4.png');
+    }
+
+    66.66% {
+        background-image: url('images/star coin rotate/star coin rotate 5.png');
+    }
+
+    83.33% {
+        background-image: url('images/star coin rotate/star coin rotate 6.png');
+    }
+}
+
+
+/* END ANIMASI KOIN */
+
+/* GAME OVER */
+#game-over {
+    display: none;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 300px;
+    padding: 20px;
+    background: rgba(255, 255, 255, 0.8);
+    border-radius: 10px;
+    box-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+    text-align: center;
+}
+
+#game-over h2 {
+    margin: 0 0 15px;
+}
+
+#retry-button {
+    padding: 10px 20px;
+    font-size: 16px;
+    background: red;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+#retry-button:hover {
+    background: darkred;
+}
+
+/* END GAME OVER */
+
+@keyframes explode {
+    100% { background-position: -1537px 0; }
+}
+
+.explode{
+    display: block;
+    width: 128px;
+    height: 164px;
+    position: absolute;
+    margin-bottom: 55px;
+    background: url("images/explode.png");
+    background-repeat: no-repeat;
+    background-color: transparent;
+    animation: explode 1s steps(12);            
+    transform: scale(2);
+    /* border: 1px solid ; */
+}
+
+/* START GAME SCREEN */
+#start-screen {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    top: 0;
+    left: 0;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    background: rgba(0, 0, 0, 0.65);
+    z-index: 100;
+}
+
+.start-content {
+    text-align: center;
+    color: white;
+    background: rgba(30, 30, 30, 0.9);
+
+    padding: 35px 50px;
+    border-radius: 20px;
+    border: 3px solid #f5b942;
+}
+
+.start-content h1 {
+    font-size: 42px;
+    margin-bottom: 10px;
+    color: #f5b942;
+    letter-spacing: 3px;
+}
+
+.start-content p {
+    font-size: 16px;
+    margin-bottom: 25px;
+}
+
+.start-content button {
+    padding: 12px 35px;
+    font-size: 20px;
+    font-weight: bold;
+
+    background: #f5b942;
+    color: #222;
+
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.start-content button:hover {
+    background: #ffd36b;
+    transform: scale(1.08);
+}
+
+
+/* ANIMASI KUCING SAAT IDLE */
+#dino.idle {
+    animation: kucing_idle 1.2s steps(1) infinite;
+
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+}
+
+@keyframes kucing_idle {
+    0% {
+        background-image: url('models/TINY CAT SPRITE/01_Idle/__Cat_Idle_000.png');
+    }
+
+    8.33% {
+        background-image: url('models/TINY CAT SPRITE/01_Idle/__Cat_Idle_001.png');
+    }
+
+    16.66% {
+        background-image: url('models/TINY CAT SPRITE/01_Idle/__Cat_Idle_002.png');
+    }
+
+    25% {
+        background-image: url('models/TINY CAT SPRITE/01_Idle/__Cat_Idle_003.png');
+    }
+
+    33.33% {
+        background-image: url('models/TINY CAT SPRITE/01_Idle/__Cat_Idle_004.png');
+    }
+
+    41.66% {
+        background-image: url('models/TINY CAT SPRITE/01_Idle/__Cat_Idle_005.png');
+    }
+
+    50% {
+        background-image: url('models/TINY CAT SPRITE/01_Idle/__Cat_Idle_006.png');
+    }
+
+    58.33% {
+        background-image: url('models/TINY CAT SPRITE/01_Idle/__Cat_Idle_007.png');
+    }
+
+    66.66% {
+        background-image: url('models/TINY CAT SPRITE/01_Idle/__Cat_Idle_008.png');
+    }
+
+    75% {
+        background-image: url('models/TINY CAT SPRITE/01_Idle/__Cat_Idle_009.png');
+    }
+
+    83.33% {
+        background-image: url('models/TINY CAT SPRITE/01_Idle/__Cat_Idle_010.png');
+    }
+
+    91.66%, 100% {
+        background-image: url('models/TINY CAT SPRITE/01_Idle/__Cat_Idle_011.png');
+    }
+}
+
+
+
+/* TOMBOL PAUSE DAN RESUME */
+#pause-button {
+    width: auto;
+    height: auto;
+    min-width: 110px;
+
+    padding: 12px 18px;
+
+    font-family: 'Bungee', sans-serif;
+    font-size: 15px;
+    color: #292929;
+
+    background: #ffd34e;
+    border: 3px solid #292929;
+    border-radius: 8px;
+
+    box-shadow: 0 5px 0 #292929;
+
+    cursor: pointer;
+    transition: all 0.1s ease;
+
+    align-self: center;
+    flex-shrink: 0;
+}
+
+/* Efek ketika mouse diarahkan */
+#pause-button:hover {
+    background: #ffe58a;
+    transform: translateY(-2px);
+    box-shadow: 0 7px 0 #292929;
+}
+
+/* Efek ketika tombol ditekan */
+#pause-button:active {
+    transform: translateY(4px);
+    box-shadow: 0 1px 0 #292929;
+}
+
+#sound-settings {
+    position: absolute;
+    z-index: 100;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+
+    width: 320px;
+    padding: 25px;
+
+    background: #ffd34e;
+    border: 4px solid #292929;
+    border-radius: 12px;
+    box-shadow: 0 6px 0 #292929;
+
+    text-align: center;
+}
+
+#sound-settings h2 {
+    margin-bottom: 20px;
+}
+
+#sound-settings div {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 15px 0;
+}
+
+#sound-settings button {
+    padding: 8px 15px;
+    border: 2px solid #292929;
+    border-radius: 6px;
+    background: white;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+

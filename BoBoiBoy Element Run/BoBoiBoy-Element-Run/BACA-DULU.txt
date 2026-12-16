@@ -1,0 +1,52 @@
+BOBOIBOY ELEMENT RUN v2.0.10
+Panduan menjalankan game dan menjelaskan program
+
+CARA MAIN
+
+1. Ekstrak ZIP ke satu folder.
+2. Buka PLAY.html dengan Chrome atau Edge. Game bisa dimainkan secara offline.
+3. Klik Mulai petualangan. Tekan Esc untuk keluar dari layar penuh.
+
+Space atau panah atas untuk lompat. Tahan panah bawah untuk merunduk.
+Tombol 1, 2, dan 3 memilih elemen. Z dan X memakai jurus. P menjeda game.
+Tombol layar sentuh tersedia di perangkat yang mendukungnya.
+
+ISI FOLDER
+
+PLAY.html          File siap main dengan gambar, gaya, dan program tertanam.
+index.html         Struktur halaman yang bisa dibaca dan diedit.
+css/styles.css     Gaya panel nyawa, energi, jarak, menu, dan tombol.
+js/                Kode JavaScript.
+assets/            Gambar latar, karakter, musuh, dan objek yang dipakai game.
+scripts/build.mjs  Menyusun js/browser.js dan PLAY.html dari kode sumber.
+package.json       Perintah build dan pemeriksaan untuk pengembangan.
+
+Mulai dari js/main.js, js/game.js, dan js/render.js saat menjelaskan kode.
+js/browser.js adalah hasil build untuk browser. Edit modul sumber di js/.
+Jika ingin menerapkan edit ke file siap main, jalankan
+node scripts/build.mjs dari folder ini dengan Node.js 20 atau lebih baru.
+Untuk bermain, cukup buka PLAY.html di browser.
+
+URUTAN DEMO DI DEPAN DOSEN
+
+1. Mulai permainan dan tekan Space untuk melompati duri.
+2. Tunjukkan satu benturan. Satu hati berkurang dan panel nyawa ikut berubah.
+3. Buka tiga bagian kode berikut agar alur demo mudah diikuti.
+
+   js/main.js       Cari function frame. Program membaca input dan memanggil
+                    game.tick() untuk memperbarui permainan.
+   js/game.js       Cari tick(input. Di sini posisi, lompatan, benturan, dan
+                    kondisi hati diperbarui.
+   js/render.js     Cari draw(g, settings). Program menggambar karakter,
+                    musuh, rintangan, dan latar ke Canvas.
+
+KALAU DITANYA TENTANG MODE ENDLESS
+
+Jarak bertambah selama BoBoiBoy berlari. Setiap 300 meter, latar berganti.
+Keempat area berulang, jarak terus dihitung, dan kecepatan naik bertahap.
+Permainan berakhir ketika hati habis. Tunjukkan runSpeedAt di
+js/difficulty.js untuk kecepatan dan areaIndexAt di js/level.js untuk
+pergantian area.
+
+Teknologi yang digunakan adalah HTML, CSS, dan JavaScript.
+File .mjs juga JavaScript. File .png merupakan aset gambar.

@@ -1,0 +1,360 @@
+/* theme-pirate.css — tema bajak laut (papan kayu, tali, perkamen).
+ * Hanya mengubah TAMPILAN (warna, border, bayangan, font). Tidak mengubah
+ * posisi/ukuran/display elemen HUD & canvas, jadi gameplay aman.
+ * Untuk kembali ke tampilan lama: hapus <link> ke file ini di index.html.
+ */
+
+:root {
+  --rope: #c99a4e;
+  --rope-dark: #7a5224;
+  --plank-1: #b87a3a;
+  --plank-2: #8a5524;
+  --plank-3: #5e3716;
+  --parchment: #f6e4b8;
+  --parchment-edge: #d9b878;
+  --navy: #14305a;
+  --navy-edge: #0b1c38;
+  --stone-1: #8fa2b8;
+  --stone-2: #5f7390;
+}
+
+/* ---------- Judul: huruf emas & merah dengan garis tepi tebal ---------- */
+.brand span {
+  -webkit-text-stroke: 5px #2a1608;
+  paint-order: stroke fill;
+  text-shadow:
+    0 5px 0 #2a1608,
+    0 10px 14px rgba(0, 0, 0, 0.45);
+}
+.b1 {
+  color: #ffc52e;
+}
+.b2 {
+  color: #f0502a;
+  text-shadow:
+    0 -3px 0 #ff9a3c,
+    0 5px 0 #2a1608,
+    0 10px 14px rgba(0, 0, 0, 0.45);
+}
+
+/* ---------- Tombol: papan kayu bergaris serat ---------- */
+.btn {
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      rgba(255, 255, 255, 0) 0 5px,
+      rgba(40, 20, 5, 0.13) 5px 6px
+    ),
+    linear-gradient(var(--plank-1), var(--plank-2) 60%, var(--plank-3));
+  border: 3px solid var(--rope-dark);
+  border-radius: 10px;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 235, 190, 0.45),
+    inset 0 0 0 2px rgba(60, 30, 8, 0.5),
+    0 5px 0 #3e2610,
+    0 8px 10px rgba(0, 0, 0, 0.3);
+  color: #fff3d0;
+  text-shadow: 0 2px 0 #3e2610;
+}
+.btn:active {
+  box-shadow:
+    inset 0 0 0 2px rgba(60, 30, 8, 0.5),
+    0 1px 0 #3e2610;
+}
+.btn-small {
+  box-shadow:
+    inset 0 2px 0 rgba(255, 235, 190, 0.4),
+    inset 0 0 0 2px rgba(60, 30, 8, 0.45),
+    0 3px 0 #3e2610;
+}
+
+/* Tombol Play: lebih besar, kayu terang + topi jerami */
+.btn-play {
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      rgba(255, 255, 255, 0) 0 5px,
+      rgba(60, 25, 5, 0.13) 5px 6px
+    ),
+    linear-gradient(#d49a4c, #a8662a 60%, #7a4418);
+  border-color: #6b4423;
+}
+.menu-buttons .btn-play {
+  font-size: 30px;
+  padding: 14px 22px;
+}
+
+/* Tombol aktif (bahasa/suara terpilih) */
+.btn.active {
+  background: linear-gradient(#ffe083, #e5a800);
+  border-color: #7a5224;
+  color: #3e2610;
+}
+
+/* ---------- Papan skor & panel: perkamen ---------- */
+.best,
+.pill,
+.panel {
+  background:
+    radial-gradient(circle at 20% 15%, rgba(255, 255, 255, 0.35), transparent 55%),
+    linear-gradient(var(--parchment), #ecd196);
+  border: 3px solid var(--rope-dark);
+  box-shadow:
+    inset 0 0 0 2px var(--parchment-edge),
+    0 4px 0 rgba(62, 38, 16, 0.55);
+}
+.best {
+  border-radius: 8px;
+  padding: 4px 18px;
+}
+.panel {
+  border-radius: 8px;
+  border-width: 4px;
+}
+.pill {
+  border-radius: 10px;
+}
+
+/* Judul sub-layar */
+.top h2 {
+  text-shadow: 0 3px 0 #2a1608, 0 0 10px rgba(0, 0, 0, 0.4);
+}
+
+/* ---------- Kartu karakter ---------- */
+.char-card {
+  background:
+    radial-gradient(circle at 20% 10%, rgba(255, 255, 255, 0.35), transparent 55%),
+    linear-gradient(var(--parchment), #ecd196);
+  border: 4px solid var(--rope-dark);
+  border-radius: 8px;
+  box-shadow:
+    inset 0 0 0 2px var(--parchment-edge),
+    0 5px 0 #3e2610;
+}
+.char-card canvas {
+  border: 3px solid var(--rope-dark);
+  border-radius: 6px;
+}
+.char-card.selected {
+  border-color: #e5a800;
+  box-shadow:
+    inset 0 0 0 2px #ffe083,
+    0 5px 0 #8a5f00,
+    0 0 0 4px rgba(255, 207, 63, 0.65);
+}
+
+/* ---------- HUD: satu baris rapi di atas canvas ---------- */
+#screen-play #hud {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+#screen-play #hud .pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 14px;
+  font-size: 18px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+#screen-play #hud #lives {
+  letter-spacing: 2px;
+}
+#screen-play #hud .btn-small {
+  padding: 5px 12px;
+}
+
+/* ---------- HUD: perkamen, nyawa, berry, tombol skill ---------- */
+#screen-play #hud .pill {
+  font-family: var(--font-body);
+  color: #3a2410;
+}
+#screen-play #skill-btn,
+#screen-play #attack-btn {
+  background: linear-gradient(#ecdcae, #cdb57c);
+  border: 3px solid var(--rope-dark);
+  border-radius: 10px;
+  color: #3e2610;
+  box-shadow:
+    inset 0 0 0 2px rgba(255, 240, 200, 0.6),
+    0 3px 0 rgba(62, 38, 16, 0.7);
+}
+#screen-play #skill-btn small,
+#screen-play #attack-btn small {
+  opacity: 0.7;
+}
+#screen-play #full-btn,
+#screen-play #back-btn {
+  background: linear-gradient(#f0b24a, #c4781d 60%, #8e5410);
+  border-color: var(--rope-dark);
+  color: #3e2610;
+  text-shadow: 0 1px 0 rgba(255, 240, 200, 0.5);
+}
+
+/* ---------- Tombol sentuh: batu bertepi putih seperti di gambar ---------- */
+#touch-controls .btn,
+#touch-controls .btn-play {
+  background: linear-gradient(rgba(150, 170, 195, 0.88), rgba(88, 108, 138, 0.9));
+  border: 3px solid #eef3fa;
+  border-radius: 14px;
+  color: #fff;
+  box-shadow:
+    inset 0 0 0 2px rgba(30, 45, 70, 0.55),
+    0 4px 0 rgba(20, 30, 50, 0.6);
+  text-shadow: 0 2px 0 rgba(20, 30, 50, 0.7);
+}
+
+/* ---------- Layar Game Over ---------- */
+#game-over h2 {
+  font-family: var(--font-title);
+  font-weight: 400;
+  color: #ffc52e;
+  -webkit-text-stroke: 3px #2a1608;
+  paint-order: stroke fill;
+  text-shadow: 0 4px 0 #2a1608;
+}
+#game-over .new-best {
+  color: #ffe083;
+  text-shadow: 0 2px 0 #2a1608;
+}
+
+/* ---------- Kredit: plakat kayu di bawah ---------- */
+#credit {
+  top: auto;
+  bottom: 8px;
+  padding: 3px 22px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #fff3d0;
+  background: linear-gradient(var(--plank-1), var(--plank-3));
+  border: 3px solid var(--rope);
+  border-radius: 8px;
+  box-shadow:
+    inset 0 0 0 2px rgba(40, 20, 5, 0.6),
+    0 3px 0 rgba(30, 15, 4, 0.7);
+  text-shadow: 0 1px 0 #3e2610;
+}
+#credit::before,
+#credit::after {
+  content: "⚓";
+  margin: 0 8px;
+  opacity: 0.85;
+}
+
+/* ---------- Gerak dikurangi ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .b1,
+  .b2 {
+    animation: none;
+  }
+}
+
+/* ---------- Layar Jeda ---------- */
+#pause-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(8, 24, 52, 0.62);
+}
+#pause-overlay .pause-card {
+  width: min(420px, 100%);
+  text-align: center;
+  padding: 22px 22px 24px;
+  background:
+    radial-gradient(circle at 20% 10%, rgba(255, 255, 255, 0.35), transparent 55%),
+    linear-gradient(var(--parchment), #ecd196);
+  border: 5px solid var(--rope-dark);
+  border-radius: 10px;
+  box-shadow:
+    inset 0 0 0 3px var(--parchment-edge),
+    0 0 0 3px var(--rope),
+    0 18px 36px rgba(0, 0, 0, 0.55);
+}
+#pause-overlay h2 {
+  margin: 0 0 8px;
+  font-family: var(--font-title);
+  font-weight: 400;
+  font-size: clamp(28px, 7vw, 38px);
+  color: #e8472b;
+  -webkit-text-stroke: 3px #2a1608;
+  paint-order: stroke fill;
+  text-shadow: 0 4px 0 #2a1608;
+}
+#pause-overlay p {
+  margin: 0 0 18px;
+  font-weight: 800;
+  font-size: 17px;
+  line-height: 1.35;
+  color: #4a2c10;
+}
+#pause-overlay .pause-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* ---------- Isi kartu karakter: nama, skill, dan serangan bos rapi terpisah ---------- */
+.char-card .c-about:empty {
+  display: none;
+}
+.char-card .c-about {
+  display: block;
+  margin-top: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  opacity: 0.8;
+}
+.char-card .c-skill,
+.char-card .c-atk {
+  display: block;
+  margin-top: 8px;
+  padding: 6px 9px 7px;
+  text-align: left;
+  border-radius: 6px;
+}
+.char-card .c-skill {
+  background: rgba(107, 68, 35, 0.12);
+  border-left: 4px solid var(--rope-dark);
+}
+.char-card .c-atk {
+  background: rgba(192, 57, 43, 0.12);
+  border-left: 4px solid var(--red);
+}
+.char-card .c-skill-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.65;
+}
+.char-card .c-skill-name {
+  display: block;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.2;
+  color: #7a2f0c;
+}
+.char-card .c-skill-desc {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.char-card .c-atk .c-skill-name {
+  color: #a3281c;
+}
+
+#screen-play #attack-btn i {
+  background: #ff7a5c;
+}

@@ -1,0 +1,126 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  background: #2d1b4e;
+  color: #fdf2f8;
+  font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+}
+
+.game {
+  width: min(96vw, calc((100vh - 140px) * 2.667));
+}
+
+.hud {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 24px;
+  padding: 0 4px 10px;
+}
+
+.hud h1 {
+  margin: 0;
+  font-size: 1.6rem;
+}
+
+.hud p {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+#lives {
+  color: #ff8fc7;
+  letter-spacing: 2px;
+}
+
+.stage {
+  position: relative;
+  border: 4px solid #ff8fc7;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #ffe4f1;
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  touch-action: manipulation;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-align: center;
+  padding: 16px;
+  background: rgba(45, 27, 78, 0.85);
+}
+
+.overlay.hidden {
+  display: none;
+}
+
+.overlay h2 {
+  margin: 0;
+  font-size: 2.2rem;
+}
+
+.overlay p {
+  margin: 0 0 8px;
+  max-width: 420px;
+}
+
+button {
+  font: inherit;
+  font-weight: bold;
+  padding: 10px 28px;
+  border: 0;
+  border-radius: 6px;
+  background: #ff8fc7;
+  color: #2d1b4e;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #ffb3da;
+}
+
+button:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+
+.hint,
+.credit {
+  margin: 10px 4px 0;
+  font-size: 0.9rem;
+  color: #e9d5ff;
+}
+
+button.mute {
+  padding: 4px 12px;
+  font-size: 0.85rem;
+  background: transparent;
+  color: #fdf2f8;
+  border: 2px solid #ff8fc7;
+}
+
+button.mute:hover {
+  background: rgba(255, 143, 199, 0.2);
+}
+
+#overlayText {
+  white-space: pre-line;
+}

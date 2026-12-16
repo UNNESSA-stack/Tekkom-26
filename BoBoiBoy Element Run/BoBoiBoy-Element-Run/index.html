@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#101f29" />
+    <title>BoBoiBoy • Element Run</title>
+    <link rel="stylesheet" href="css/styles.css">
+  </head>
+  <body class="game-expanded">
+    <header class="topbar">
+      <a class="brand" href="index.html"
+        ><span class="brand-icon">ϟ</span> ELEMENT RUN
+        <small>BOBOIBOY</small></a
+      ><span class="edition">FAN PROJECT <span>•</span> JAVASCRIPT EDITION</span
+      ><button
+        id="sound"
+        class="small-button"
+        aria-label="Aktifkan atau nonaktifkan suara"
+      >
+        SUARA ON ♪
+      </button>
+    </header>
+    <main>
+      <div class="intro">
+        <div>
+          <p class="eyebrow">SATU TAMAN. TIGA KEKUATAN.</p>
+          <h1>Petualangan dimulai <em>di sini.</em></h1>
+        </div>
+        <span class="level-label"
+          ><i></i> MODE <b>ENDLESS</b></span
+        >
+      </div>
+      <div id="game-view" class="is-fullscreen">
+        <div class="game-viewport">
+          <section id="stage" aria-label="BoBoiBoy Element Run">
+            <canvas
+              id="game"
+              width="960"
+              height="540"
+              tabindex="0"
+              aria-label="Game auto-runner. Space untuk lompat, panah bawah merunduk, 1 2 3 ganti elemen, Z jurus utama, X jurus kedua, P jeda, R ulang."
+            ></canvas>
+            <div id="hud" hidden>
+              <div class="hud-top">
+                <div class="avatar" id="avatar">ϟ</div>
+                <div class="form-info">
+                  <small>ELEMEN AKTIF</small
+                  ><strong id="form-name">HALILINTAR</strong>
+                </div>
+                <div class="health">
+                  <span id="hearts">♥ ♥ ♥</span
+                  ><small id="hp-label">3 / 3 HP</small>
+                </div>
+                <div class="energy">
+                  <div><span>ENERGI</span><b id="energy-label">50 / 100</b></div>
+                  <div class="meter"><i id="energy-bar"></i></div>
+                  <small id="skill-ready">Z · SKILL SIAP</small>
+                  <small id="alternate-ready" hidden>X · HUJAN PEDANG PETIR</small>
+                </div>
+                <div class="distance">
+                  <strong id="distance">0 <small>m</small></strong
+                  ><span id="area-name">Kios Tok Aba</span>
+                </div>
+                <button id="pause" aria-label="Jeda permainan">Ⅱ</button>
+              </div>
+              <div class="progress" title="Jarak menuju area berikutnya"><i id="progress-bar"></i></div>
+              <div id="toast" role="status"></div>
+            </div>
+            <div id="overlay">
+              <section id="panel" aria-labelledby="panel-title">
+                <h2 id="panel-title">Memuat petualangan…</h2>
+                <p class="help-note" id="boot-message">
+                  Jika menu tidak muncul, ekstrak seluruh ZIP dahulu. Pastikan
+                  folder js dan css berada di samping index.html.
+                </p>
+                <noscript
+                  ><p>
+                    JavaScript harus diaktifkan di browser untuk memainkan game.
+                  </p></noscript
+                >
+              </section>
+            </div>
+            <div class="stage-tag">AREA <span>01 / 04</span></div>
+            <button type="button" id="fullscreen" title="Keluar layar penuh" aria-label="Keluar layar penuh">
+              <span aria-hidden="true">⛶</span><span class="fullscreen-label">Keluar layar penuh</span>
+            </button>
+          </section>
+        </div>
+        <section class="score-strip" aria-label="Skor permainan">
+          <span>SKOR <strong id="current-score">0</strong></span>
+          <span>REKOR LOKAL <strong id="best-score">0</strong></span>
+        </section>
+        <section id="touch-controls" class="touch-controls" aria-label="Kontrol layar sentuh" hidden>
+          <div class="touch-group touch-actions">
+            <button type="button" data-key="Space">↑ Lompat</button>
+            <button type="button" data-key="ArrowDown">↓ Merunduk</button>
+            <button type="button" data-key="KeyZ">ϟ Skill</button>
+            <button type="button" data-key="KeyX" hidden>Hujan Petir</button>
+          </div>
+          <div class="touch-group touch-elements">
+            <button type="button" data-key="Digit1" aria-pressed="true">Halilintar</button>
+            <button type="button" data-key="Digit2" aria-pressed="false">Gempa</button>
+            <button type="button" data-key="Digit3" aria-pressed="false">Taufan</button>
+          </div>
+        </section>
+      </div>
+      <div class="control-strip">
+        <span><kbd>X</kbd> Jurus kedua</span>
+        <span><kbd>SPACE</kbd> Lompat</span><span><kbd>↓</kbd> Merunduk</span
+        ><span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> Ganti elemen</span
+        ><span><kbd>Z</kbd> Skill</span><span><kbd>P</kbd> Jeda</span
+        ><span><kbd>R</kbd> Ulang</span>
+      </div>
+      <section class="elements" aria-label="Tiga elemen">
+        <article class="element red">
+          <span class="element-icon">ϟ</span>
+          <div>
+            <small>01 / HALILINTAR</small>
+            <h2>Pedang sang halilintar.</h2>
+            <p>Lempar satu pedang petir atau angkat bola sambil berjalan untuk memanggil hujan pedang di seluruh arena.</p>
+          </div>
+          <kbd>1</kbd>
+        </article>
+        <article class="element amber">
+          <span class="element-icon">◆</span>
+          <div>
+            <small>02 / GEMPA</small>
+            <h2>Kekuatan dari bumi.</h2>
+            <p>Bangkitkan tiga pilar batu atau panggil Golem Tanah.</p>
+          </div>
+          <kbd>2</kbd>
+        </article>
+        <article class="element cyan">
+          <span class="element-icon">≋</span>
+          <div>
+            <small>03 / TAUFAN</small>
+            <h2>Bebas seperti angin.</h2>
+            <p>Kirim tornado ke depan dengan Z atau lempar dua cakram udara dengan X.</p>
+          </div>
+          <kbd>3</kbd>
+        </article>
+      </section>
+      <footer>
+        <span>BUILT WITH JAVASCRIPT <b>✦</b> MADE FOR ADVENTURE</span
+        ><span>Prototipe fan game · Visual & audio sintetis orisinal</span>
+      </footer>
+      <p id="status" class="sr-only" aria-live="polite"></p>
+    </main>
+    <script
+      src="js/browser.js"
+      onerror="
+        document.getElementById('panel-title').textContent =
+          'File game gagal dimuat';
+        document.getElementById('boot-message').textContent =
+          'Ekstrak seluruh ZIP, lalu buka index.html dari folder hasil ekstraksi. Folder js/browser.js harus ikut tersedia.';
+      "
+    ></script>
+  </body>
+</html>

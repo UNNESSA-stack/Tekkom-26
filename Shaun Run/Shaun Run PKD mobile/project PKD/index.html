@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#6ec6ff">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Game Shaun the Sheep Run</title>
+    <link rel="stylesheet" type="text/css" href="style.css">
+
+    <!-- Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bungee&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div id="board">
+        <!-- Langit malam (muncul saat Game Over) -->
+        <div id="night"></div>
+        <div id="stars"></div>
+
+        <!-- Dekorasi Langit & Peternakan -->
+        <div class="sun"></div>
+        <div class="cloud cloud-1"></div>
+        <div class="cloud cloud-2"></div>
+        <div class="cloud cloud-3"></div>
+        <div class="layer hills hills-far" id="hills-far"></div>
+        <div class="layer hills hills-near" id="hills-near"></div>
+        <div class="layer barn" id="barn">
+            <div class="barn-roof"></div>
+            <div class="barn-door"></div>
+        </div>
+
+        <!-- HUD -->
+        <div id="header">
+            <div class="chips">
+                <div class="chip">
+                    <span class="lbl">Jarak</span>
+                    <span class="val"><span id="score">0</span> m</span>
+                </div>
+                <div class="chip chip-coin">
+                    <span class="lbl">Koin</span>
+                    <span class="val"><span id="coin">0</span></span>
+                </div>
+                <div class="chip chip-best">
+                    <span class="lbl">Rekor</span>
+                    <span class="val"><span id="best">0</span> m</span>
+                </div>
+            </div>
+            <div class="btns">
+                <button id="btn-sound" class="icon-btn" aria-label="Suara">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/>
+                        <path class="wave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>
+                        <path class="mute-x" d="M16 9l5 6M21 9l-5 6"/>
+                    </svg>
+                </button>
+                <button id="btn-pause" class="icon-btn" aria-label="Jeda">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+                        <rect x="6" y="5" width="4" height="14" rx="1.5"/>
+                        <rect x="14" y="5" width="4" height="14" rx="1.5"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Area Bermain -->
+        <div id="area">
+            <!-- Karakter -->
+             <!-- Anjing yang Mengejar di Belakang -->
+            <div id="chaser-dog" aria-hidden="true">
+                <svg viewBox="0 0 110 80" width="76" height="56" xmlns="http://www.w3.org/2000/svg">
+                    <path class="dog-tail" d="M18,36 Q4,22 10,14" fill="none" stroke="#5d4037" stroke-width="5" stroke-linecap="round" />
+                    <rect class="dog-leg-back" x="24" y="48" width="8" height="22" rx="4" fill="#4e342e" />
+                    <rect x="20" y="28" width="52" height="26" rx="13" fill="#8d6e63" />
+                    <ellipse cx="46" cy="41" rx="14" ry="9" fill="#d7ccc8" />
+                    <rect class="dog-leg-front" x="58" y="48" width="8" height="22" rx="4" fill="#6d4c41" />
+                    <circle cx="76" cy="28" r="15" fill="#8d6e63" />
+                    <ellipse cx="66" cy="31" rx="6" ry="12" transform="rotate(15 66 31)" fill="#4e342e" />
+                    <rect x="82" y="27" width="16" height="11" rx="5" fill="#d7ccc8" />
+                    <circle cx="97" cy="29" r="3" fill="#212121" />
+                    <path class="dog-tongue" d="M89,38 Q92,46 95,38" fill="#ff6b81" />
+                    <circle cx="80" cy="24" r="3.5" fill="#ffffff" />
+                    <circle cx="81" cy="24" r="1.8" fill="#000000" />
+                </svg>
+            </div>
+            <div id="dino">
+            <div id="dino">
+                <svg viewBox="0 0 100 90" width="80" height="72" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Kaki Belakang -->
+                    <rect class="leg leg-back" x="28" y="62" width="7" height="22" rx="3" fill="#1a1a1a" />
+                    <rect class="leg leg-front" x="58" y="62" width="7" height="22" rx="3" fill="#1a1a1a" />
+                    <!-- Ekor -->
+                    <circle cx="15" cy="48" r="8" fill="#f8f9fa" stroke="#dcdde1" stroke-width="2" />
+                    <!-- Badan Wol -->
+                    <g class="wool-body">
+                        <circle cx="30" cy="45" r="18" fill="#ffffff" />
+                        <circle cx="48" cy="42" r="20" fill="#ffffff" />
+                        <circle cx="64" cy="47" r="16" fill="#ffffff" />
+                        <circle cx="38" cy="56" r="16" fill="#ffffff" />
+                        <circle cx="54" cy="56" r="16" fill="#ffffff" />
+                        <path d="M22,45 Q30,24 48,24 Q68,24 72,45" fill="none" stroke="#e2e8f0" stroke-width="2" />
+                    </g>
+                    <!-- Kaki Depan -->
+                    <rect class="leg leg-front" x="35" y="65" width="7" height="22" rx="3" fill="#2d3436" />
+                    <rect class="leg leg-back" x="64" y="65" width="7" height="22" rx="3" fill="#2d3436" />
+                    <!-- Telinga -->
+                    <ellipse cx="64" cy="30" rx="11" ry="4.5" transform="rotate(-25 64 30)" fill="#1a1a1a" />
+                    <ellipse cx="86" cy="32" rx="11" ry="4.5" transform="rotate(20 86 32)" fill="#1a1a1a" />
+                    <!-- Kepala Hitam -->
+                    <rect x="65" y="24" width="22" height="32" rx="11" fill="#1a1a1a" />
+                    <!-- Jambul Wol -->
+                    <circle cx="71" cy="21" r="7" fill="#ffffff" />
+                    <circle cx="79" cy="20" r="8" fill="#ffffff" />
+                    <circle cx="86" cy="23" r="6" fill="#ffffff" />
+                    <!-- Mata Besar Khas Shaun -->
+                    <!-- Mata Besar Khas Shaun (Normal) -->
+<g class="normal-eyes">
+    <circle cx="74" cy="34" r="5.5" fill="#ffffff" />
+    <circle cx="83" cy="34" r="5.5" fill="#ffffff" />
+    <circle cx="75.5" cy="34" r="2.2" fill="#000000" />
+    <circle cx="84.5" cy="34" r="2.2" fill="#000000" />
+</g>
+
+<!-- Mata Silang (Muncul saat Game Over) -->
+<g class="dead-eyes" style="display: none;">
+    <!-- Mata Kiri Silang (X) -->
+    <path d="M70,30 L78,38 M78,30 L70,38" stroke="#000" stroke-width="2.5" stroke-linecap="round" />
+    <!-- Mata Kanan Silang (X) -->
+    <path d="M79,30 L87,38 M87,30 L79,38" stroke="#000" stroke-width="2.5" stroke-linecap="round" />
+</g>
+
+<!-- Hidung & Senyum -->
+<ellipse cx="76" cy="46" rx="2" ry="1.2" fill="#555" />
+<ellipse cx="82" cy="46" rx="2" ry="1.2" fill="#555" />
+<path id="mouth-expression" d="M73,50 Q79,54 85,50" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" />
+                    <!-- Hidung & Senyum -->
+                    <ellipse cx="76" cy="46" rx="2" ry="1.2" fill="#555" />
+                    <ellipse cx="82" cy="46" rx="2" ry="1.2" fill="#555" />
+                    <path d="M73,50 Q79,54 85,50" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" />
+                </svg>
+            </div>
+            </div>
+        </div>
+
+        <!-- Pagar & Tanah Rumput -->
+        <div class="layer" id="fence"></div>
+        <div class="layer" id="ground"></div>
+
+        <!-- Layar Mulai -->
+        <div class="overlay show" id="start-screen">
+            <div class="card">
+                <p class="eyebrow">Peternakan Mossy Bottom</p>
+                <h1>Shaun <br>Run!</h1>
+                <p class="sub">Lompati jerami &amp; kaleng susu,<br>kumpulkan koin sebanyak mungkin.</p>
+                <button class="btn" id="btn-start">Main</button>
+                <p class="hint"><span class="hint-touch">Ketuk layar</span><span class="hint-key">Tekan Spasi</span> untuk melompat</p>
+            </div>
+        </div>
+
+        <!-- Layar Jeda -->
+        <div class="overlay" id="pause-screen">
+            <div class="card small">
+                <h2>Jeda</h2>
+                <button class="btn" id="btn-resume">Lanjut</button>
+            </div>
+        </div>
+
+        <!-- Layar Game Over -->
+        <div class="overlay" id="game-over">
+            <div class="card">
+                <h2>Game Over</h2>
+                <div class="badge" id="new-record">Rekor Baru!</div>
+                <div class="stats">
+                    <div><span class="lbl">Jarak</span><b><span id="final_score">0</span> m</b></div>
+                    <div><span class="lbl">Koin</span><b id="final_coin">0</b></div>
+                </div>
+                <button class="btn" id="retry-button">Main Lagi</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js" type="text/javascript"></script>
+</body>
+
+</html>

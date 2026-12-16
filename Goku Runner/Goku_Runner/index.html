@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Goku Runner - Perjalanan Menemui Chi-Chi</title><link rel="stylesheet" href="css/style.css">
+</head>
+<body><main>
+  <header><h1>🐉 Goku Runner</h1><p class="tagline">Perjalanan Goku untuk bertemu kembali dengan Chi-Chi</p></header>
+  <section class="stage">
+    <canvas id="game" width="800" height="300"></canvas>
+    <div id="mainMenu" class="panel">
+      <h2>GOKU RUNNER</h2><p>Bantu Goku melewati rintangan dan menemui Chi-Chi!</p>
+      <button id="playBtn" class="primary">▶ PLAY</button>
+      <button id="settingsBtn">⚙ SETTING</button>
+    </div>
+    <div id="gameOverPanel" class="panel hidden">
+      <h2>GAME OVER</h2>
+      <p>Perjalanan Goku terhenti. Mau mencoba lagi?</p>
+      <button id="retryBtn" class="primary">↻ MAIN LAGI</button>
+      <button id="gameOverMenuBtn">⌂ KEMBALI KE MENU</button>
+    </div>
+    <div id="settingsPanel" class="panel hidden">
+      <h2>⚙ SETTING</h2>
+      <label for="volume">Volume efek <span id="volumeValue">50%</span></label>
+      <input id="volume" type="range" min="0" max="100" value="50">
+      <button id="backBtn">← KEMBALI</button>
+    </div>
+  </section>
+  <p class="help">Lompat: <kbd>Spasi</kbd>/<kbd>↑</kbd>/tap layar &nbsp;|&nbsp; Slide: <kbd>↓</kbd>/<kbd>S</kbd> atau swipe ke bawah &nbsp;|&nbsp; Mulai ulang: <kbd>Enter</kbd><br>Ambil ☁️ <b>Awan Emas</b> = terbang ±5 detik tanpa tabrakan.</p>
+</main><script src="js/game.js"></script></body></html>

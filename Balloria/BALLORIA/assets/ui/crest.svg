@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 124 124" fill="none">
+  <defs>
+    <linearGradient id="b-gold" x1="20" y1="20" x2="108" y2="108" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffefb8"/>
+      <stop offset="55%" stop-color="#f5c56b"/>
+      <stop offset="100%" stop-color="#c48727"/>
+    </linearGradient>
+    <linearGradient id="b-white" x1="24" y1="16" x2="96" y2="66" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#cfdcf0"/>
+    </linearGradient>
+  </defs>
+  <polygon points="24,10 116,10 100,114 8,114" fill="#101f3a" stroke="url(#b-gold)" stroke-opacity="0.55" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M12 41H30L27 49H9ZM8 60H26L23 68H5Z" fill="url(#b-gold)" fill-opacity="0.9"/>
+  <path d="M36 22H85C98 22 104 31 102 43C100 53 92 59 80 60H46L50 46H78C83 46 85 43 86 40C86 37 84 35 79 35H34Z" fill="url(#b-white)"/>
+  <polygon points="36,22 51,22 44,58 29,58" fill="url(#b-white)"/>
+  <path d="M30 62H85C99 62 106 72 103 86C100 99 90 105 76 105H23L30 62ZM44 76L41 91H74C81 91 85 88 86 83C87 78 84 76 77 76Z" fill="url(#b-gold)"/>
+  <polygon points="62,76 70,82 67,91 57,91 54,82" fill="#0d1a31" stroke="#fff4dc" stroke-width="1.8" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Kingdom Runner - Royal Dash</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="wrap">
+  <canvas id="game"></canvas>
+
+  <div id="topbtns">
+    <button id="btnPause" title="Jeda (P)">❚❚</button>
+    <button id="btnMute" title="Suara (M)">🔊</button>
+  </div>
+
+  <div id="menu" class="overlay">
+    <div class="crest">♔</div>
+    <h1>KINGDOM RUNNER</h1>
+    <h2>Royal Dash</h2>
+    <div class="keys">
+      <span><b>SPASI / ↑ / Klik</b> Lompat (bisa 2x)</span>
+      <span><b>↓ / S / Geser bawah</b> Merunduk</span>
+      <span><b>P</b> Jeda &nbsp; <b>M</b> Suara</span>
+    </div>
+    <button id="btnStart" class="big">⚔ MULAI BERLARI</button>
+  </div>
+
+  <div id="over" class="overlay hidden">
+    <h1 class="red">GAME OVER</h1>
+    <div class="scores">
+      <div><span>Skor</span><b id="finalScore">0</b></div>
+      <div><span>Koin</span><b id="finalCoins">0</b></div>
+      <div><span>Rekor</span><b id="bestScore">0</b></div>
+    </div>
+    <button id="btnRestart" class="big">↻ COBA LAGI</button>
+  </div>
+
+  <div id="pause" class="overlay hidden">
+    <h1>DIJEDA</h1>
+    <button id="btnResume" class="big">▶ LANJUT</button>
+  </div>
+</div>
+<script src="js/game.js"></script>
+</body>
+</html>

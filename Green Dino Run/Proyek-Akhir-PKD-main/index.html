@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1a1714">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Dino Run</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="image/app-icon.svg" type="image/svg+xml">
+</head>
+<body>
+<main class="wrap"><canvas id="c" aria-label="Game Dino Run"></canvas></main>
+<div class="rotate-overlay" id="rotate-overlay" role="status" aria-live="polite" hidden>
+  <div class="rotate-message">
+    <div class="rotate-symbol" aria-hidden="true">↻</div>
+    <h1>Putar perangkat</h1>
+    <p>Gunakan HP dalam posisi landscape untuk bermain Dino Run.</p>
+  </div>
+</div>
+<section class="tutorial-overlay" id="tutorial-overlay" role="dialog" aria-modal="true" aria-labelledby="tutorial-title" aria-describedby="tutorial-description" hidden>
+  <div class="tutorial-card">
+    <p class="tutorial-kicker">Panduan pemain baru</p>
+    <h1 id="tutorial-title">Cara bermain</h1>
+    <p id="tutorial-description">Hindari obstacle dengan melompat atau merunduk.</p>
+    <div class="tutorial-steps">
+      <article class="tutorial-step">
+        <span class="tutorial-step-number">01</span>
+        <h2>Lompat</h2>
+        <p>Tekan <kbd>Spasi</kbd>, <kbd>↑</kbd>, atau <kbd>W</kbd>. Di HP, ketuk area tengah atau atas layar.</p>
+      </article>
+      <article class="tutorial-step">
+        <span class="tutorial-step-number">02</span>
+        <h2>Lompat lebih tinggi</h2>
+        <p>Tahan tombol lompat atau area lompat lebih lama untuk melompat lebih tinggi.</p>
+      </article>
+      <article class="tutorial-step">
+        <span class="tutorial-step-number">03</span>
+        <h2>Merunduk</h2>
+        <p>Tekan <kbd>↓</kbd> atau <kbd>S</kbd>. Di HP, tahan area bawah layar saat berlari.</p>
+      </article>
+    </div>
+    <button class="tutorial-dismiss" id="tutorial-dismiss" type="button">Mengerti, mulai bermain</button>
+  </div>
+</section>
+<details class="game-menu">
+  <summary aria-label="Buka menu" title="Menu">☰</summary>
+  <div class="menu-panel">
+    <header class="menu-header">
+      <h2>Menu Dino Run</h2>
+      <button class="menu-close" id="close-menu" type="button" aria-label="Tutup menu">×</button>
+    </header>
+    <div class="menu-columns">
+      <section class="leaderboard" aria-labelledby="leaderboard-title">
+        <h3 id="leaderboard-title">Leaderboard hari ini</h3>
+        <p class="leaderboard-date" id="leaderboard-date">Reset setiap pukul 00.00 WIB</p>
+        <p class="connection-status" id="connection-status" role="status" aria-live="polite">Memeriksa koneksi...</p>
+        <ol class="leaderboard-list" id="leaderboard-list" aria-live="polite">
+          <li>Memuat skor...</li>
+        </ol>
+      </section>
+      <section class="settings-panel" aria-labelledby="settings-title">
+        <h3 id="settings-title">Pengaturan</h3>
+        <button class="fullscreen" id="fullscreen" type="button">Masuk layar penuh</button>
+        <label class="fullscreen-auto-setting" for="auto-fullscreen">
+          <input id="auto-fullscreen" type="checkbox">
+          <span>
+            <strong>Otomatis layar penuh di HP</strong>
+            <small>Browser HP mengikuti rotasi. PWA selalu fullscreen landscape.</small>
+          </span>
+        </label>
+        <p class="fullscreen-auto-status" id="fullscreen-auto-status" role="status" aria-live="polite" hidden></p>
+        <button class="fullscreen tutorial-replay" id="show-tutorial" type="button">Lihat tutorial lagi</button>
+        <div class="volume-settings" role="group" aria-labelledby="volume-settings-title">
+          <h4 id="volume-settings-title">Volume audio</h4>
+          <label class="volume-control" for="master-volume">
+            <span class="volume-control-heading">Master <output id="master-volume-value" for="master-volume">100%</output></span>
+            <input id="master-volume" type="range" min="0" max="100" step="1" value="100">
+          </label>
+          <label class="volume-control" for="music-volume">
+            <span class="volume-control-heading">Musik <output id="music-volume-value" for="music-volume">100%</output></span>
+            <input id="music-volume" type="range" min="0" max="100" step="1" value="100">
+          </label>
+          <label class="volume-control" for="sfx-volume">
+            <span class="volume-control-heading">Efek suara <output id="sfx-volume-value" for="sfx-volume">100%</output></span>
+            <input id="sfx-volume" type="range" min="0" max="100" step="1" value="100">
+          </label>
+        </div>
+        <h3 class="guide-title">Panduan permainan</h3>
+        <ul>
+          <li><kbd>Spasi</kbd>/<kbd>↑</kbd>/<kbd>W</kbd> untuk lompat; tahan agar lompatan lebih tinggi.</li>
+          <li><kbd>↓</kbd>/<kbd>S</kbd> untuk merunduk.</li>
+          <li><kbd>P</kbd>/<kbd>Esc</kbd> untuk jeda.</li>
+          <li><kbd>Enter</kbd>/<kbd>R</kbd> untuk mengulang setelah game over.</li>
+          <li>Di HP, ketuk layar untuk lompat dan tahan bagian bawah layar untuk merunduk.</li>
+        </ul>
+      </section>
+    </div>
+  </div>
+</details>
+<form class="gameover-entry" id="score-form" aria-labelledby="score-dialog-title" hidden>
+  <p class="score-dialog-title" id="score-dialog-title">Simpan skor</p>
+  <label for="player-name">Nama panggilan</label>
+  <div class="score-form-row">
+    <input id="player-name" name="playerName" type="text" maxlength="20" autocomplete="nickname" placeholder="Nama panggilan" required>
+    <button id="submit-score" type="submit" disabled>Kirim</button>
+  </div>
+  <p class="score-status" id="score-status" role="status" aria-live="polite"></p>
+</form>
+<script src="firebase-config.js"></script>
+<script src="script.js"></script>
+<script src="firebase-leaderboard.js"></script>
+</body>
+</html>

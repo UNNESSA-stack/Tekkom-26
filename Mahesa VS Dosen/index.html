@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#0e1020">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/images/icon-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/images/icon-192.png">
+  <link rel="apple-touch-icon" href="assets/images/icon-180.png">
+  <title>Mahesa VS Dosen</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="stage">
+    <canvas id="game" width="1280" height="720"></canvas>
+  </div>
+  <div id="rotate-hint">Putar HP ke mode landscape supaya layar game lebih besar</div>
+  <noscript>Game ini membutuhkan JavaScript.</noscript>
+
+  <!-- Urutan script penting (tanpa ES module supaya bisa dibuka langsung dari file) -->
+  <script src="js/manifest.js"></script>   <!-- daftar sprite dan background -->
+  <script src="js/config.js"></script>
+  <script src="js/chars.js"></script>
+  <script src="js/missions.js"></script>
+  <script src="js/assets.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/input.js"></script>
+  <script src="js/particles.js"></script>
+  <script src="js/player.js"></script>
+  <script src="js/world.js"></script>
+  <script src="js/obstacle.js"></script>
+  <script src="js/powerup.js"></script>
+  <script src="js/plane.js"></script>
+  <script src="js/boss.js"></script>
+  <script src="js/procart.js"></script>
+  <script src="js/gun.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/ui_screens.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

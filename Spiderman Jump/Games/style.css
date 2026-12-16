@@ -1,0 +1,854 @@
+h2, h3 {    
+    font-family: 'Bungee', sans-serif;
+    font-size: xx-large;
+    color: white;
+    -webkit-text-stroke: 1px rgb(0, 0, 0);    
+    margin-inline: 40px;
+}
+
+h5 {
+    font-family: Roboto, sans-serif;
+    font-size: x-small;
+    color: rgb(0, 0, 0);    
+    margin-inline: 40px;
+}
+
+#header{
+    display: flex;
+    justify-content: space-between;
+}
+
+#board {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100vh;
+    overflow: hidden;        
+    background-size: cover; 
+    transition: background-image 1s ease-in-out;        
+}
+
+#area {
+    width: 100vw;      
+    height: 100%;          
+}
+
+
+/* ANIMASI LARI */
+@keyframes lari {
+    0% {
+        background: url('images/dino/default/run1.png');
+        background-size: 100% 100%;
+    }
+
+    20% {
+        background: url('images/dino/default/run2.png');
+        background-size: 100% 100%;
+    }
+
+    50% {
+        background: url('images/dino/default/run7.png');
+        background-size: 100% 100%;
+    }
+
+    75% {
+        background: url('images/dino/default/run8.png');
+        background-size: 100% 100%;
+    }
+}
+
+/* DINO */
+#dino {
+    width: 110px;
+    height: 110px;
+    background: url('images/dino/default/run1.png');
+    background-size: 100% 100%;
+    position: absolute;
+    margin-bottom: 55px;
+    margin-left: 50px;
+    animation: lari 0.3s infinite; 
+    /* transition dihapus: gerakan lompat sekarang diatur oleh JavaScript (fisika) */
+    bottom: 0;         
+}
+
+#dino.freeze {
+    animation: none;
+    background: url('images/dino/default/run7.png');
+    background-size: 100% 100%;    
+}
+/* END DINO */
+
+/* BOX */
+.box {
+    width: 60px;
+    height: 60px;
+    margin-bottom: 55px;
+    position: absolute;
+    /* Bunga pemakan (gaya Chomper), digambar dengan SVG langsung di CSS */
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'%3E%3Cpath d='M30 60 C27 52 33 45 30 38' stroke='%2343a047' stroke-width='6' fill='none' stroke-linecap='round'/%3E%3Cellipse cx='17' cy='57' rx='11' ry='4' fill='%232e7d32'/%3E%3Cellipse cx='43' cy='57' rx='11' ry='4' fill='%232e7d32'/%3E%3Cpath d='M9 36 Q30 52 51 36 Q49 46 30 49 Q11 46 9 36Z' fill='%236a1b9a'/%3E%3Cpath d='M9 28 L51 28 L51 36 Q30 52 9 36Z' fill='%23c2185b'/%3E%3Cpath d='M15 41 L19 36 L23 42 L27 37 L31 43 L35 37 L39 42 L43 36 L47 41 Q31 48 15 41Z' fill='white'/%3E%3Cpath d='M7 29 Q8 3 30 3 Q52 3 53 29 Q30 40 7 29Z' fill='%238e24aa'/%3E%3Cpath d='M12 30 L16 38 L21 33 L26 40 L30 34 L34 40 L39 33 L44 38 L48 30 Q30 36 12 30Z' fill='white'/%3E%3Ccircle cx='23' cy='15' r='3.6' fill='white'/%3E%3Ccircle cx='37' cy='15' r='3.6' fill='white'/%3E%3Ccircle cx='24' cy='16' r='1.7' fill='black'/%3E%3Ccircle cx='36' cy='16' r='1.7' fill='black'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+    animation: chomp 0.6s steps(1) infinite;
+}
+
+/* Mulut bunga membuka dan menutup */
+@keyframes chomp {
+    0%   { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'%3E%3Cpath d='M30 60 C27 52 33 45 30 38' stroke='%2343a047' stroke-width='6' fill='none' stroke-linecap='round'/%3E%3Cellipse cx='17' cy='57' rx='11' ry='4' fill='%232e7d32'/%3E%3Cellipse cx='43' cy='57' rx='11' ry='4' fill='%232e7d32'/%3E%3Cpath d='M9 36 Q30 52 51 36 Q49 46 30 49 Q11 46 9 36Z' fill='%236a1b9a'/%3E%3Cpath d='M9 28 L51 28 L51 36 Q30 52 9 36Z' fill='%23c2185b'/%3E%3Cpath d='M15 41 L19 36 L23 42 L27 37 L31 43 L35 37 L39 42 L43 36 L47 41 Q31 48 15 41Z' fill='white'/%3E%3Cpath d='M7 29 Q8 3 30 3 Q52 3 53 29 Q30 40 7 29Z' fill='%238e24aa'/%3E%3Cpath d='M12 30 L16 38 L21 33 L26 40 L30 34 L34 40 L39 33 L44 38 L48 30 Q30 36 12 30Z' fill='white'/%3E%3Ccircle cx='23' cy='15' r='3.6' fill='white'/%3E%3Ccircle cx='37' cy='15' r='3.6' fill='white'/%3E%3Ccircle cx='24' cy='16' r='1.7' fill='black'/%3E%3Ccircle cx='36' cy='16' r='1.7' fill='black'/%3E%3C/svg%3E"); }
+    50%  { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'%3E%3Cpath d='M30 60 C27 52 33 45 30 38' stroke='%2343a047' stroke-width='6' fill='none' stroke-linecap='round'/%3E%3Cellipse cx='17' cy='57' rx='11' ry='4' fill='%232e7d32'/%3E%3Cellipse cx='43' cy='57' rx='11' ry='4' fill='%232e7d32'/%3E%3Cpath d='M7 31 Q8 6 30 6 Q52 6 53 31 Q30 46 7 31Z' fill='%238e24aa'/%3E%3Cpath d='M10 32 L14 38 L18 34 L22 40 L26 36 L30 41 L34 36 L38 40 L42 34 L46 38 L50 32 Q30 44 10 32Z' fill='white'/%3E%3Cpath d='M7 31 Q30 46 53 31' stroke='%234a148c' stroke-width='1.5' fill='none'/%3E%3Ccircle cx='23' cy='18' r='3.6' fill='white'/%3E%3Ccircle cx='37' cy='18' r='3.6' fill='white'/%3E%3Ccircle cx='24' cy='19' r='1.7' fill='black'/%3E%3Ccircle cx='36' cy='19' r='1.7' fill='black'/%3E%3C/svg%3E"); }
+}
+
+.box.freeze{
+    animation: none;
+}
+
+/* END BOX */
+
+
+/* BURUNG (rintangan terbang) */
+/* Ukuran harus sama dengan birdWidth & birdHeight di CONFIG game.js */
+.bird {
+    width: 150px;
+    height: 113px;
+    margin-bottom: 55px;          /* sama seperti .box supaya tinggi tanahnya sejajar */
+    position: absolute;
+    background: url('images/obstacle/bird.png') center / contain no-repeat;
+    animation: birdBob 0.7s ease-in-out infinite;   /* naik turun pelan seperti mengepak */
+}
+
+@keyframes birdBob {
+    0%, 100% { transform: translateY(-4px) rotate(-1deg); }
+    50%      { transform: translateY(4px) rotate(1deg); }
+}
+
+.bird.freeze {
+    animation: none;
+}
+/* END BURUNG */
+
+
+/* BARREL (rintangan terbang) */
+.barrel {
+    width: 60px;
+    height: 60px;
+    margin-bottom: 55px;
+    position: absolute;
+    /* Barrel digambar dengan SVG; ganti dengan url('images/obstacle/barrel.png') jika punya gambar sendiri */
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'%3E%3Cpath d='M10 10 Q2 30 10 52 L50 52 Q58 30 50 10Z' fill='%238b5a2b'/%3E%3Cpath d='M22 10 Q18 30 22 52 M30 10 L30 52 M38 10 Q42 30 38 52' stroke='%236d4220' stroke-width='1.5' fill='none'/%3E%3Cellipse cx='30' cy='10' rx='20' ry='6' fill='%23a9743a' stroke='%235a3a1a' stroke-width='2'/%3E%3Cpath d='M5 20 Q30 27 55 20 M3 41 Q30 49 57 41' stroke='%233e2723' stroke-width='4' fill='none'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.barrel.freeze {
+    animation: none;
+}
+/* END BARREL */
+
+
+/* ANIMASI KOIN SPIDER NEON */
+.coin_sprite {
+    display: block;
+    width: 54px;
+    height: 54px;
+    margin: 0;
+    position: absolute;
+    bottom: 0;
+    background-image: url('images/coin/neon_spider_coin.gif');
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: contain;
+    background-color: transparent;
+    image-rendering: pixelated;
+    transform: none;
+    z-index: 6;
+    pointer-events: none;
+}
+/* END ANIMASI KOIN SPIDER NEON */
+
+/* GAME OVER */
+#game-over {
+    display: none;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 300px;
+    padding: 20px;
+    background: rgba(255, 255, 255, 0.8);
+    border-radius: 10px;
+    box-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+    text-align: center;
+}
+
+#game-over h2 {
+    margin: 0 0 15px;
+}
+
+#retry-button {
+    padding: 10px 20px;
+    font-size: 16px;
+    background: red;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+#retry-button:hover {
+    background: darkred;
+}
+
+/* END GAME OVER */
+
+@keyframes explode {
+    100% { background-position: -1537px 0; }
+}
+
+.explode{
+    display: block;
+    width: 128px;
+    height: 164px;
+    position: absolute;
+    margin-bottom: 55px;
+    background: url("images/effect/explode.png");
+    background-repeat: no-repeat;
+    background-color: transparent;
+    animation: explode 1s steps(12);            
+    transform: scale(2);
+    /* border: 1px solid ; */
+}
+
+
+/* HEALTH (nyawa) */
+/* Panel di sisi kiri, tepat di bawah header (posisi "top" diatur otomatis oleh JS
+   supaya tidak menutupi tulisan Created by). Ubah "left" untuk menggeser. */
+#health {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    pointer-events: none;
+    user-select: none;
+    font-family: 'Bungee', 'Arial Black', Roboto, sans-serif;
+    /* HUD memakai satuan em (1em = 20 px pada gambar desain) -> ubah angka ini untuk membesar/mengecilkan seluruh HUD */
+    font-size: clamp(8px, min(1.05vw, 1.9vh), 20px);
+}
+
+.health-hearts {
+    position: absolute;
+    left: 8.35em;
+    top: 0.85em;
+    width: 9.25em;
+    height: 2.2em;
+    display: flex;
+    align-items: center;
+}
+
+/* Hati digambar dengan SVG supaya warnanya sama di semua perangkat */
+.heart {
+    display: block;
+    flex: 0 0 24%;
+    aspect-ratio: 50 / 44;
+    background: var(--hud-heart-full) center / contain no-repeat;
+    transition: transform 0.3s;
+}
+
+.heart.full {
+    animation: heartbeat 1.2s ease-in-out infinite;
+}
+
+.heart.empty {
+    background-image: var(--hud-heart-empty);
+    transform: scale(0.92);
+}
+
+@keyframes heartbeat {
+    0%, 100% { transform: scale(1); }
+    50%      { transform: scale(1.12); }
+}
+
+/* Bar progres koin menuju nyawa berikutnya */
+.health-progress {
+    position: absolute;
+    left: 5em;
+    top: 3.5em;
+    width: 10em;
+    height: 0.22em;
+    background: rgba(0, 0, 0, 0.55);
+    border-radius: 0.2em;
+    overflow: hidden;
+}
+
+.health-progress-fill {
+    width: 0;
+    height: 100%;
+    background: linear-gradient(#ffe45c, #f5a800);
+    transition: width 0.2s;
+}
+
+.health-progress-text {
+    display: none;
+}
+
+/* Tulisan "+1 NYAWA!" / "-1 NYAWA" */
+#health-toast {
+    position: absolute;
+    left: 2em;
+    top: 13.5em;
+    min-height: 1.6em;
+    font-size: 1.3em;
+    color: #ffeb3b;
+    -webkit-text-stroke: 1px #000;
+}
+
+#health-toast.show {
+    animation: toastPop 0.3s ease-out;
+}
+
+@keyframes toastPop {
+    from { transform: scale(0.5); opacity: 0; }
+    to   { transform: scale(1);   opacity: 1; }
+}
+
+/* Hati bergetar saat terkena rintangan */
+#health.hurt .health-hearts {
+    animation: shake 0.4s;
+}
+
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20%      { transform: translateX(-6px); }
+    40%      { transform: translateX(6px); }
+    60%      { transform: translateX(-4px); }
+    80%      { transform: translateX(4px); }
+}
+
+.health-total {
+    color: #ffd51a;
+}
+/* END HEALTH */
+
+
+/* INFO PENYIMPANAN DI GAME OVER */
+#saved-info {
+    margin: 12px 0;
+    font-family: Roboto, sans-serif;
+    font-size: 14px;
+    color: #222;
+}
+
+#saved-info .record {
+    color: #d81b60;
+    font-size: 16px;
+}
+
+#menu-button {
+    padding: 10px 20px;
+    margin-left: 8px;
+    font-size: 16px;
+    background: #1e88e5;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+#menu-button:hover {
+    background: #1565c0;
+}
+/* END INFO PENYIMPANAN */
+
+
+/* MENU UTAMA (wallpaper Spiderman kota) */
+#main-menu {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    overflow: hidden;
+    /* Ganti path gambar di sini jika file wallpaper Anda berbeda nama / folder */
+    background:
+        url('images/background/wp15817925-spider-man-building-wallpapers.jpg') center / cover no-repeat,
+        #0b2a6b;
+    font-family: 'Bungee', sans-serif;
+}
+
+/* Lapisan gelap tipis agar tulisan menu di tengah mudah dibaca */
+#main-menu::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.2) 55%, rgba(0, 0, 0, 0.05) 100%);
+}
+
+.menu-content {
+    position: relative;
+    z-index: 2;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 22px;
+    padding: 0 16px;
+}
+
+/* Logo judul */
+.menu-logo {
+    position: relative;
+    text-align: center;
+}
+
+.logo-dino {
+    width: 96px;
+    height: 96px;
+    margin: 0 auto -18px;
+    background: url('images/dino/default/run1.png') center / 100% 100% no-repeat;
+    animation: logoBob 1.6s ease-in-out infinite;
+    position: relative;
+    z-index: 1;
+}
+
+@keyframes logoBob {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-6px); }
+}
+
+.menu-title {
+    position: relative;
+    margin: 0;
+    font-size: clamp(44px, 9vw, 76px);
+    line-height: 1;
+    color: #ffd93b;
+    paint-order: stroke fill;
+    -webkit-text-stroke: 9px #1a0a0a;
+    text-shadow: 0 6px 0 #000;
+    transform: rotate(-3deg);
+}
+
+/* Pilihan menu: teks putih di atas blok gelap transparan */
+.menu-options {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+}
+
+.menu-option {
+    padding: 3px 18px;
+    font-family: 'Bungee', sans-serif;
+    font-size: clamp(20px, 4.5vw, 28px);
+    color: #fff;
+    background: rgba(10, 10, 20, 0.62);
+    border: none;
+    text-shadow: 2px 2px 0 #000;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s, transform 0.1s;
+}
+
+.menu-option:hover,
+.menu-option:focus-visible {
+    background: rgba(255, 255, 255, 0.92);
+    color: #b71c1c;
+    text-shadow: none;
+    outline: none;
+    transform: scale(1.06);
+}
+
+.menu-option:active {
+    transform: scale(0.97);
+}
+
+/* Teks kecil: statistik & versi */
+.menu-stats,
+.menu-version {
+    position: absolute;
+    z-index: 3;
+    bottom: 10px;
+    font-size: 12px;
+    color: #fff;
+    text-shadow: 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000;
+}
+.menu-stats   { left: 14px; line-height: 1.6; }
+.menu-version { right: 14px; }
+
+/* Panel Shop & Setting */
+.shop-panel {
+    width: min(520px, 92vw);
+    padding: 18px 20px 22px;
+    text-align: center;
+    background: rgba(10, 10, 20, 0.72);
+    border: 3px solid #fff;
+    border-radius: 6px;
+    box-shadow: 0 6px 0 rgba(0, 0, 0, 0.5);
+}
+
+.shop-title {
+    margin: 0 0 4px;
+    font-size: 34px;
+    color: #fff;
+    text-shadow: 2px 2px 0 #b71c1c;
+}
+
+.shop-coins {
+    margin-bottom: 14px;
+    font-size: 13px;
+    color: #fff;
+    text-shadow: 1px 1px 0 #000;
+}
+
+.shop-list {
+    min-height: 160px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.1);
+    border: 3px dashed rgba(255, 255, 255, 0.45);
+    font-size: 13px;
+    color: #fff;
+}
+
+/* Halaman Setting */
+.settings-panel {
+    width: min(480px, 92vw);
+}
+
+.setting-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.setting-label {
+    flex: 0 0 auto;
+    min-width: 130px;
+    text-align: left;
+    font-size: 14px;
+    color: #fff;
+    text-shadow: 1px 1px 0 #000;
+}
+
+.setting-value {
+    flex: 0 0 auto;
+    min-width: 48px;
+    font-size: 14px;
+    color: #fff;
+    text-shadow: 1px 1px 0 #000;
+}
+
+.setting-row .menu-option {
+    font-size: 16px;
+    min-width: 64px;
+    color: #b71c1c;
+    text-shadow: none;
+    background: rgba(255, 255, 255, 0.9);
+    border: 2px solid #fff;
+}
+
+/* Slider volume */
+.volume-slider {
+    flex: 1;
+    min-width: 0;
+    height: 12px;
+    -webkit-appearance: none;
+    appearance: none;
+    background: rgba(255, 255, 255, 0.3);
+    border: 2px solid #fff;
+    border-radius: 8px;
+    outline: none;
+    cursor: pointer;
+}
+
+.volume-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 22px;
+    height: 22px;
+    background: #e53935;
+    border: 3px solid #fff;
+    border-radius: 4px;
+    box-shadow: 0 2px 0 rgba(0, 0, 0, 0.6);
+}
+
+.volume-slider::-moz-range-thumb {
+    width: 16px;
+    height: 16px;
+    background: #e53935;
+    border: 3px solid #fff;
+    border-radius: 4px;
+}
+
+.volume-slider:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+/* END MENU UTAMA */
+
+ /* Bola api Goblin */
+.goblin-fireball {
+    position: absolute;
+    pointer-events: none;
+    border-radius: 50%;
+    background: radial-gradient(circle at 40% 40%, #fff7b0 0%, #ffd23a 30%, #ff7a00 65%, #d62800 100%);
+    box-shadow: 0 0 10px rgba(255, 95, 0, .75), 16px 0 14px 2px rgba(255, 110, 0, .55);
+    z-index: 5;
+}
+
+/* BACKGROUND SIANG KE MALAM: layer malam berada di atas gambar siang, di bawah objek game */
+#board {
+    background-color: #168eea; /* warna cadangan jika gambar gagal dimuat */
+    background-image: url('images/background/day_city_bridge.png');
+    /* Tampilkan seluruh ilustrasi, pas mengikuti ukuran area game. */
+    background-size: auto 100%;
+    background-position: 0 center;
+    background-repeat: repeat-x;
+}
+#night-background-layer,
+.bg-extra-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    /* Ukurannya dan pola gesernya sama dengan layer siang. */
+    background-size: auto 100%;
+    background-position: 0 center;
+    background-repeat: repeat-x;
+    opacity: 0;
+    transition: opacity 3s ease-in-out;
+    will-change: opacity;
+}
+#header { position: relative; z-index: 2; }
+#area { position: relative; z-index: 1; }
+#game-over { z-index: 30; }
+/* END BACKGROUND SIANG KE MALAM */
+
+
+/* LAYAR GAME OVER SPIDER-MAN (pixel art) */
+#go-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;      /* background game tetap terlihat */
+    pointer-events: none;
+    animation: go-fade 0.4s ease-out;
+}
+
+.go-stage {
+    position: relative;
+    /* sesuai rasio gambar 1411 x 1114, selalu muat di layar */
+    width: min(400px, 92vw, calc(80vh * 1411 / 1114));
+    aspect-ratio: 1411 / 1114;
+    pointer-events: auto;
+    border-radius: 12px;
+    border: 3px solid #ff1e1e;
+    box-shadow: 0 0 18px rgba(255, 30, 30, 0.55), 0 0 40px rgba(0, 0, 0, 0.6);
+    overflow: hidden;
+    background: url('images/gameover/gameover_spiderman.jpg') center / 100% 100% no-repeat;
+    container-type: inline-size;
+    image-rendering: pixelated;
+}
+
+.go-num {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    height: 4.2%;
+    font-family: 'Press Start 2P', 'Courier New', monospace;
+    font-weight: 900;
+    font-size: 3.3cqw;
+    line-height: 1;
+    white-space: nowrap;
+    -webkit-text-stroke: 0.25cqw #1a0000;
+    paint-order: stroke fill;
+    text-shadow: 0.25cqw 0.25cqw 0 rgba(0, 0, 0, 0.6);
+}
+.go-num-score { left: 57.4%; top: 50.4%; color: #ff1e1e; }
+.go-num-high  { left: 61.3%; top: 56.4%; color: #ff1e1e; }
+.go-num-coins { left: 69.8%; top: 62.1%; color: #ffd23f; -webkit-text-stroke-color: #3a2500; }
+
+/* tombol transparan di atas tombol RETRY / MENU UTAMA pada gambar */
+.go-btn {
+    position: absolute;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    border-radius: 1.4cqw;
+    cursor: pointer;
+    transition: background 0.15s, box-shadow 0.15s, transform 0.1s;
+    -webkit-tap-highlight-color: transparent;
+}
+.go-btn-retry { left: 36.9%; top: 72.3%; width: 33.3%; height: 9.9%; }
+.go-btn-menu  { left: 36.5%; top: 83.9%; width: 33.7%; height: 9.4%; }
+.go-btn:hover,
+.go-btn:focus-visible {
+    background: rgba(255, 255, 255, 0.14);
+    box-shadow: 0 0 2.2cqw rgba(255, 255, 255, 0.55);
+    outline: none;
+}
+.go-btn:active { transform: scale(0.97); }
+
+.go-record {
+    position: absolute;
+    left: 50%;
+    top: 43.6%;
+    transform: translateX(-50%);
+    padding: 0.5cqw 2cqw;
+    font-family: 'Press Start 2P', 'Courier New', monospace;
+    font-size: 1.9cqw;
+    font-weight: 900;
+    color: #2b1b00;
+    background: #ffd23f;
+    border: 0.3cqw solid #ff1e1e;
+    border-radius: 1cqw;
+    white-space: nowrap;
+    animation: go-pulse 0.9s ease-in-out infinite;
+}
+
+@keyframes go-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes go-pulse {
+    0%, 100% { transform: translateX(-50%) scale(1); }
+    50%      { transform: translateX(-50%) scale(1.08); }
+}
+/* END LAYAR GAME OVER SPIDER-MAN */
+
+
+/* HUD KOIN BERTEMA SPIDER-MAN */
+#coin-hud-icon {
+    display: inline-block;
+    width: 44px;
+    height: 44px;
+    flex: none;
+    vertical-align: middle;
+    margin-right: 8px;
+    background: url('images/coin/medallion_hud.gif') center / contain no-repeat;
+    image-rendering: pixelated;
+    filter: drop-shadow(0 0 6px rgba(0, 170, 255, 0.8));
+}
+.coin-hud {
+    display: flex;
+    align-items: center;
+    padding: 4px 16px 4px 8px;
+    background: linear-gradient(135deg, rgba(8, 14, 52, 0.85), rgba(40, 8, 30, 0.85));
+    border: 2px solid #ff1e1e;
+    border-radius: 14px;
+    box-shadow: 0 0 10px rgba(255, 30, 30, 0.55), inset 0 0 8px rgba(0, 150, 255, 0.35);
+}
+/* END HUD KOIN */
+
+/* HUD SPIDER-MAN (panel dari gambar desain; angka ditulis di atasnya) */
+#header { display: none !important; }   /* header lama diganti HUD baru */
+
+.hud-left  { position: absolute; left: 1.1em; top: 0.45em; width: 21.7em; height: 13.3em; }
+.hud-right { position: absolute; right: 0.95em; top: 0.75em; }
+
+.hud-plate {
+    position: absolute;
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    filter: drop-shadow(0 0.12em 0.2em rgba(0, 0, 0, 0.35));
+}
+.hud-right .hud-plate { position: relative; }
+.hud-score { left: 0;     top: 0;     width: 21.65em; height: 5.65em; background-image: var(--hud-img-score); }
+.hud-hp    { left: 0.4em; top: 5.35em; width: 19.7em;  height: 3.8em;  background-image: var(--hud-img-health); }
+.hud-coin  { left: 0.45em; top: 8.75em; width: 17.2em; height: 4.35em; background-image: var(--hud-img-coin); }
+.hud-total { width: 17em; height: 3.75em; background-image: var(--hud-img-total); }
+
+/* Kotak angka di atas gambar panel */
+.hud-field { position: absolute; display: flex; align-items: center; }
+.hud-score .hud-field { left: 13em;    top: 1.45em; width: 7.4em; height: 2.45em; }
+.hud-coin  .hud-field { left: 10.35em; top: 1.4em;  width: 5.2em; height: 2.1em; }
+.hud-total .hud-field { left: 12.05em; top: 1em;    width: 4.2em; height: 2.1em; }
+
+.hud-fit {
+    flex: none;
+    display: inline-flex;
+    align-items: baseline;
+    white-space: nowrap;
+    line-height: 1;
+    color: #ffd51a;
+    transform: skewX(-8deg);
+    -webkit-text-stroke: 0.09em #000;
+    paint-order: stroke fill;
+    text-shadow: 0 0.06em 0 #000, 0 0 0.3em rgba(255, 190, 0, 0.35);
+}
+.hud-unit { font-size: 0.62em; margin-left: 0.14em; }
+
+/* Lima hati: dirapatkan supaya tetap muat di panel */
+.health-hearts.five .heart { flex-basis: 19.5%; }
+/* END HUD SPIDER-MAN */
+
+/* ===== SHOP: kartu karakter ===== */
+.shop-wide { width: min(600px, 94vw); }
+
+.shop-grid {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 14px;
+    max-height: 56vh;
+    overflow-y: auto;
+    margin-bottom: 10px;
+    padding: 4px;
+}
+
+.shop-card {
+    width: 220px;
+    padding: 12px 10px 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 3px solid rgba(255, 255, 255, 0.45);
+    border-radius: 6px;
+}
+
+.shop-card.equipped {
+    border-color: #ffd23f;
+    box-shadow: 0 0 12px rgba(255, 210, 63, 0.55);
+}
+
+.shop-preview {
+    width: 110px;
+    height: 120px;
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center bottom;
+}
+
+.shop-name {
+    font-size: 15px;
+    color: #fff;
+    text-shadow: 2px 2px 0 #000;
+}
+
+.shop-desc {
+    min-height: 32px;
+    font-family: Roboto, Arial, sans-serif;
+    font-size: 12px;
+    color: #e6e6e6;
+}
+
+.shop-action { min-width: 130px; }
+
+.shop-action.is-locked { opacity: 0.55; }
+
+.shop-action.is-equipped,
+.shop-action.is-equipped:hover {
+    background: #ffd23f;
+    color: #000;
+    text-shadow: none;
+    cursor: default;
+    transform: none;
+}
+
+.shop-msg {
+    min-height: 18px;
+    margin-bottom: 8px;
+    font-size: 13px;
+    color: #ffd23f;
+    text-shadow: 1px 1px 0 #000;
+}

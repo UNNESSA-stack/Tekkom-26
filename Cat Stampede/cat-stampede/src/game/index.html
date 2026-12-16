@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>CAT STAMPEDE — Swarm Endless Runner</title>
+    <link rel="stylesheet" href="styles/cat-stampede.css" />
+  </head>
+  <body>
+    <main class="game-viewport">
+      <section class="stage-full" aria-label="Area permainan Cat Stampede">
+        <canvas id="game-canvas"></canvas>
+
+        <!-- Top Bar & HUD Overlay -->
+        <div class="top-hud-bar">
+          <div id="hud-overlay" class="hud-left hidden">
+            <div class="stat-pill cats-pill">
+              <span class="label">KUCING</span>
+              <strong id="hud-cats" class="stat-value-with-icon">
+                <span class="hud-stat-icon hud-cat-icon" aria-hidden="true"></span>
+                <span class="hud-stat-count">1</span>
+              </strong>
+            </div>
+            <div class="stat-pill">
+              <span class="label">SKOR</span>
+              <strong id="hud-score">0</strong>
+            </div>
+            <div class="stat-pill">
+              <span class="label">IKAN</span>
+              <strong id="hud-fish" class="stat-value-with-icon">
+                <span class="hud-stat-icon hud-fish-icon" aria-hidden="true"></span>
+                <span class="hud-stat-count">0</span>
+              </strong>
+            </div>
+            <div class="stat-pill">
+              <span class="label">JARAK</span>
+              <strong id="hud-distance">0 m</strong>
+            </div>
+            <div id="hud-powerups" class="powerups-row"></div>
+          </div>
+
+          <div class="hud-actions">
+            <button id="btn-pause" class="pill-btn" type="button" disabled>
+              ⏸ Pause
+            </button>
+          </div>
+        </div>
+
+        <!-- Main Menu -->
+        <div id="screen-start" class="modal-overlay start-menu-overlay">
+          <div class="menu-scenery" aria-hidden="true">
+            <div class="menu-cloud cloud-one"></div>
+            <div class="menu-cloud cloud-two"></div>
+            <div class="menu-hills"></div>
+            <div class="menu-pines"></div>
+            <div class="menu-ground"></div>
+          </div>
+          <section class="start-menu" aria-label="Menu utama Cat Stampede">
+            <div id="main-menu-panel" class="menu-panel">
+              <h1 class="game-title">CAT<br /><span>STAMPEDE</span></h1>
+              <nav class="menu-actions" aria-label="Pilihan menu">
+                <button id="btn-start" class="menu-choice menu-play" type="button">
+                  <span class="choice-cursor" aria-hidden="true">▶</span> PLAY
+                </button>
+                <button id="btn-options" class="menu-choice" type="button">
+                  <span class="choice-cursor" aria-hidden="true">▶</span> OPTIONS
+                </button>
+              </nav>
+            </div>
+
+            <div id="menu-options-panel" class="menu-panel menu-options hidden">
+              <h2>OPTIONS</h2>
+              <div class="option-row">
+                <span>MUSIC</span>
+                <div class="option-toggle" role="group" aria-label="Music">
+                  <button id="btn-music-on" type="button" aria-pressed="true">ON</button>
+                  <button id="btn-music-off" type="button" aria-pressed="false">OFF</button>
+                </div>
+              </div>
+              <button id="btn-options-back" class="menu-choice menu-back" type="button">
+                <span class="choice-cursor" aria-hidden="true">▶</span> BACK
+              </button>
+            </div>
+          </section>
+        </div>
+
+        <!-- Pause Overlay -->
+        <div id="screen-pause" class="modal-overlay pixel-modal-overlay hidden">
+          <div class="modal-card compact menu-options">
+            <h2>Pause</h2>
+            <div class="btn-row">
+              <button id="btn-resume" class="primary-btn" type="button">Resume Game</button>
+              <button id="btn-quit-pause" class="secondary-btn" type="button">Quit</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Game Over Overlay -->
+        <div id="screen-gameover" class="modal-overlay pixel-modal-overlay hidden">
+          <div class="modal-card compact menu-options">
+            <span id="new-record-badge" class="badge gold hidden">REKOR BARU! 🏆</span>
+            <h2>Game Over</h2>
+
+            <div class="summary-grid">
+              <div class="summary-item">
+                <span>YOUR SCORE</span>
+                <strong id="final-score">0</strong>
+              </div>
+              <div class="summary-item">
+                <span>KUCING</span>
+                <strong id="final-maxcats" class="stat-value-with-icon">
+                  <span class="hud-stat-icon hud-cat-icon" aria-hidden="true"></span>
+                  <span class="hud-stat-count">1</span>
+                </strong>
+              </div>
+              <div class="summary-item">
+                <span>HIGH SCORE</span>
+                <strong id="final-highscore">0</strong>
+              </div>
+            </div>
+
+            <div class="btn-row">
+              <button id="btn-restart" class="primary-btn" type="button">Play Again</button>
+              <button id="btn-menu" class="secondary-btn" type="button">Quit</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script type="module" src="../shared/eventBus.js"></script>
+    <script src="scripts/audio.js"></script>
+    <script src="scripts/game.js"></script>
+  </body>
+</html>

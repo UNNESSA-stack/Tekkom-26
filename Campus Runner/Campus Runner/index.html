@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campus Runner - Kejar Cumlaude</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div id="board">
+        <div id="bg-static"></div>
+
+        <div id="sky-container">
+            <div id="background-track">
+                <img src="images/background/gdg/unnes.png" class="gedung unnes" alt="UNNES">
+                <img src="images/background/awan/awan1.png" class="awan" alt="Awan">
+                <img src="images/background/gdg/ugm.png" class="gedung ugm" alt="UGM">
+                <img src="images/background/awan/awan2.png" class="awan" alt="Awan">
+                <img src="images/background/gdg/itb.png" class="gedung itb" alt="ITB">
+                <img src="images/background/awan/awan3.png" class="awan" alt="Awan">
+                <img src="images/background/gdg/ft.png" class="gedung ft" alt="FT">
+                <img src="images/background/awan/awan1.png" class="awan" alt="Awan">
+                <img src="images/background/gdg/ui.png" class="gedung ui" alt="UI">
+                <img src="images/background/awan/awan2.png" class="awan" alt="Awan">
+
+                <img src="images/background/gdg/unnes.png" class="gedung unnes" alt="UNNES">
+                <img src="images/background/awan/awan1.png" class="awan" alt="Awan">
+                <img src="images/background/gdg/ugm.png" class="gedung ugm" alt="UGM">
+                <img src="images/background/awan/awan2.png" class="awan" alt="Awan">
+                <img src="images/background/gdg/itb.png" class="gedung itb" alt="ITB">
+                <img src="images/background/awan/awan3.png" class="awan" alt="Awan">
+                <img src="images/background/gdg/ft.png" class="gedung ft" alt="FT">
+                <img src="images/background/awan/awan1.png" class="awan" alt="Awan">
+                <img src="images/background/gdg/ui.png" class="gedung ui" alt="UI">
+                <img src="images/background/awan/awan2.png" class="awan" alt="Awan">
+            </div>
+        </div>
+
+        <div id="bush-layer"></div>
+        <div id="ground-layer"></div>
+
+        <div id="area" onclick="jump()">
+            <div id="dino" class="diam-awal"></div>
+        </div>
+
+        <div id="hud">
+            <div class="hud-left">
+                <div class="stat-box">SCORE: <span id="score">0</span> M</div>
+                <div class="stat-box speed-badge">SPEED LV.<span id="speed-level">1</span></div>
+            </div>
+            <div class="hud-center">
+                <div id="hearts-container">
+                    <span class="heart active">❤️</span>
+                    <span class="heart active">❤️</span>
+                    <span class="heart active">❤️</span>
+                    <span class="heart active">❤️</span>
+                </div>
+            </div>
+            <div class="hud-right">
+                <div class="stat-box">KOIN A+: <span id="coin-a">0</span> / 12</div>
+            </div>
+        </div>
+
+        <div id="start-overlay" class="overlay-screen">
+            <div class="popup-card start-card">
+                <h1>CAMPUS RUNNER</h1>
+                <p>Kumpulkan <strong>12 Koin A+</strong> untuk lulus <strong>Cumlaude</strong>!<br>Hindari <strong>Koin D</strong> dan <strong>Lubang</strong> (Maks. 4 Nyawa).</p>
+                <p class="hint">Tekan <strong>SPASI</strong> atau <strong>KLIK LAYAR</strong> untuk melompat</p>
+                <button id="start-button" class="btn-primary">GASSKEUN!🔥</button>
+            </div>
+        </div>
+
+        <div id="win-overlay" class="overlay-screen hidden">
+            <div class="popup-card win-card">
+                <h2>Selamat, Kamu Cumlaude!</h2>
+                <p class="sub-info">Berhasil mengumpulkan 12 Koin A+ dengan skor <span id="win-score">0</span> M</p>
+                <div id="win-character" class="popup-character-win"></div>
+                <button class="btn-primary" onclick="retryGame()">Main Lagi</button>
+            </div>
+        </div>
+
+        <div id="lose-overlay" class="overlay-screen hidden">
+            <div class="popup-card lose-card">
+                <h2>Yah, Nilai D Menumpuk!</h2>
+                <p class="sub-info">Skor Akhir: <span id="lose-score">0</span> M | Koin A+: <span id="lose-coin">0</span> / 12</p>
+                <div id="lose-character" class="popup-character-lose"></div>
+                <button class="btn-danger" onclick="retryGame()">Main Lagi</button>
+            </div>
+        </div>
+        <div id="copyright-tag">© 2026 Ahmad Sabiilul Mu'min. All Rights Reserved.</div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+<!-- ASET BOS: Ksatria Kegelapan, tampil 150x170, menghadap kiri (ke arah pemain) -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 170" width="150" height="170"><g stroke="#0d0e12" stroke-width="3" stroke-linejoin="round">
+<path d="M100 62 L148 168 L90 168 Z" fill="#5a1220"/>
+<rect x="56" y="118" width="22" height="48" rx="6" fill="#2f3440"/><rect x="86" y="118" width="22" height="48" rx="6" fill="#2f3440"/>
+<rect x="52" y="156" width="30" height="12" rx="4" fill="#15171c"/><rect x="82" y="156" width="30" height="12" rx="4" fill="#15171c"/>
+<rect x="48" y="62" width="68" height="64" rx="12" fill="#3a4050"/><path d="M82 66 V124" stroke="#e0b030" stroke-width="4"/>
+<polygon points="82,80 92,94 82,108 72,94" fill="#c0392b"/>
+<circle cx="44" cy="70" r="16" fill="#2f3440"/><circle cx="120" cy="70" r="16" fill="#2f3440"/>
+<polygon points="34,58 28,40 44,54" fill="#8a929e"/><polygon points="130,58 136,40 120,54" fill="#8a929e"/>
+<rect x="16" y="30" width="7" height="136" fill="#6b4a2a"/>
+<path d="M23 36 L2 46 Q-2 66 4 84 L23 88 Z" fill="#9aa3ad"/>
+<circle cx="82" cy="38" r="26" fill="#2f3440"/>
+<path d="M62 22 Q50 4 40 0 Q46 16 56 34 Z" fill="#e6ebf0"/><path d="M102 22 Q114 4 124 0 Q118 16 108 34 Z" fill="#e6ebf0"/>
+<rect x="56" y="34" width="30" height="8" rx="3" fill="#ff3b30" stroke="none"/><rect x="92" y="34" width="14" height="8" rx="3" fill="#ff3b30" stroke="none"/>
+<path d="M60 52 H104" stroke="#0d0e12" stroke-width="3" fill="none"/></g></svg>

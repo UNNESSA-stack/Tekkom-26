@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Lari &amp; Belajar Buah Sayur - Game Edukasi Anak</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<h1>🍎 Lari &amp; Belajar Buah Sayur 🥕</h1>
+<div id="wrap"><canvas id="c"></canvas></div>
+<footer>Game asli "Dino Run" oleh Septian Eko Prasetyo, S.Pd., M.Eng. · Dimodifikasi menjadi game edukasi anak</footer>
+
+<div id="snd">
+  <button id="gear" title="Pengaturan suara">⚙️</button>
+  <button id="music" title="Musik latar aktif/mati">🎵</button>
+  <button id="mute" title="Semua suara aktif/mati">🔊</button>
+</div>
+
+<div id="settings" class="overlay modal" hidden>
+  <div class="panel box">
+    <div class="logo" style="font-size:clamp(20px,4vw,36px)">⚙️ Pengaturan Suara</div>
+    <div class="srow"><span>🎵 Musik</span><input type="range" id="vMusic" min="0" max="100"><button class="tgl" id="tMusic" type="button">ON</button></div>
+    <div class="srow"><span>🔔 Efek suara</span><input type="range" id="vSfx" min="0" max="100"></div>
+    <div class="srow"><span>🗣️ Suara nama</span><input type="range" id="vVoice" min="0" max="100"></div>
+    <button class="btn" id="closeSet" type="button">Selesai ✔</button>
+  </div>
+</div>
+
+<div id="quiz" class="overlay quiz" hidden>
+  <div class="panel">
+    <div class="qtag" id="qtag"></div>
+    <div class="qtext" id="qtext"></div>
+    <button class="btn small" id="qrepeat" type="button">🔊 Dengar lagi</button>
+    <div class="qbody" id="qbody"></div>
+    <div class="qfb" id="qfb"></div>
+  </div>
+</div>
+
+<div id="intro" class="overlay intro">
+  <div class="panel">
+    <div class="logo">🍎 Lari &amp; Belajar 🥕</div>
+    <div class="sub">Game edukasi mengenal buah &amp; sayur</div>
+    <div class="idcard">
+      <span class="deco d1">🍎</span><span class="deco d2">🥕</span><span class="deco d3">🍌</span>
+      <span class="deco d4">🍆</span><span class="deco d5">🍓</span><span class="deco d6">🥦</span>
+      <div class="idtag">Tugas Project</div>
+      <div class="idname">Ferlita Anastasya Hapsari</div>
+      <div class="idnim">2605110040</div>
+    </div>
+    <button class="btn" id="startIntro" type="button">Mulai ▶</button>
+  </div>
+</div>
+
+<div id="menu" class="overlay" hidden>
+  <div class="panel">
+    <div class="logo">🍎 Lari &amp; Belajar 🥕</div>
+    <div class="sub">Pilih temanmu, lalu kumpulkan buah &amp; sayur!<br>Dengarkan namanya dan belajar bersama.</div>
+    <div class="chars" id="chars"></div>
+    <button class="btn" id="play">Main ▶</button>
+    <div class="hint">Tekan <b>Spasi</b> / <b>↑</b> atau <b>sentuh layar</b> untuk lompat • Bisa lompat 2x di udara!</div>
+  </div>
+</div>
+
+<div id="over" class="overlay" hidden>
+  <div class="panel">
+    <div class="logo" style="font-size:clamp(22px,5vw,46px)">Yah, nyawa habis! 😵</div>
+    <div class="stats" id="stats"></div>
+    <div class="sub">Yang sudah kamu pelajari:</div>
+    <div class="learned" id="learned"></div>
+    <div class="row">
+      <button class="btn" id="retry">Main Lagi ↻</button>
+      <button class="btn alt" id="change">Ganti Karakter</button>
+    </div>
+  </div>
+</div>
+
+<script src="game.js"></script>
+</body>
+</html>

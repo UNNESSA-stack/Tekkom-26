@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Krabby Patty Rush</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <main id="game-wrap">
+        <canvas id="game-canvas" width="900" height="450"></canvas>
+
+        <div id="hud">
+            <span id="hud-score">Score : 0 m</span>
+            <span id="hud-coin">Coin : 0</span>
+        </div>
+
+        <div id="zone-toast" class="hidden"></div>
+
+        <section id="menu" class="overlay">
+            <h1 class="title">Krabby Patty Rush</h1>
+            <p class="subtitle">Pilih karakter, lalu lari sejauh mungkin!</p>
+            <div id="char-list"></div>
+            <button id="btn-play" class="btn btn-play" disabled>Memuat aset...</button>
+            <p class="hint">Spasi / Panah Atas / Klik / Sentuh untuk melompat</p>
+        </section>
+
+        <section id="gameover" class="overlay hidden">
+            <div class="modal">
+                <h2 class="title small">Game Over</h2>
+                <p class="result">Jarak: <b id="go-score">0</b> m</p>
+                <p class="result">Koin: <b id="go-coin">0</b></p>
+                <p class="result">Rekor: <b id="go-best">0</b> m</p>
+                <div class="modal-actions">
+                    <button id="btn-retry" class="btn btn-retry">Retry</button>
+                    <button id="btn-change" class="btn btn-change">Ganti Karakter</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer id="watermark">Created by Septian Eko Prasetyo, S.Pd., M.Eng. | Modified by Gilang Ramadhan - 2605110064</footer>
+
+    <script src="game.js"></script>
+</body>
+</html>

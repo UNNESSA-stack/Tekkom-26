@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#151a36">
+  <meta name="description" content="Onion Adventure — original 2D platformer built with Phaser 3.">
+  <title>Onion Adventure — Platformer</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <div class="brand-mark">OA</div>
+      <div>
+        <div class="brand-title">ONION ADVENTURE</div>
+        <div class="brand-subtitle">A tiny hero. A very big adventure.</div>
+      </div>
+      <div class="topbar-tag">PHASER 3</div>
+    </header>
+
+    <section class="game-frame" aria-label="Game area">
+      <div id="game"></div>
+    </section>
+
+    <footer class="footer">
+      <span>Original fan-made platformer prototype</span>
+      <span>Move: A/D or ←/→ · Jump: W / ↑ / Space · Crouch: S / ↓ · Fire: X</span>
+    </footer>
+  </main>
+
+  <!-- Phaser is loaded from its official public CDN. The game source itself is local. -->
+  <script src="https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.min.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

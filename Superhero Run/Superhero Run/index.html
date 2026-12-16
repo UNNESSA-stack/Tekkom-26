@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Superhero Run — Neon Edition</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Roboto:wght@400;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="board" aria-label="Permainan Dino Run">
+    <div class="background background-a"></div>
+    <div class="background background-b"></div>
+    <div class="shade"></div>
+
+    <section id="character-screen" class="overlay">
+      <div class="panel character-panel">
+        <p class="eyebrow">RUN • JUMP • SURVIVE</p>
+        <h1>SUPERHERO RUN</h1>
+        <p class="subtitle">Pilih pahlawanmu. Mulai misi dan taklukkan arena!</p>
+        <div class="wallet-line">🪙 Saldo: <b id="wallet-coins">0</b> &nbsp; 💎 <b id="wallet-diamonds">0</b></div>
+        <div class="character-grid" role="group" aria-label="Pilih karakter superhero">
+          <button class="character-card selected" data-character="0" type="button"><span class="hero-card-art hero-art-0" aria-hidden="true"></span><strong>Kapten Bara</strong><small>Gratis</small></button>
+          <button class="character-card locked" data-character="1" type="button"><span class="hero-card-art hero-art-1" aria-hidden="true"></span><strong>Nova</strong><small>🪙 150</small></button>
+          <button class="character-card locked" data-character="2" type="button"><span class="hero-card-art hero-art-2" aria-hidden="true"></span><strong>Sentinel</strong><small>🪙 250</small></button>
+          <button class="character-card locked" data-character="3" type="button"><span class="hero-card-art hero-art-3" aria-hidden="true"></span><strong>Phantom</strong><small>🪙 400</small></button>
+        </div>
+        <div class="skin-row">
+          <label for="skin-select">Skin aktif</label>
+          <select id="skin-select">
+            <option value="default">Pahlawan Klasik (gratis)</option>
+            <option value="gold">Emas — 20 💎</option>
+            <option value="neon">Neon — 35 💎</option>
+            <option value="shadow">Bayangan — 50 💎</option>
+          </select>
+          <button id="buy-skin-button" class="secondary-button" type="button">BELI / PAKAI SKIN</button>
+        </div>
+        <button id="start-button" class="primary-button" type="button">MULAI BERLARI <span>→</span></button>
+        <button id="open-achievements-button" class="secondary-button" type="button">🏆 ACHIEVEMENT</button>
+        <button id="reset-progress-button" class="danger-button" type="button">↻ RESET SEMUA PROGRES</button>
+        <p class="controls-hint">SPACE / ↑ lompat • tekan 2× untuk double jump • ↓ / tahan S untuk nunduk • A serang dengan pedang<br>Ambil POWER BOX untuk senjata. Boss pertama muncul di 1.000 poin, berikutnya tiap 3.000 poin! • Nyawa awal 3 ♥</p>
+      </div>
+    </section>
+
+    <header id="hud">
+      <div class="hud-pill lives-pill"><span>NYAWA</span><strong id="lives">♥♥♥♡♡</strong></div>
+      <div class="hud-pill">🏁 <span>SKOR</span><strong id="score">0</strong></div>
+      <div class="hud-pill">🪙 <span>KOIN</span><strong id="coin">0</strong></div>
+      <div class="hud-pill diamond-pill">💎 <span>BERLIAN</span><strong id="diamond">0</strong></div>
+      <div id="power-pill" class="hud-pill power-pill hidden"><b id="power-name"></b><strong id="power-time">0</strong></div>
+      <button id="pause-button" class="icon-button" type="button" aria-label="Jeda permainan">Ⅱ</button>
+    </header>
+
+    <div id="world">
+      <div class="ground"></div>
+      <div id="dino" class="character-0 running" aria-label="Superhero pemain"></div>
+      <div id="entities"></div>
+      <section id="boss-arena" class="hidden" aria-live="polite">
+        <div class="boss-heading"><span id="boss-title">BOSS AREA</span><strong id="boss-level">BOSS 1</strong></div>
+        <div class="boss-health-track"><div id="boss-health"></div></div>
+        <div id="boss" class="boss-monster"><div class="boss-eye"></div><div class="boss-mouth"></div><div class="boss-arm boss-arm-left"></div><div class="boss-arm boss-arm-right"></div></div>
+        <div id="boss-message">Ambil POWER BOX untuk mendapatkan senjata!</div>
+      </section>
+    </div>
+    <div id="hint" aria-live="polite">SPACE / ↑ lompat • ↓ nunduk • A serang (saat pedang aktif) • ambil POWER BOX saat boss muncul</div>
+
+    <section id="game-over" class="overlay hidden">
+      <div class="panel result-panel">
+        <p class="eyebrow">PETUALANGAN SELESAI</p><h2>GAME OVER</h2><p>Skor akhir kamu</p>
+        <strong id="final-score" class="final-score">0</strong>
+        <p class="result-coins">🪙 Koin terkumpul: <b id="final-coins">0</b></p>
+        <p class="result-diamonds">💎 Berlian terkumpul: <b id="final-diamonds">0</b></p><p class="wallet-result">Saldo tersimpan: 🪙 <b id="saved-coins">0</b> &nbsp; 💎 <b id="saved-diamonds">0</b></p><p class="shop-note">Gunakan koin untuk membuka superhero dan berlian untuk membeli skin.</p>
+        <button id="open-shop-button" class="secondary-button" type="button">TOKO KARAKTER & SKIN</button>
+        <button id="game-achievements-button" class="secondary-button" type="button">🏆 LIHAT ACHIEVEMENT</button>
+        <div id="shop-panel" class="shop-panel hidden"><h3>TOKO SUPERHERO</h3><p>Beli karakter dengan koin, dan skin dengan berlian.</p><div id="shop-status" aria-live="polite"></div><div id="shop-heroes" class="shop-heroes"></div><button id="close-shop-button" class="secondary-button" type="button">TUTUP TOKO</button></div>
+        <button id="retry-button" class="primary-button" type="button">COBA LAGI ↻</button>
+        <button id="menu-button" class="secondary-button" type="button">KEMBALI KE PILIHAN</button>
+        <button id="reset-progress-gameover-button" class="danger-button" type="button">↻ RESET SEMUA PROGRES</button>
+      </div>
+    </section>
+
+    <section id="achievement-panel" class="overlay hidden">
+      <div class="panel achievement-panel">
+        <p class="eyebrow">KOLEKSI PENCAPAIAN</p><h2>ACHIEVEMENTS</h2>
+        <p class="achievement-summary">Terbuka: <b id="achievement-count">0/11</b></p>
+        <div id="achievement-list" class="achievement-list"></div>
+        <button id="close-achievements-button" class="secondary-button" type="button">TUTUP</button>
+      </div>
+    </section>
+    <div id="achievement-toast" class="achievement-toast hidden" role="status"></div>
+    <section id="reset-confirm-panel" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="reset-confirm-title">
+      <div class="panel reset-panel">
+        <p class="eyebrow">PERINGATAN PENTING</p>
+        <h2 id="reset-confirm-title">RESET SEMUA PROGRES?</h2>
+        <p>Semua data permainan akan dihapus permanen dari browser ini, termasuk:</p>
+        <ul class="reset-warning-list">
+          <li>Semua achievement yang sudah terbuka</li>
+          <li>Karakter dan skin yang sudah dibeli</li>
+          <li>Seluruh saldo koin dan berlian</li>
+          <li>Total koleksi dan progres permainan</li>
+        </ul>
+        <p><strong>Tindakan ini tidak bisa dibatalkan.</strong></p>
+        <button id="confirm-reset-button" class="danger-button" type="button">YA, HAPUS SEMUA DATA</button>
+        <button id="cancel-reset-button" class="secondary-button" type="button">BATAL, JANGAN RESET</button>
+      </div>
+    </section>
+
+    <section id="pause-screen" class="overlay hidden">
+      <div class="panel result-panel"><p class="eyebrow">ISTIRAHAT SEBENTAR</p><h2>PAUSED</h2>
+        <button id="resume-button" class="primary-button" type="button">LANJUTKAN ▶</button>
+        <button id="pause-menu-button" class="secondary-button" type="button">KEMBALI KE PILIHAN DINO</button>
+      </div>
+    </section>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>
