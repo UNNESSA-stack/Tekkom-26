@@ -879,8 +879,8 @@ requestAnimationFrame(frame);
 /* ===================== BACKSOUND (siang & malam) ===================== */
 const MUSIC_DAY = 'assets/ewfspeedup.mp3';          // lagu SIANG  - 
 const MUSIC_NIGHT = 'assets/dearmydarlingmalam.mp3';  // lagu MALAM  - 
-let volDay = 1;                     // volume lagu SIANG  (0 = hening, 1 = paling keras)
-let volNight = 1;                    // volume lagu MALAM  
+let volDay = 10;                     // volume lagu SIANG  (0 = hening, 1 = paling keras)
+let volNight = 10;                    // volume lagu MALAM  
 const FADE_SECONDS = 4;                 // lama pergantian lagu 
 
 const bgmDay = new Audio(MUSIC_DAY), bgmNight = new Audio(MUSIC_NIGHT);
