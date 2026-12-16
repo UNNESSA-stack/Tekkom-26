@@ -6,27 +6,27 @@
 <title>monchichi run by vania</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#fff4e8;color:#5c3419;min-height:100vh;display:flex;justify-content:center;align-items:center;padding:12px;transition:background .4s,color .4s}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#fff4e8;color:#5c3419;min-height:100vh;display:flex;justify-content:center;align-items:center;padding:12px;transition:background .4s,color .4s;outline:none}
 #wrap{width:100%;max-width:840px}
 h1{font-size:20px;margin:4px 0 10px}
-#game{width:100%;aspect-ratio:8/3;display:block;border-radius:12px;box-shadow:0 6px 22px #5c341926;touch-action:none;cursor:pointer;background:#fff8f0}
+#game{width:100%;aspect-ratio:8/3;display:block;border-radius:12px;box-shadow:0 6px 22px #5c341926;touch-action:none;cursor:pointer;background:#fff8f0;outline:none}
 #touch{display:flex;gap:8px;margin:10px 0}
 #touch button{flex:1;padding:14px 8px;font-size:15px;border:0;border-radius:10px;background:#6b3e22;color:#fff8f0;touch-action:none;user-select:none;cursor:pointer}
 #touch button:active{background:#8c5430}
 small{color:#8d5b3a}
 </style>
 </head>
-<body>
+<body tabindex="0">
 <div id="wrap">
   <h1>🧁 monchichi run by vania</h1>
-  <canvas id="game"></canvas>
+  <canvas id="game" tabindex="0"></canvas>
   <div id="touch">
-    <button id="bj">⬆ Lompat</button>
-    <button id="bd">⬇ Nunduk</button>
-    <button id="bp">⏸ Pause</button>
-    <button id="bm">🎵 Musik: On</button>
+    <button type="button" id="bj">⬆ Lompat</button>
+    <button type="button" id="bd">⬇ Nunduk</button>
+    <button type="button" id="bp">⏸ Pause</button>
+    <button type="button" id="bm">🎵 Musik: On</button>
   </div>
-  <p><small>Kontrol: <b>Spasi / ↑</b> lompat · <b>↓</b> nunduk · <b>P</b> pause · di HP: ketuk layar untuk lompat.</small></p>
+  <p><small>Kontrol: <b>Spasi / W / ↑</b> lompat · <b>S / ↓</b> nunduk · <b>A D / ← →</b> geser · <b>P</b> pause · di HP: ketuk layar untuk lompat.</small></p>
 </div>
 
 <script>
@@ -321,7 +321,6 @@ function drawHills(c,T,sc){
   c.globalAlpha=1;
 }
 function drawOrb(c,T,custom){
-  // Monchhichi ditampilkan di langit meskipun tema tersimpan tidak memiliki matahari.
   const orb=T.orb;
   let x=665,y=68,size=82;
   if(orb){
@@ -423,7 +422,6 @@ function drawPiece(c,type,x,y,w,h,col){
 }
 function drawObs(c,T,o,t){
   if(o.k==='bird'){
-    // Permen cokelat terbang dengan bungkus berwarna pink.
     const x=o.x,y=o.y, bob=Math.sin(t/115)*2;
     c.save();c.translate(x+18,y+13+bob);c.rotate(Math.sin(t/180)*.12);
     c.fillStyle='#f28bb7';c.strokeStyle='#9b5575';c.lineWidth=1.5;
@@ -446,7 +444,6 @@ function drawObs(c,T,o,t){
 
 /* ================= AUDIO & MUSIK ("u + me = <3") ================= */
 let ac,bgmAudio=null,bgmTimer=null,noteIdx=0;
-// Pola melodi pop-sweet ceria berdurasi loop untuk menemani permainan
 const MELODY=[
   [523.25,.22],[659.25,.22],[783.99,.22],[880.00,.32],
   [783.99,.22],[659.25,.22],[587.33,.44],
@@ -516,14 +513,16 @@ function beep(f,d,type='square',v=.06){
 }
 
 /* ================= GAME STATE ================= */
-let st='idle',speed=6,obs=[],jy=0,vy=0,duck=false,onG=true,frame=0,ft=0,last=0,nextGap=300,overT=0,milestone=0,flashT=0;
+let st='idle',px=X0,speed=6,obs=[],jy=0,vy=0,duck=false,onG=true,frame=0,ft=0,last=0,nextGap=300,overT=0,milestone=0,flashT=0;
+const keys={left:false,right:false,down:false};
+
 function dinoPose(){return !onG?'jump':(duck?'duck':'stand')}
 function dinoBox(){
-  if(duck&&onG)return{x:X0+9,y:GY-42+3,w:66,h:36};
-  return{x:X0+12,y:GY-60-jy+4,w:42,h:54};
+  if(duck&&onG)return{x:px+9,y:GY-42+3,w:66,h:36};
+  return{x:px+12,y:GY-60-jy+4,w:42,h:54};
 }
 function start(){
-  st='play';score=0;speed=6*S.speed;obs=[];jy=0;vy=0;onG=true;milestone=0;nextGap=0;
+  st='play';px=X0;score=0;speed=6*S.speed;obs=[];jy=0;vy=0;onG=true;milestone=0;nextGap=0;
   startMusic();
 }
 function die(){
@@ -555,6 +554,9 @@ function spawn(){
 function update(dt){
   speed=Math.min(16,speed+.0028*dt);
   score+=speed*dt*.12;scroll+=speed*dt;
+  const moveSpd=5.2;
+  if(keys.left)px=Math.max(16,px-moveSpd*dt);
+  if(keys.right)px=Math.min(W-110,px+moveSpd*dt);
   if(!onG){jy+=vy*dt;vy-=(duck?1.9:.6)*dt;if(jy<=0){jy=0;vy=0;onG=true}}
   ft+=dt;if(ft>6){frame^=1;ft=0}
   const m=Math.floor(score/100);if(m>milestone){milestone=m;flashT=40;beep(880,.08);setTimeout(()=>beep(1180,.1),90)}
@@ -582,15 +584,15 @@ function draw(t,dt,T,sp){
   drawFx(c,T,moving,sp);
   for(const o of obs)drawObs(c,T,o,t);
   const pose=dinoPose(),ph=pose==='duck'?42:60;
-  drawDino(c,X0,GY-ph-jy,3,pose,frame,st==='over',t);
+  drawDino(c,px,GY-ph-jy,3,pose,frame,st==='over',t);
   c.font='bold 18px monospace';c.textAlign='right';c.fillStyle=T.txt;
   const sc=String(Math.floor(score)).padStart(5,'0'),hs=String(hi).padStart(5,'0');
   if(!(flashT>0&&Math.floor(flashT/6)%2)){c.fillText(sc,W-16,28)}
   c.globalAlpha=.6;c.fillText('HI '+hs,W-100,28);c.globalAlpha=1;
   c.textAlign='center';
   const msg=(txt,sub)=>{c.fillStyle='rgba(70,35,15,.42)';c.fillRect(0,100,W,90);c.fillStyle='#fff8f0';c.font='bold 26px monospace';c.fillText(txt,W/2,140);c.font='15px monospace';c.fillText(sub,W/2,168)};
-  if(st==='idle')msg('🧁 monchichi run by vania','Tekan SPASI / ketuk layar untuk mulai');
-  if(st==='over')msg('GAME OVER','Tekan SPASI / ketuk untuk main lagi');
+  if(st==='idle')msg('🧁 monchichi run by vania','Tekan SPASI / W / ↑ atau ketuk layar untuk mulai');
+  if(st==='over')msg('GAME OVER','Tekan SPASI / W / ↑ atau ketuk untuk main lagi');
   if(st==='pause')msg('PAUSE','Tekan P untuk lanjut');
 }
 function loop(now){
@@ -605,23 +607,89 @@ function loop(now){
   requestAnimationFrame(loop);
 }
 
-/* ================= INPUT ================= */
-addEventListener('keydown',e=>{
-  if(['Space','ArrowUp','ArrowDown','KeyW','KeyS'].includes(e.code))e.preventDefault();
-  if(e.repeat&&e.code!=='ArrowDown')return;
-  if(e.code==='Space'||e.code==='ArrowUp'||e.code==='KeyW')act();
-  if(e.code==='ArrowDown'||e.code==='KeyS')duck=true;
-  if(e.code==='KeyP'||e.code==='Escape')togglePause();
-  if(e.code==='KeyM')toggleMusic();
-});
-addEventListener('keyup',e=>{if(e.code==='ArrowDown'||e.code==='KeyS')duck=false});
-cv.addEventListener('pointerdown',e=>{e.preventDefault();act()});
+/* ================= INPUT & FOCUS ================= */
+function focusGame(){
+  try{window.focus();}catch(e){}
+  try{if(document.activeElement&&document.activeElement.tagName==='BUTTON')document.activeElement.blur();}catch(e){}
+  try{cv.focus({preventScroll:true});}catch(e){}
+}
+
+function isJumpKey(e){
+  const k=(e.key||'').toLowerCase();
+  return e.code==='Space'||e.code==='ArrowUp'||e.code==='KeyW'||k===' '||k==='arrowup'||k==='w';
+}
+function isDuckKey(e){
+  const k=(e.key||'').toLowerCase();
+  return e.code==='ArrowDown'||e.code==='KeyS'||k==='arrowdown'||k==='s';
+}
+function isLeftKey(e){
+  const k=(e.key||'').toLowerCase();
+  return e.code==='ArrowLeft'||e.code==='KeyA'||k==='arrowleft'||k==='a';
+}
+function isRightKey(e){
+  const k=(e.key||'').toLowerCase();
+  return e.code==='ArrowRight'||e.code==='KeyD'||k==='arrowright'||k==='d';
+}
+function isPauseKey(e){
+  const k=(e.key||'').toLowerCase();
+  return e.code==='KeyP'||e.code==='Escape'||k==='p'||k==='escape';
+}
+function isMusicKey(e){
+  const k=(e.key||'').toLowerCase();
+  return e.code==='KeyM'||k==='m';
+}
+
+function onKeyDown(e){
+  const tag=(e.target&&e.target.tagName||'').toUpperCase();
+  if(tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT')return;
+
+  if(isJumpKey(e)||isDuckKey(e)||isLeftKey(e)||isRightKey(e)){
+    if(e.cancelable)e.preventDefault();
+  }
+  if(isJumpKey(e)&&!e.repeat)act();
+  if(isDuckKey(e)){keys.down=true;duck=true;}
+  if(isLeftKey(e))keys.left=true;
+  if(isRightKey(e))keys.right=true;
+  if(!e.repeat&&isPauseKey(e))togglePause();
+  if(!e.repeat&&isMusicKey(e))toggleMusic();
+}
+
+function onKeyUp(e){
+  if(isDuckKey(e)){keys.down=false;duck=false;}
+  if(isLeftKey(e))keys.left=false;
+  if(isRightKey(e))keys.right=false;
+}
+
+window.addEventListener('keydown',onKeyDown,{passive:false});
+window.addEventListener('keyup',onKeyUp);
+window.addEventListener('blur',()=>{keys.left=false;keys.right=false;keys.down=false;duck=false;});
+
+// Tangkap input keyboard juga jika fokus masih berada di halaman portal induk (same-origin iframe)
+try{
+  if(window.parent&&window.parent!==window&&window.parent.document){
+    window.parent.addEventListener('keydown',onKeyDown,{passive:false});
+    window.parent.addEventListener('keyup',onKeyUp);
+    window.addEventListener('pagehide',()=>{
+      try{
+        window.parent.removeEventListener('keydown',onKeyDown);
+        window.parent.removeEventListener('keyup',onKeyUp);
+      }catch(e){}
+    });
+  }
+}catch(e){}
+
+window.addEventListener('load',focusGame);
+document.addEventListener('pointerdown',focusGame);
+document.addEventListener('mouseenter',focusGame);
+focusGame();
+
+cv.addEventListener('pointerdown',e=>{e.preventDefault();focusGame();act();});
 const bj=$('#bj'),bd=$('#bd');
-bj.addEventListener('pointerdown',e=>{e.preventDefault();act()});
-bd.addEventListener('pointerdown',e=>{e.preventDefault();duck=true});
+bj.addEventListener('pointerdown',e=>{e.preventDefault();e.currentTarget.blur();focusGame();act();});
+bd.addEventListener('pointerdown',e=>{e.preventDefault();e.currentTarget.blur();focusGame();duck=true;});
 ['pointerup','pointerleave','pointercancel'].forEach(ev=>bd.addEventListener(ev,()=>duck=false));
-$('#bp').addEventListener('click',()=>togglePause());
-$('#bm').addEventListener('click',()=>toggleMusic());
+$('#bp').addEventListener('click',e=>{e.currentTarget.blur();focusGame();togglePause();});
+$('#bm').addEventListener('click',e=>{e.currentTarget.blur();focusGame();toggleMusic();});
 
 updateMusicBtn();
 requestAnimationFrame(loop);
