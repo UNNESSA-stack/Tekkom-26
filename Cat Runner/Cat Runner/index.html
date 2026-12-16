@@ -1,0 +1,76 @@
+<html>
+
+<head>
+    <title>Game Cat Runner</title>
+    <link rel="stylesheet" type="text/css" href="style.css">
+
+    <!-- Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Bungee&display=swap" rel="stylesheet">
+
+</head>
+
+
+<body>
+    <div id="board" style="background-position:0px;">  
+        <!-- START GAME SCREEN -->
+            <div id="start-screen">
+                <div class="start-content">
+                    <h1>CAT RUNNER</h1>
+                    <p>Help the cat avoid obstacles!</p>
+                    <p>REMINDER! hati-hati saat melewati 3 box!</p>
+                    <button onclick="startGame()">PLAY</button>
+                    <button onclick="location.href='shop.html'">
+                        SHOP
+                    </button>
+                    <button onclick="toggleSoundSettings()">
+                        SETTINGS
+                    </button>
+                </div>
+                <div id="sound-settings" style="display: none;">
+                    <h2>SOUND SETTINGS</h2>
+
+                    <div>
+                        <span>Background Music</span>
+                        <button id="music-toggle" onclick="toggleMusic()">
+                            ON
+                        </button>
+                    </div>
+
+                    <div>
+                        <span>Sound Effects</span>
+                        <button id="sfx-toggle" onclick="toggleSFX()">
+                            ON
+                        </button>
+                    </div>
+
+                    <button onclick="toggleSoundSettings()">
+                        CLOSE
+                    </button>
+                </div>
+            </div>      
+        <div id="header">
+            <h3>Score : <span id="score">0</span></h3> 
+            <h3>High Score : <span id="high-score">0</span></h3>
+            <h5 style="position: fixed; text-align: center; left: 50%; transform: translateX(-50%);">
+                <div>Created by Septian Eko Prasetyo, S.Pd., M.Eng. | Modified by Iqbal Ibrahim - 2605110011</div>                
+            </h5>       
+            <h3>Coin : <span id="coin">0</span></h3>
+            <h3>Total Coin : <span id="total-coin">0</span></h3>   
+            <button id="pause-button" onclick="pauseGame()">
+                PAUSE
+            </button>    
+        </div>        
+        <div id="area">
+            <div id="dino"></div>                        
+        </div>
+
+        <div id="game-over">
+            <h2 style="text-align: center;">Game Over</h2>
+            <p>Skor Kamu: <span id="final_score">0</span></p>
+            <button id="retry-button" onclick="retryGame()">Retry</button>
+        </div>
+    </div>
+    <script src="js_game.js" type="text/javascript"></script>
+</body>
+
+</html>
