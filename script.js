@@ -654,9 +654,110 @@
   const gameSidebar = document.getElementById('gameSidebar');
   const sidebarScrim = document.getElementById('sidebarScrim');
 
+  // Atur tombol MENU agar ringkas di tengah atas, semi-transparan, dan bisa digeser (drag)
+  const menuToggleStyle = document.createElement('style');
+  menuToggleStyle.textContent = `
+    #gameMenuToggle {
+      top: 10px !important;
+      left: 50% !important;
+      right: auto !important;
+      bottom: auto !important;
+      transform: translateX(-50%) !important;
+      padding: 6px 12px !important;
+      font-size: 11px !important;
+      letter-spacing: 0.04em;
+      border-radius: 999px !important;
+      background: rgba(15, 15, 20, 0.52) !important;
+      border: 1px solid rgba(255, 255, 255, 0.24) !important;
+      backdrop-filter: blur(6px);
+      opacity: 0;
+      transition: opacity 0.2s ease, background 0.2s ease;
+      touch-action: none;
+      user-select: none;
+      cursor: grab;
+    }
+    #gameMenuToggle.custom-pos {
+      transform: none !important;
+    }
+    #gameMenuToggle.visible {
+      opacity: 0.55;
+    }
+    #gameMenuToggle.visible:hover,
+    #gameMenuToggle.visible:active,
+    #gameMenuToggle.visible.dragging {
+      opacity: 1;
+      background: rgba(20, 20, 28, 0.92) !important;
+    }
+    #gameMenuToggle.dragging {
+      cursor: grabbing;
+    }
+  `;
+  document.head.appendChild(menuToggleStyle);
+
+  let dragActive = false;
+  let dragMoved = false;
+  let dragStartX = 0;
+  let dragStartY = 0;
+  let btnStartLeft = 0;
+  let btnStartTop = 0;
+
+  gameMenuToggle.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    const rect = gameMenuToggle.getBoundingClientRect();
+    dragActive = true;
+    dragMoved = false;
+    dragStartX = e.clientX;
+    dragStartY = e.clientY;
+    btnStartLeft = rect.left;
+    btnStartTop = rect.top;
+    gameMenuToggle.setPointerCapture(e.pointerId);
+  });
+
+  gameMenuToggle.addEventListener('pointermove', (e) => {
+    if (!dragActive) return;
+    const dx = e.clientX - dragStartX;
+    const dy = e.clientY - dragStartY;
+    if (!dragMoved && Math.hypot(dx, dy) > 5) {
+      dragMoved = true;
+      gameMenuToggle.classList.add('custom-pos', 'dragging');
+    }
+    if (dragMoved) {
+      const maxX = window.innerWidth - gameMenuToggle.offsetWidth - 8;
+      const maxY = window.innerHeight - gameMenuToggle.offsetHeight - 8;
+      const nextLeft = Math.max(8, Math.min(maxX, btnStartLeft + dx));
+      const nextTop = Math.max(8, Math.min(maxY, btnStartTop + dy));
+      gameMenuToggle.style.left = `${nextLeft}px`;
+      gameMenuToggle.style.top = `${nextTop}px`;
+    }
+  });
+
+  function endMenuDrag(e) {
+    if (!dragActive) return;
+    dragActive = false;
+    gameMenuToggle.classList.remove('dragging');
+    if (gameMenuToggle.hasPointerCapture(e.pointerId)) {
+      gameMenuToggle.releasePointerCapture(e.pointerId);
+    }
+  }
+
+  gameMenuToggle.addEventListener('pointerup', endMenuDrag);
+  gameMenuToggle.addEventListener('pointercancel', endMenuDrag);
+
+  window.addEventListener('resize', () => {
+    if (!gameMenuToggle.classList.contains('custom-pos')) return;
+    const maxX = Math.max(8, window.innerWidth - gameMenuToggle.offsetWidth - 8);
+    const maxY = Math.max(8, window.innerHeight - gameMenuToggle.offsetHeight - 8);
+    const curLeft = parseFloat(gameMenuToggle.style.left) || 8;
+    const curTop = parseFloat(gameMenuToggle.style.top) || 8;
+    gameMenuToggle.style.left = `${Math.max(8, Math.min(maxX, curLeft))}px`;
+    gameMenuToggle.style.top = `${Math.max(8, Math.min(maxY, curTop))}px`;
+  });
+
   function openSidebar() {
     gameSidebar.classList.add('open');
     sidebarScrim.classList.add('open');
+    gameMenuToggle.classList.remove('visible');
+    gameMenuToggle.setAttribute('aria-hidden', 'true');
   }
 
   function toggleSidebar() {
@@ -670,17 +771,19 @@
   function closeSidebar() {
     gameSidebar.classList.remove('open');
     sidebarScrim.classList.remove('open');
+    if (gamePlayer.classList.contains('open')) {
+      gameMenuToggle.classList.add('visible');
+      gameMenuToggle.setAttribute('aria-hidden', 'false');
+    }
   }
 
   function openGame(url) {
-    closeSidebar();
     previewVideo.pause();
     theaterVideo.pause();
     screenTransition.classList.add('active');
     gamePlayer.classList.add('open');
     gamePlayer.setAttribute('aria-hidden', 'false');
-    gameMenuToggle.classList.add('visible');
-    gameMenuToggle.setAttribute('aria-hidden', 'false');
+    closeSidebar();
     gameFrame.onload = () => {
       if (transitionTimer !== null) clearTimeout(transitionTimer);
       transitionTimer = setTimeout(() => {
@@ -698,10 +801,10 @@
   }
 
   function returnToLauncher() {
-    closeSidebar();
     screenTransition.classList.add('active');
     gamePlayer.classList.remove('open');
     gamePlayer.setAttribute('aria-hidden', 'true');
+    closeSidebar();
     gameFrame.onload = null;
     gameFrame.src = 'about:blank';
     gameMenuToggle.classList.remove('visible');
@@ -715,7 +818,14 @@
     syncAudioMix();
   }
 
-  gameMenuToggle.addEventListener('click', toggleSidebar);
+  gameMenuToggle.addEventListener('click', (e) => {
+    if (dragMoved) {
+      e.preventDefault();
+      dragMoved = false;
+      return;
+    }
+    toggleSidebar();
+  });
   document.getElementById('sidebarClose').addEventListener('click', closeSidebar);
   sidebarScrim.addEventListener('click', closeSidebar);
   document.getElementById('sidebarHome').addEventListener('click', returnToLauncher);
