@@ -1,60 +1,195 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-  <title>Sky Runner</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tank Battle</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            text-align: center;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
+            background-color: #0b0f0c;
+            background-image:
+                linear-gradient(rgba(74, 222, 128, 0.06) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(74, 222, 128, 0.06) 1px, transparent 1px),
+                radial-gradient(circle at center, #18231a 0%, #090c0a 100%);
+            background-size: 28px 28px, 28px 28px, 100% 100%;
+            color: #e4e4e7;
+            overflow: hidden;
+        }
+
+        .armor-card {
+            position: relative;
+            width: 100%;
+            max-width: 530px;
+            background: linear-gradient(180deg, #1f2920 0%, #141b15 100%);
+            border: 3px solid #4d5e4f;
+            border-radius: 0.75rem;
+            overflow: hidden;
+            box-shadow:
+                0 18px 40px rgba(0, 0, 0, 0.75),
+                inset 0 0 0 2px #0d120e;
+        }
+
+        .hazard-bar {
+            height: 14px;
+            background: repeating-linear-gradient(
+                -45deg,
+                #f59e0b,
+                #f59e0b 12px,
+                #18181b 12px,
+                #18181b 24px
+            );
+            border-bottom: 3px solid #0d120e;
+        }
+
+        .hazard-bar.bottom {
+            border-bottom: none;
+            border-top: 3px solid #0d120e;
+        }
+
+        .rivet {
+            position: absolute;
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background-color: #6b7f6d;
+            border: 1.5px solid #0d120e;
+            box-shadow: inset 1px 1px 1px rgba(255, 255, 255, 0.35);
+        }
+
+        .rivet.tl { top: 22px; left: 12px; }
+        .rivet.tr { top: 22px; right: 12px; }
+        .rivet.bl { bottom: 22px; left: 12px; }
+        .rivet.br { bottom: 22px; right: 12px; }
+
+        .card-body {
+            padding: 1.75rem 1.75rem 1.85rem;
+        }
+
+        .tank-emblem {
+            width: 110px;
+            height: 54px;
+            margin: 0 auto 0.75rem;
+            display: block;
+            filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.6));
+        }
+
+        .game-title {
+            font-size: 0.9rem;
+            font-weight: 800;
+            letter-spacing: 0.24em;
+            text-transform: uppercase;
+            color: #86efac;
+            margin-bottom: 0.55rem;
+        }
+
+        .armor-card h1 {
+            display: inline-block;
+            background-color: #f59e0b;
+            color: #111827;
+            border: 2px solid #0d120e;
+            border-radius: 0.35rem;
+            padding: 0.3rem 1.15rem;
+            font-size: 1.15rem;
+            font-weight: 900;
+            letter-spacing: 0.14em;
+            margin-bottom: 1rem;
+            box-shadow: 0 3px 0 #78350f;
+        }
+
+        .armor-card p {
+            font-size: 0.92rem;
+            line-height: 1.6;
+            color: #d4d4d8;
+            margin-bottom: 1.45rem;
+        }
+
+        .alt-link-btn {
+            display: inline-block;
+            padding: 0.85rem 1.6rem;
+            background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+            color: #111827;
+            font-weight: 900;
+            font-size: 0.95rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            text-decoration: none;
+            border: 2px solid #0d120e;
+            border-radius: 0.45rem;
+            box-shadow: 0 4px 0 #78350f, 0 8px 18px rgba(245, 158, 11, 0.25);
+            transition: transform 0.12s ease, filter 0.12s ease;
+        }
+
+        .alt-link-btn:hover {
+            filter: brightness(1.08);
+            transform: translateY(-2px);
+        }
+
+        .alt-link-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #78350f;
+        }
+
+        .url-caption {
+            display: block;
+            margin-top: 1rem;
+            font-size: 0.78rem;
+            color: #86efac;
+            opacity: 0.85;
+            word-break: break-all;
+        }
+    </style>
 </head>
 <body>
-  <canvas id="game"></canvas>
-  <div id="file-protocol-warning" hidden>
-   <div>
-  <strong>Game error gunakan link alternatif.</strong><br>
-  <a href="https://celebrated-gumdrop-28feb1.netlify.app/">https://celebrated-gumdrop-28feb1.netlify.app/</a>
-</div>
+    <div class="armor-card">
+        <div class="hazard-bar"></div>
+        <span class="rivet tl" aria-hidden="true"></span>
+        <span class="rivet tr" aria-hidden="true"></span>
+        <span class="rivet bl" aria-hidden="true"></span>
+        <span class="rivet br" aria-hidden="true"></span>
 
-  <style>
-    #file-protocol-warning {
-      position: fixed;
-      inset: 0;
-      z-index: 9999;
-      place-items: center;
-      align-content: center;
-      box-sizing: border-box;
-      padding: 24px;
-      text-align: center;
-      color: #fff;
-      background: #222;
-      line-height: 1.8;
-    }
-  </style>
-  <script>
-    if (location.protocol === 'file:') {
-      document.getElementById('file-protocol-warning').hidden = false;
-      document.getElementById('file-protocol-warning').style.display = 'grid';
-function displayFailureNotice(err) {
-		console.error(err);
-		while (statusNotice.lastChild) {
-			statusNotice.removeChild(statusNotice.lastChild);
-		}
-		statusNotice.appendChild(document.createTextNode('Game error. Untuk membuka game, gunakan link alternatif: '));
-		const alternativeLink = document.createElement('a');
-		alternativeLink.href = 'https://celebrated-gumdrop-28feb1.netlify.app/';
-		alternativeLink.textContent = 'https://tank-battles.netlify.app/';
-		alternativeLink.target = '_blank';
-		alternativeLink.rel = 'noopener noreferrer';
-		statusNotice.appendChild(alternativeLink);
-		setStatusMode('notice');
-		initializing = false;
-	}
+        <div class="card-body">
+            <svg class="tank-emblem" viewBox="0 0 120 60" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <!-- Meriam -->
+                <rect x="64" y="15" width="44" height="6" rx="2" fill="#9ca3af" stroke="#0d120e" stroke-width="2"/>
+                <rect x="103" y="13.5" width="8" height="9" rx="1.5" fill="#f59e0b" stroke="#0d120e" stroke-width="2"/>
+                <!-- Turret -->
+                <path d="M34 24L41 11H65L72 24H34Z" fill="#65a30d" stroke="#0d120e" stroke-width="2.5" stroke-linejoin="round"/>
+                <!-- Badan Tank -->
+                <path d="M16 36L24 24H84L94 36H16Z" fill="#4d7c0f" stroke="#0d120e" stroke-width="2.5" stroke-linejoin="round"/>
+                <!-- Rantai & Roda -->
+                <rect x="12" y="36" width="86" height="16" rx="8" fill="#27272a" stroke="#0d120e" stroke-width="2.5"/>
+                <circle cx="23" cy="44" r="4.5" fill="#a1a1aa"/>
+                <circle cx="39" cy="44" r="4.5" fill="#a1a1aa"/>
+                <circle cx="55" cy="44" r="4.5" fill="#a1a1aa"/>
+                <circle cx="71" cy="44" r="4.5" fill="#a1a1aa"/>
+                <circle cx="87" cy="44" r="4.5" fill="#a1a1aa"/>
+            </svg>
 
+            <div class="game-title">TANK BATTLE</div>
+            <h1>PERINGATAN</h1>
+            <p>
+                Game tidak dapat dimuat langsung di halaman portal ini. Silakan buka dan mainkan game melalui link alternatif resmi berikut:
+            </p>
+            <a class="alt-link-btn" href="https://tank-battles.netlify.app/" target="_blank" rel="noopener noreferrer">
+                Buka Tank Battle di Netlify
+            </a>
+            <span class="url-caption">https://tank-battles.netlify.app/</span>
+        </div>
 
-    }
-  </script>
-  <script type="module" src="src/main.js"></script>
+        <div class="hazard-bar bottom"></div>
+    </div>
 </body>
 </html>
