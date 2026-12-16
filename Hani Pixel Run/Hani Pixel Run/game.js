@@ -877,11 +877,11 @@ function frame(now) {
 requestAnimationFrame(frame);
 
 /* ===================== BACKSOUND (siang & malam) ===================== */
-const MUSIC_DAY = 'assets/ewfspeedup.mp3';          // lagu SIANG  - 
-const MUSIC_NIGHT = 'assets/dearmydarlingmalam.mp3';  // lagu MALAM  - 
-let volDay = 10;                     // volume lagu SIANG  (0 = hening, 1 = paling keras)
-let volNight = 10;                    // volume lagu MALAM  
-const FADE_SECONDS = 4;                 // lama pergantian lagu 
+const MUSIC_DAY = 'assets/ewfspeedup.mp3';          // lagu SIANG
+const MUSIC_NIGHT = 'assets/dearmydarlingmalam.mp3';  // lagu MALAM
+let volDay = 3.5;                       // penguat lagu SIANG (1 = 100% normal, 3.5 = 3.5x lebih keras)
+let volNight = 3.0;                     // penguat lagu MALAM (1 = 100% normal, 3.0 = 3x lebih keras)
+const FADE_SECONDS = 4;                 // lama pergantian lagu
 
 const bgmDay = new Audio(MUSIC_DAY), bgmNight = new Audio(MUSIC_NIGHT);
 bgmDay.loop = bgmNight.loop = true;
@@ -898,10 +898,32 @@ let nightMusicOk = true, musicMix = 0, bgmStarted = false; // musicMix: 0 = lagu
 bgmNight.addEventListener('error', () => { nightMusicOk = false; });  // lagu malam tidak ada: tetap lagu siang
 bgmDay.addEventListener('error', () => { bgmStarted = true; });       // lagu siang tidak ada: jangan dicoba terus
 
+let gainDay = null, gainNight = null;
+function setupBgmBoost() {
+  if (gainDay) return;
+  initAudio();
+  if (!actx) return;
+  if (actx.state === 'suspended') actx.resume();
+  try {
+    const srcDay = actx.createMediaElementSource(bgmDay);
+    gainDay = actx.createGain();
+    gainDay.gain.value = volDay;
+    srcDay.connect(gainDay);
+    gainDay.connect(actx.destination);
+
+    const srcNight = actx.createMediaElementSource(bgmNight);
+    gainNight = actx.createGain();
+    gainNight.gain.value = volNight;
+    srcNight.connect(gainNight);
+    gainNight.connect(actx.destination);
+  } catch (e) { /* gunakan volume standar jika gagal */ }
+}
+
 function startBgm() {
   if (bgmStarted) return;
+  setupBgmBoost();
   bgmStarted = true;
-  bgmDay.volume = volDay;
+  bgmDay.volume = gainDay ? 1 : Math.min(1, volDay);
   bgmDay.play().catch(() => { bgmStarted = false; });
 }
 window.addEventListener('keydown', startBgm);
@@ -910,15 +932,25 @@ window.addEventListener('pointerdown', startBgm);
 // Dipanggil tiap frame: campur dua lagu pelan-pelan (crossfade) sesuai skor
 function updateMusic() {
   if (!bgmStarted) return;
-  if (score >= NIGHT_SCORE * 0.5) loadNightMusic();         
+  if (actx && actx.state === 'suspended') actx.resume();
+  if (score >= NIGHT_SCORE * 0.5) loadNightMusic();
   const nightReady = nightMusicOk && bgmNight.readyState >= 3;
   const target = score >= NIGHT_SCORE && (nightReady || musicMix > 0) ? 1 : 0;
   const step = 1 / (FADE_SECONDS * 60);
   musicMix += Math.max(-step, Math.min(step, target - musicMix));
   if (musicMix > 0 && bgmNight.paused) { bgmNight.currentTime = 0; bgmNight.play().catch(() => {}); } // lagu malam mulai dari awal
   if (musicMix < 1 && bgmDay.paused) { bgmDay.currentTime = 0; bgmDay.play().catch(() => {}); }
-  bgmDay.volume = Math.min(1, volDay * Math.cos(musicMix * Math.PI / 2));
-  bgmNight.volume = Math.min(1, volNight * Math.sin(musicMix * Math.PI / 2));
+  const dLevel = volDay * Math.cos(musicMix * Math.PI / 2);
+  const nLevel = volNight * Math.sin(musicMix * Math.PI / 2);
+  if (gainDay && gainNight) {
+    gainDay.gain.value = dLevel;
+    gainNight.gain.value = nLevel;
+    bgmDay.volume = 1;
+    bgmNight.volume = 1;
+  } else {
+    bgmDay.volume = Math.min(1, dLevel);
+    bgmNight.volume = Math.min(1, nLevel);
+  }
   if (musicMix >= 1 && !bgmDay.paused) bgmDay.pause();
   if (musicMix <= 0 && !bgmNight.paused) bgmNight.pause();
 }
@@ -926,9 +958,9 @@ function updateMusic() {
 window.addEventListener('keydown', (e) => {
   if (e.code === 'KeyM') { const m = !bgmDay.muted; bgmDay.muted = m; bgmNight.muted = m; }   // M = mute
   // volume lagu SIANG:  -  pelan,  =  keras
-  if (e.code === 'Minus') { volDay = Math.max(0, +(volDay - 0.02).toFixed(2)); console.log('volume lagu siang:', volDay); }
-  if (e.code === 'Equal') { volDay = Math.min(1, +(volDay + 0.02).toFixed(2)); console.log('volume lagu siang:', volDay); }
+  if (e.code === 'Minus') { volDay = Math.max(0, +(volDay - 0.2).toFixed(2)); console.log('volume lagu siang:', volDay); }
+  if (e.code === 'Equal') { volDay = Math.min(10, +(volDay + 0.2).toFixed(2)); console.log('volume lagu siang:', volDay); }
   // volume lagu MALAM:  [  pelan,  ]  keras
-  if (e.code === 'BracketLeft') { volNight = Math.max(0, +(volNight - 0.02).toFixed(2)); console.log('volume lagu malam:', volNight); }
-  if (e.code === 'BracketRight') { volNight = Math.min(1, +(volNight + 0.02).toFixed(2)); console.log('volume lagu malam:', volNight); }
+  if (e.code === 'BracketLeft') { volNight = Math.max(0, +(volNight - 0.2).toFixed(2)); console.log('volume lagu malam:', volNight); }
+  if (e.code === 'BracketRight') { volNight = Math.min(10, +(volNight + 0.2).toFixed(2)); console.log('volume lagu malam:', volNight); }
 });
