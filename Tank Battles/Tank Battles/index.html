@@ -1,64 +1,60 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tank Battle</title>
-    <meta http-equiv="refresh" content="0; url=https://tank-battles.netlify.app/">
-    <link rel="canonical" href="https://tank-battles.netlify.app/">
-    <script>
-        window.location.replace("https://tank-battles.netlify.app/");
-    </script>
-    <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-        body {
-            background-color: #030712;
-            color: #e2e8f0;
-            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            min-height: 100vh;
-            text-align: center;
-            padding: 24px;
-            cursor: pointer;
-        }
-        h1 {
-            font-size: 1.75rem;
-            letter-spacing: 0.15em;
-            color: #22d3ee;
-            margin-bottom: 12px;
-        }
-        p {
-            font-size: 0.9rem;
-            color: #94a3b8;
-            margin-bottom: 24px;
-        }
-        a.btn {
-            display: inline-block;
-            padding: 12px 28px;
-            background: linear-gradient(90deg, #06b6d4, #ec4899);
-            color: #030712;
-            font-weight: 800;
-            text-decoration: none;
-            border-radius: 8px;
-            letter-spacing: 0.1em;
-            transition: transform 0.15s ease, opacity 0.15s ease;
-        }
-        a.btn:hover {
-            transform: scale(1.04);
-            opacity: 0.92;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>Sky Runner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
 </head>
-<body onclick="window.location.replace('https://tank-battles.netlify.app/')">
-    <h1>TANK BATTLE</h1>
-    <p>Mengalihkan ke game...</p>
-    <a class="btn" href="https://tank-battles.netlify.app/">BUKA GAME</a>
+<body>
+  <canvas id="game"></canvas>
+  <div id="file-protocol-warning" hidden>
+   <div>
+  <strong>Game error gunakan link alternatif.</strong><br>
+  <a href="https://celebrated-gumdrop-28feb1.netlify.app/">https://celebrated-gumdrop-28feb1.netlify.app/</a>
+</div>
+
+  <style>
+    #file-protocol-warning {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      place-items: center;
+      align-content: center;
+      box-sizing: border-box;
+      padding: 24px;
+      text-align: center;
+      color: #fff;
+      background: #222;
+      line-height: 1.8;
+    }
+  </style>
+  <script>
+    if (location.protocol === 'file:') {
+      document.getElementById('file-protocol-warning').hidden = false;
+      document.getElementById('file-protocol-warning').style.display = 'grid';
+function displayFailureNotice(err) {
+		console.error(err);
+		while (statusNotice.lastChild) {
+			statusNotice.removeChild(statusNotice.lastChild);
+		}
+		statusNotice.appendChild(document.createTextNode('Game error. Untuk membuka game, gunakan link alternatif: '));
+		const alternativeLink = document.createElement('a');
+		alternativeLink.href = 'https://celebrated-gumdrop-28feb1.netlify.app/';
+		alternativeLink.textContent = 'https://tank-battles.netlify.app/';
+		alternativeLink.target = '_blank';
+		alternativeLink.rel = 'noopener noreferrer';
+		statusNotice.appendChild(alternativeLink);
+		setStatusMode('notice');
+		initializing = false;
+	}
+
+
+    }
+  </script>
+  <script type="module" src="src/main.js"></script>
 </body>
 </html>
