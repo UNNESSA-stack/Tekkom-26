@@ -658,18 +658,19 @@
   const menuToggleStyle = document.createElement('style');
   menuToggleStyle.textContent = `
     #gameMenuToggle {
-      top: 10px !important;
+      top: 8px !important;
       left: 50% !important;
       right: auto !important;
       bottom: auto !important;
       transform: translateX(-50%) !important;
-      padding: 6px 12px !important;
-      font-size: 11px !important;
+      padding: 4px 10px !important;
+      font-size: 10px !important;
       letter-spacing: 0.04em;
       border-radius: 999px !important;
-      background: rgba(15, 15, 20, 0.52) !important;
-      border: 1px solid rgba(255, 255, 255, 0.24) !important;
-      backdrop-filter: blur(6px);
+      background: rgba(15, 15, 20, 0.14) !important;
+      border: 1px solid rgba(255, 255, 255, 0.18) !important;
+      backdrop-filter: none !important;
+      box-shadow: none !important;
       opacity: 0;
       transition: opacity 0.2s ease, background 0.2s ease;
       touch-action: none;
@@ -680,13 +681,14 @@
       transform: none !important;
     }
     #gameMenuToggle.visible {
-      opacity: 0.55;
+      opacity: 0.18;
     }
     #gameMenuToggle.visible:hover,
     #gameMenuToggle.visible:active,
     #gameMenuToggle.visible.dragging {
-      opacity: 1;
-      background: rgba(20, 20, 28, 0.92) !important;
+      opacity: 0.95;
+      background: rgba(20, 20, 28, 0.88) !important;
+      border-color: rgba(255, 255, 255, 0.35) !important;
     }
     #gameMenuToggle.dragging {
       cursor: grabbing;
